@@ -1038,7 +1038,14 @@ input,select,textarea{font-family:inherit}
                 <option value="亚洲">亚洲</option>
                 <option value="全球">全球</option>
               </select>
-              <button class="toggle-btn" id="onlyNearBtn" onclick="toggleOnlyNear()">只看近期</button>
+              <select class="sel" id="filterTime" onchange="renderEvents()">
+                <option value="">全部时间</option>
+                <option value="next7">未来 7 天</option>
+                <option value="next30">未来 30 天</option>
+                <option value="next90">未来 90 天</option>
+                <option value="past30">过去 30 天</option>
+                <option value="past90">过去 90 天</option>
+              </select>
             </div>
             <div class="chip-row" id="typeFilters"></div>
             <div class="event-list" id="eventList"></div>
@@ -1720,7 +1727,7 @@ function mapFrame(lat, lng, label, zoom, height){
 }
 
 /* 状态 */
-const state = { onlyNear:false, filterStar:'', filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
+const state = { filterStar:'', filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
   ugcTab:'info', freeFilter:'', goodsFilter:'', joinedFanclubs:[] };
 
 /* ---------- utils ---------- */
@@ -1821,25 +1828,32 @@ function renderFilterOptions(){
 }
 
 /* ---------- 行程列表 ---------- */
-function toggleOnlyNear(){
-  state.onlyNear = !state.onlyNear;
-  document.getElementById('onlyNearBtn').classList.toggle('on', state.onlyNear);
-  renderEvents();
-}
 function renderEvents(){
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
   const starSel = document.getElementById('filterStar')?.value || '';
   if(starSel !== state.filterStar) state.filterStar = starSel;
 
-  let list = ChasingDatabase.events.slice().sort((a,b)=> a.date.localeCompare(b.date));
+  let list = ChasingDatabase.events.slice().sort((a,b)=> b.date.localeCompare(a.date));
   if(state.filterStar) list = list.filter(e => e.star === state.filterStar);
   if(state.filterType) list = list.filter(e => (e.tags||[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
   if(kw) list = list.filter(e => (e.title+e.star+e.location).toLowerCase().includes(kw));
-  if(state.onlyNear){
-    const now = new Date(); const limit = new Date(now.getTime() + 60*86400000);
-    list = list.filter(e => { const d = new Date(e.date); return d >= new Date(now.getFullYear(),now.getMonth(),now.getDate()-30) && d <= limit; });
+  const timeRange = document.getElementById('filterTime')?.value || '';
+  if(timeRange){
+    const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    const now = new Date(); const day = 86400000;
+    const todayStr = fmt(now);
+    const fwd = (n) => fmt(new Date(now.getTime() + n*day));
+    const back = (n) => fmt(new Date(now.getTime() - n*day));
+    list = list.filter(e => {
+      if(timeRange === 'next7') return e.date >= todayStr && e.date <= fwd(7);
+      if(timeRange === 'next30') return e.date >= todayStr && e.date <= fwd(30);
+      if(timeRange === 'next90') return e.date >= todayStr && e.date <= fwd(90);
+      if(timeRange === 'past30') return e.date < todayStr && e.date >= back(30);
+      if(timeRange === 'past90') return e.date < todayStr && e.date >= back(90);
+      return true;
+    });
   }
 
   document.getElementById('statEvents').textContent = list.length;
