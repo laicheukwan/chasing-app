@@ -1040,6 +1040,7 @@ input,select,textarea{font-family:inherit}
               </select>
               <button class="toggle-btn" id="onlyNearBtn" onclick="toggleOnlyNear()">只看近期</button>
             </div>
+            <div class="chip-row" id="typeFilters"></div>
             <div class="event-list" id="eventList"></div>
           </div>
 
@@ -1719,7 +1720,7 @@ function mapFrame(lat, lng, label, zoom, height){
 }
 
 /* 状态 */
-const state = { onlyNear:false, filterStar:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
+const state = { onlyNear:false, filterStar:'', filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
   ugcTab:'info', freeFilter:'', goodsFilter:'', joinedFanclubs:[] };
 
 /* ---------- utils ---------- */
@@ -1797,6 +1798,20 @@ function renderChips(){
 }
 function clearStarFilter(){ state.filterStar=''; document.getElementById('filterStar').value=''; renderStars(); renderChips(); renderEvents(); }
 
+/* ---------- 类型筛选 chips（按标签筛：演唱会 / 签售会 / 快闪店 …） ---------- */
+const TYPE_FILTERS = ['演唱会','签售会','粉丝见面会','快闪店','颁奖礼','音乐节','打歌舞台','年末舞台','周边发售'];
+function renderTypeFilters(){
+  const box = document.getElementById('typeFilters');
+  if(!box) return;
+  let html = `<button class="${state.filterType===''?'on':''}" onclick="pickType('')">全部</button>`;
+  html += TYPE_FILTERS.map(t => `<button class="${state.filterType===t?'on':''}" onclick="pickType('${t}')">${t}</button>`).join('');
+  box.innerHTML = html;
+}
+function pickType(t){
+  state.filterType = t;
+  renderTypeFilters(); renderEvents();
+}
+
 /* ---------- 筛选下拉 ---------- */
 function renderFilterOptions(){
   const sel = document.getElementById('filterStar');
@@ -1819,6 +1834,7 @@ function renderEvents(){
 
   let list = ChasingDatabase.events.slice().sort((a,b)=> a.date.localeCompare(b.date));
   if(state.filterStar) list = list.filter(e => e.star === state.filterStar);
+  if(state.filterType) list = list.filter(e => (e.tags||[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
   if(kw) list = list.filter(e => (e.title+e.star+e.location).toLowerCase().includes(kw));
   if(state.onlyNear){
@@ -1910,6 +1926,7 @@ function openDetail(id){
     <div class="kv"><b>场馆</b><span>${ev.location}${ev.city ? ' · ' + ev.city : ''}</span></div>
     <div class="kv"><b>活动范围</b><span>${scope}</span></div>
     <div class="kv"><b>类型</b><span>${(ev.tags||[]).join(' · ')}</span></div>
+    ${ev.platform ? `<div class="kv"><b>签售平台</b><span>${ev.platform}</span></div>` : ''}
 
     <!-- 地图指引（Google Maps） -->
     <div class="detail-map">
@@ -3019,7 +3036,7 @@ function init(){
     }
   }catch(_){}
 
-  renderStars(); renderFilterOptions(); renderChips(); renderEvents();
+  renderStars(); renderFilterOptions(); renderChips(); renderTypeFilters(); renderEvents();
   renderVotes(); renderFanclubs(); renderFreebies(); renderGoods(); renderUGC(); renderCalendar();
   switchUgcTab(state.ugcTab || 'info');
   renderThreads();
