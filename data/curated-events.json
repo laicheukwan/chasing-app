@@ -1,6 +1,6 @@
 {
   "note": "人工维护文件：这里的行程来自 Instagram / 官方公告 / Weverse 等自动抓不到的来源，由人工核实后写入。自动脚本每次运行时都会先读这个文件，人工条目优先，自动抓到的重复内容会被去重丢弃。改这里就能更新网站，不用懂代码：照着现有条目的格式加一条即可（id 唯一、date 用 YYYY-MM-DD、time 未公布就写“未公布”）。",
-  "updatedAt": "2026-11-27T10:06:15Z",
+  "updatedAt": "2026-11-28T20:31:31Z",
   "events": [
     {
       "address": "首尔特别市城东区圣水洞 PUBG Seongsu",
@@ -31,6 +31,37 @@
       "ticket_url": "https://www.seoulvibes.net/ive-the-squad-pubg-renegade/",
       "time": "未公布",
       "title": "PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Hopewell Mall 3楼 325号铺，香港",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-12-04",
+      "desc": "IVE 与 MINIVE 联名快闪店〈DIVE INTO MINIVE〉登陆香港，2026年12月4日（周五）至12月20日（周日）在 Hopewell Mall 举行，营业时间 11:00–21:00（HKT）。这是快闪店，不是见面活动。",
+      "guide": {
+        "checklist": [
+          "留意主办方 @kstorm_official 的入场安排公告",
+          "营业时间 11:00–21:00（HKT）"
+        ],
+        "security": [
+          "以官方公告为准，不要轻信代购、代排或「内部名额」"
+        ]
+      },
+      "id": "ive-minive-hk-1204",
+      "location": "Hopewell Mall 3/F Shop 325",
+      "route": [
+        "营业时间 11:00–21:00（HKT），12月4日–12月20日"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "快闪店",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DgMiXprGVVi/",
+      "time": "11:00–21:00（HKT）",
+      "title": "IVE × MINIVE POP-UP STORE〈DIVE INTO MINIVE〉香港快闪店",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
