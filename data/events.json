@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T21:01:56.457Z",
+  "updatedAt": "2026-11-28T21:22:04.948Z",
   "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
@@ -61,12 +61,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DUp5F-FD2Ap/",
-      "time": "未公布",
+      "time": "18:00（KST）",
       "title": "Mnet《M Countdown》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔永登浦区汝矣岛 KBS 新馆",
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-02-13",
@@ -80,7 +80,7 @@
         ]
       },
       "id": "ive-musicbank-0213",
-      "location": "KBS 新馆",
+      "location": "KBS 新馆公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -91,12 +91,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DUsY2nDD_F4/",
-      "time": "未公布",
+      "time": "17:05（KST）",
       "title": "KBS2《音乐银行》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔麻浦区上岩洞 MBC",
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-02-14",
@@ -110,7 +110,7 @@
         ]
       },
       "id": "ive-musiccore-0214",
-      "location": "MBC 上岩",
+      "location": "MBC Media Center 公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -121,12 +121,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DUuwA89D5nC/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "MBC《Show! 音乐中心》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔江西区登村洞 SBS Prism Tower",
+      "address": "首尔江西区登村洞 SBS 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-02-15",
@@ -140,7 +140,7 @@
         ]
       },
       "id": "ive-inkigayo-0215",
-      "location": "SBS 登村洞",
+      "location": "SBS 登村洞公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -151,7 +151,7 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DUxVDniDyKf/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "SBS《人气歌谣》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
@@ -211,7 +211,7 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DVf-8ikjy-5/",
-      "time": "未公布",
+      "time": "18:00（KST）",
       "title": "Mnet《M Countdown》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
@@ -542,12 +542,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/Dey0MKov5Sm/",
-      "time": "未公布",
+      "time": "18:00（KST）",
       "title": "Mnet《M Countdown》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔永登浦区汝矣岛 KBS 新馆",
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-10-23",
@@ -561,7 +561,7 @@
         ]
       },
       "id": "ive-musicbank-1023",
-      "location": "KBS 新馆",
+      "location": "KBS 新馆公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -572,12 +572,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/De1RSZnjzjt/",
-      "time": "未公布",
+      "time": "17:15（KST）",
       "title": "KBS2《音乐银行》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔麻浦区上岩洞 MBC",
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-10-24",
@@ -591,7 +591,7 @@
         ]
       },
       "id": "ive-musiccore-1024",
-      "location": "MBC 上岩",
+      "location": "MBC Media Center 公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -602,12 +602,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/De3mz6Cvvxa/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "MBC《Show! 音乐中心》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔江西区登村洞 SBS Prism Tower",
+      "address": "首尔江西区登村洞 SBS 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-10-25",
@@ -621,7 +621,7 @@
         ]
       },
       "id": "ive-inkigayo-1025",
-      "location": "SBS 登村洞",
+      "location": "SBS 登村洞公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -632,7 +632,7 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/De6NQbJvnpk/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "SBS《人气歌谣》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
@@ -722,12 +722,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DfEzUYcvidq/",
-      "time": "未公布",
+      "time": "18:00（KST）",
       "title": "Mnet《M Countdown》特辑舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔永登浦区汝矣岛 KBS 新馆",
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-10-30",
@@ -741,7 +741,7 @@
         ]
       },
       "id": "ive-musicbank-1030",
-      "location": "KBS 新馆",
+      "location": "KBS 新馆公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -752,12 +752,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DfHTcJCvyNG/",
-      "time": "未公布",
+      "time": "17:15（KST）",
       "title": "KBS2《音乐银行》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔麻浦区上岩洞 MBC",
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-10-31",
@@ -771,7 +771,7 @@
         ]
       },
       "id": "ive-musiccore-1031",
-      "location": "MBC 上岩",
+      "location": "MBC Media Center 公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -782,12 +782,12 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DfJsjQyvE4K/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "MBC《Show! 音乐中心》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "首尔江西区登村洞 SBS Prism Tower",
+      "address": "首尔江西区登村洞 SBS 公开厅",
       "category": "Kpop",
       "city": "首尔",
       "date": "2026-11-01",
@@ -801,7 +801,7 @@
         ]
       },
       "id": "ive-inkigayo-1101",
-      "location": "SBS 登村洞",
+      "location": "SBS 登村洞公开厅",
       "route": [
         "以官方公告的录制安排为准"
       ],
@@ -812,7 +812,7 @@
         "已官宣"
       ],
       "ticket_url": "https://www.instagram.com/p/DfMTRMmPRYG/",
-      "time": "未公布",
+      "time": "15:20（KST）",
       "title": "SBS《人气歌谣》打歌舞台",
       "vote_url": "https://www.mubeat.tv/"
     },
