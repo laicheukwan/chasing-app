@@ -16,6 +16,8 @@
 //
 // 诚实规则：只收有明确日期的内容；没有日期、时间或场地的一律写“未公布”/“待确认”，
 //          绝不编造。自动抓到的条目标记 tags: ["自动抓取", "待核实"]。
+//          签售会单独处理：标题/正文含 fansign/签售等词时，打上「签售会」标签，并从正文认出
+//          承办平台（Starship Square / YES24 / Ktown4u 等）记到 platform 字段，网站详情页展示。
 // 失败策略：任何一个来源失败都只记日志、跳过该来源，绝不让整个脚本退出报错，
 //          最差情况下只用人工文件也能产出合法的 events.json。
 
@@ -162,9 +164,43 @@ function matchKnownVenue(text) {
   return null;
 }
 
-function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabel }) {
+// 签售会判定与承办平台识别：只认正文里明确写出的平台名，认不出就写「待确认」，绝不猜。
+const FANSIGN_KEYWORDS = ['fansign', 'fan sign', '签售', '팬사인', '팬싸인'];
+const KNOWN_PLATFORMS = [
+  ['Starship Square', ['starship square', '스타쉽스퀘어', '星船商城']],
+  ['YES24', ['yes24']],
+  ['Aladin', ['aladin', '알라딘']],
+  ['Ktown4u', ['ktown4u']],
+  ['Withmuu', ['withmuu', '위드뮤']],
+  ['Makestar', ['makestar', '메이크스타']],
+  ['Everline', ['everline', '에버라인']],
+  ['Soundwave', ['soundwave', '사운드웨이브']],
+  ['DearMyMuse', ['dearmymuse', '디어마이뮤즈']],
+  ['Apple Music', ['apple music', '애플뮤직']],
+  ['Music Korea', ['music korea', '뮤직코리아']],
+  ['Hottracks', ['hottracks', '핫트랙스']],
+  ['Interpark', ['interpark', '인터파크']],
+  ['Weverse Shop', ['weverse shop', '위버스샵']],
+];
+
+function isFansign(text) {
+  const lower = (text || '').toLowerCase();
+  return FANSIGN_KEYWORDS.some((k) => lower.includes(k.toLowerCase()));
+}
+
+function matchPlatform(text) {
+  const lower = (text || '').toLowerCase();
+  for (const [name, keys] of KNOWN_PLATFORMS) {
+    if (keys.some((k) => lower.includes(k.toLowerCase()))) return name;
+  }
+  return null;
+}
+
+function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabel, rawText }) {
   const [city, location, scope] = venueHint || ['待确认', '待确认（见来源链接）', '全球'];
-  return {
+  const fansign = isFansign(rawText || title);
+  const platform = fansign ? (matchPlatform(rawText || '') || '待确认') : null;
+  const ev = {
     id,
     star,
     title: title.length > 80 ? title.slice(0, 77) + '…' : title,
@@ -174,7 +210,7 @@ function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabe
     scope,
     city,
     category: 'Kpop',
-    tags: ['自动抓取', '待核实'],
+    tags: fansign ? ['签售会', '自动抓取', '待核实'] : ['自动抓取', '待核实'],
     desc: `自动抓取（${sourceLabel}），未经人工核实，时间与场地以来源链接为准。`,
     address: location,
     route: ['时间与场地待官方公布，见来源链接'],
@@ -185,6 +221,8 @@ function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabe
       security: ['不要向陌生人转账购买，警惕假票'],
     },
   };
+  if (platform) ev.platform = platform;
+  return ev;
 }
 
 function validEvent(ev) {
@@ -245,6 +283,7 @@ async function fetchX(state) {
         sourceUrl: `https://x.com/${X_USERNAME}/status/${tw.id}`,
         venueHint: matchKnownVenue(text),
         sourceLabel: 'X @' + X_USERNAME,
+        rawText: text,
       }));
     }
     state.xSinceId = maxId;
@@ -292,6 +331,7 @@ async function fetchIveSite() {
         sourceUrl: IVE_SITE_URL,
         venueHint: matchKnownVenue(s),
         sourceLabel: 'IVE 官网',
+        rawText: s,
       }));
     }
     log(`IVE 官网：新增 ${out.length} 条候选。`);
@@ -352,6 +392,7 @@ async function fetchStarship() {
         sourceUrl: `https://www.starship-ent.com/board/notice/${b.id}`,
         venueHint: matchKnownVenue(text),
         sourceLabel: 'Starship 官网公告',
+        rawText: text,
       }));
     }
     log(`Starship 官网：最新 ${boards.length} 条公告中 IVE 相关新增 ${out.length} 条候选。`);
@@ -407,6 +448,7 @@ async function fetchYouTube() {
         sourceUrl: `https://www.youtube.com/watch?v=${item.id.videoId}`,
         venueHint: matchKnownVenue(text),
         sourceLabel: 'YouTube @' + YOUTUBE_HANDLE,
+        rawText: text,
       }));
     }
     log(`YouTube：新增 ${out.length} 条候选。`);
@@ -492,6 +534,7 @@ async function fetchInstagram(state) {
         sourceUrl: it.url || `https://www.instagram.com/${IG_USERNAME}/`,
         venueHint: matchKnownVenue(text),
         sourceLabel: 'Instagram @' + IG_USERNAME + '（Apify）',
+        rawText: text,
       }));
     }
     state.igLastCheck = new Date().toISOString();
