@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-30T16:08:28.386Z",
-  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
+  "updatedAt": "2026-11-30T18:14:59.831Z",
+  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
   ],
@@ -3155,7 +3155,7 @@
       "address": "未公布",
       "category": "Kpop",
       "city": "未公布",
-      "date": "2026-10-17",
+      "date": "2026-10-18",
       "desc": "IVE 出演 NOL FESTIVAL。",
       "guide": {
         "checklist": [
@@ -3165,7 +3165,7 @@
           "以官方渠道购票为准，警惕黄牛与假票"
         ]
       },
-      "id": "ive-nol-1017",
+      "id": "ive-nol-1018",
       "location": "未公布",
       "route": [
         "以官方公告的入场指引为准"
@@ -3426,7 +3426,7 @@
       "address": "Makestar",
       "category": "Kpop",
       "city": "未公布",
-      "date": "2026-10-24",
+      "date": "2026-10-25",
       "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Makestar。",
       "guide": {
         "checklist": [
@@ -3436,7 +3436,7 @@
           "通过承办平台官方渠道参与，警惕倒卖签售名额"
         ]
       },
-      "id": "ive-fansign-makestar-1024",
+      "id": "ive-fansign-makestar-1025",
       "location": "Makestar",
       "platform": "Makestar",
       "route": [
@@ -3668,7 +3668,7 @@
       "address": "Music Korea",
       "category": "Kpop",
       "city": "未公布",
-      "date": "2026-10-31",
+      "date": "2026-11-01",
       "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Music Korea。",
       "guide": {
         "checklist": [
@@ -3678,7 +3678,7 @@
           "通过承办平台官方渠道参与，警惕倒卖签售名额"
         ]
       },
-      "id": "ive-fansign-musickorea-1031",
+      "id": "ive-fansign-musickorea-1101",
       "location": "Music Korea",
       "platform": "Music Korea",
       "route": [
@@ -3729,7 +3729,7 @@
       "address": "未公布",
       "category": "Kpop",
       "city": "未公布",
-      "date": "2026-11-07",
+      "date": "2026-11-08",
       "desc": "Liz 出席 2026 Korea Grand Music Awards。",
       "guide": {
         "checklist": [
@@ -3739,7 +3739,7 @@
           "以官方渠道购票为准，警惕黄牛与假票"
         ]
       },
-      "id": "ive-kgma-1107",
+      "id": "ive-kgma-1108",
       "location": "未公布",
       "route": [
         "以官方公告的入场指引为准"
@@ -3847,37 +3847,6 @@
       "vote_url": "https://www.mubeat.tv/"
     },
     {
-      "address": "YIZHIYU",
-      "category": "Kpop",
-      "city": "线上",
-      "date": "2026-11-22",
-      "desc": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会，承办平台 YIZHIYU。",
-      "guide": {
-        "checklist": [
-          "签售会以承办平台公告的参加方式为准"
-        ],
-        "security": [
-          "通过承办平台官方渠道参与，警惕倒卖签售名额"
-        ]
-      },
-      "id": "ive-fansign-yizhiyu-1122",
-      "location": "YIZHIYU",
-      "platform": "YIZHIYU",
-      "route": [
-        "以承办平台公告为准"
-      ],
-      "scope": "全球",
-      "star": "IVE",
-      "tags": [
-        "签售会",
-        "已官宣"
-      ],
-      "ticket_url": "https://berriz.in/en/IVE/calendar/",
-      "time": "未公布",
-      "title": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会 — YIZHIYU",
-      "vote_url": "https://www.mubeat.tv/"
-    },
-    {
       "address": "首尔",
       "category": "Kpop",
       "city": "首尔",
@@ -3938,6 +3907,37 @@
       "vote_url": "https://www.mubeat.tv/"
     },
     {
+      "address": "YIZHIYU",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-11-23",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会，承办平台 YIZHIYU。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-yizhiyu-1123",
+      "location": "YIZHIYU",
+      "platform": "YIZHIYU",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会 — YIZHIYU",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
       "address": "线上发售",
       "category": "Kpop",
       "city": "线上",
@@ -3971,7 +3971,7 @@
       "address": "Hello Live",
       "category": "Kpop",
       "city": "未公布",
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Hello Live。",
       "guide": {
         "checklist": [
@@ -3981,7 +3981,7 @@
           "通过承办平台官方渠道参与，警惕倒卖签售名额"
         ]
       },
-      "id": "ive-fansign-hellolive-1127",
+      "id": "ive-fansign-hellolive-1128",
       "location": "Hello Live",
       "platform": "Hello Live",
       "route": [
@@ -4121,10 +4121,40 @@
       "vote_url": "https://www.mubeat.tv/"
     },
     {
+      "id": "auto-berriz-cal-6b07a23690ffb213e402bf5d",
+      "star": "IVE",
+      "title": "THE SQUAD - Reneagde (feat. IVE) RELEASE",
+      "date": "2026-12-02",
+      "time": "18:00 KST",
+      "location": "待确认（见来源链接）",
+      "scope": "全球",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（Berriz 日历），未经人工核实，时间与场地以来源链接为准。",
+      "address": "待确认（见来源链接）",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
+    },
+    {
       "address": "青岛 · XINGQIANJU",
       "category": "Kpop",
       "city": "青岛",
-      "date": "2026-12-02",
+      "date": "2026-12-03",
       "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会（青岛），承办平台 XINGQIANJU。（Rei 不参加）",
       "guide": {
         "checklist": [
@@ -4134,7 +4164,7 @@
           "通过承办平台官方渠道参与，警惕倒卖签售名额"
         ]
       },
-      "id": "ive-fansign-xingqianju-1202",
+      "id": "ive-fansign-xingqianju-1203",
       "location": "XINGQIANJU",
       "platform": "XINGQIANJU",
       "route": [
@@ -4150,36 +4180,6 @@
       "time": "未公布",
       "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — XINGQIANJU",
       "vote_url": "https://www.mubeat.tv/"
-    },
-    {
-      "id": "auto-berriz-2884",
-      "star": "IVE",
-      "title": "THE SQUAD | IVE 음원 발매 기념 리스닝 파티 및 팝업스토어 운영 안내",
-      "date": "2026-12-02",
-      "time": "未公布",
-      "location": "待确认（见来源链接）",
-      "scope": "全球",
-      "city": "待确认",
-      "category": "Kpop",
-      "tags": [
-        "自动抓取",
-        "待核实"
-      ],
-      "desc": "自动抓取（Berriz 公告），未经人工核实，时间与场地以来源链接为准。",
-      "address": "待确认（见来源链接）",
-      "route": [
-        "时间与场地待官方公布，见来源链接"
-      ],
-      "ticket_url": "https://berriz.in/en/IVE/notice/",
-      "vote_url": "https://www.mubeat.tv/",
-      "guide": {
-        "checklist": [
-          "以来源链接的官方口径为准"
-        ],
-        "security": [
-          "不要向陌生人转账购买，警惕假票"
-        ]
-      }
     },
     {
       "address": "Hopewell Mall 3楼 325号铺，香港",
