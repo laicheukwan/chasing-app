@@ -1007,7 +1007,7 @@ input,select,textarea{font-family:inherit}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                 <input id="searchInput" placeholder="搜索团体、活动或场馆" oninput="renderEvents()">
               </label>
-              <select class="sel" id="filterStar" onchange="renderEvents()"><option value="">全部艺人</option></select>
+              <select class="sel" id="filterStar" onchange="pickStarFromSelect()"><option value="">全部艺人</option></select>
               <select class="sel" id="filterScope" onchange="renderEvents()">
                 <option value="">全部地区</option>
                 <option value="韩国">韩国</option>
@@ -1060,6 +1060,7 @@ input,select,textarea{font-family:inherit}
       <section class="page" id="page-calendar">
         <div class="sec-head"><h2>行程日历</h2><button class="sec-link" onclick="switchPage('discover')">返回列表 →</button></div>
         <div class="cal-wrap">
+          <div class="chips" id="calStarChips" style="margin-bottom:10px"></div>
           <div class="cal-head">
             <b id="calLabel">—</b>
             <div class="cal-nav">
@@ -1690,7 +1691,7 @@ function mapFrame(lat, lng, label, zoom, height){
 }
 
 /* 状态 */
-const state = { filterStar:'', filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
+const state = { filterStars:[], filterType:'', pendingUGCItem:null, reviewStar:'', scrapeCount:0, themeMode:'light',
   ugcTab:'info', freeFilter:'', goodsFilter:'', joinedFanclubs:[] };
 
 /* ---------- utils ---------- */
@@ -1759,31 +1760,54 @@ function renderStars(){
   document.getElementById('starCountLabel').textContent = ChasingDatabase.stars.length;
   const list = document.getElementById('starList');
   list.innerHTML = ChasingDatabase.stars.map(s => `
-    <button class="star-row ${state.filterStar===s.name?'active':''}" onclick="pickStar('${s.name.replace(/'/g,"\\'")}')">
+    <button class="star-row ${state.filterStars.includes(s.name)?'active':''}" onclick="pickStar('${s.name.replace(/'/g,"\\'")}')">
       <span class="avatar" style="background:${s.color}">${s.initials}</span>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name}</span>
     </button>`).join('');
 }
-function pickStar(name){
-  state.filterStar = (state.filterStar === name) ? '' : name;
-  document.getElementById('filterStar').value = state.filterStar;
-  renderStars(); renderChips(); renderEvents();
-  switchPage('discover');
+function pickStar(name, stay){
+  const i = state.filterStars.indexOf(name);
+  if(i >= 0) state.filterStars.splice(i, 1);
+  else state.filterStars.push(name);
+  syncStarSelect();
+  renderStars(); renderChips(); renderEvents(); renderCalendar();
+  if(!stay) switchPage('discover');
+}
+function syncStarSelect(){
+  const sel = document.getElementById('filterStar');
+  if(sel) sel.value = state.filterStars.length === 1 ? state.filterStars[0] : '';
+}
+function pickStarFromSelect(){
+  const v = document.getElementById('filterStar')?.value || '';
+  state.filterStars = v ? [v] : [];
+  renderStars(); renderChips(); renderEvents(); renderCalendar();
 }
 
 /* ---------- 顶部艺人 chips ---------- */
+function starChip(s, stay){
+  const esc = s.name.replace(/'/g,"\\'");
+  return `<button class="chip ${state.filterStars.includes(s.name)?'on':''}" onclick="pickStar('${esc}'${stay?', true':''})">
+      <span class="avatar" style="background:${s.color}">${s.initials}</span>${s.name}</button>`;
+}
 function renderChips(){
   const box = document.getElementById('starChips');
-  const list = ChasingDatabase.stars.slice(0, 4);
-  let html = `<button class="chip plain ${state.filterStar===''?'on':''}" onclick="clearStarFilter()">全部</button>`;
-  html += list.map(s => `<button class="chip ${state.filterStar===s.name?'on':''}" onclick="pickStar('${s.name.replace(/'/g,"\\'")}')">
-      <span class="avatar" style="background:${s.color}">${s.initials}</span>${s.name}</button>`).join('');
-  if(ChasingDatabase.stars.length > 4){
-    html += `<button class="chip plain dashed" onclick="toast('侧边栏可查看全部 ${ChasingDatabase.stars.length} 位关注艺人')">+ 更多</button>`;
+  if(box){
+    const list = ChasingDatabase.stars.slice(0, 4);
+    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
+    html += list.map(s => starChip(s, false)).join('');
+    if(ChasingDatabase.stars.length > 4){
+      html += `<button class="chip plain dashed" onclick="toast('侧边栏可查看全部 ${ChasingDatabase.stars.length} 位关注艺人')">+ 更多</button>`;
+    }
+    box.innerHTML = html;
   }
-  box.innerHTML = html;
+  const cal = document.getElementById('calStarChips');
+  if(cal){
+    let html = `<button class="chip plain ${state.filterStars.length===0?'on':''}" onclick="clearStarFilter()">全部</button>`;
+    html += ChasingDatabase.stars.map(s => starChip(s, true)).join('');
+    cal.innerHTML = html;
+  }
 }
-function clearStarFilter(){ state.filterStar=''; document.getElementById('filterStar').value=''; renderStars(); renderChips(); renderEvents(); }
+function clearStarFilter(){ state.filterStars=[]; syncStarSelect(); renderStars(); renderChips(); renderEvents(); renderCalendar(); }
 
 /* ---------- 类型筛选 chips（按标签筛：演唱会 / 签售会 / 快闪店 …） ---------- */
 const TYPE_FILTERS = ['演唱会','签售会','粉丝见面会','快闪店','颁奖礼','音乐节','打歌舞台','年末舞台','周边发售'];
@@ -1802,20 +1826,16 @@ function pickType(t){
 /* ---------- 筛选下拉 ---------- */
 function renderFilterOptions(){
   const sel = document.getElementById('filterStar');
-  const cur = state.filterStar;
   sel.innerHTML = `<option value="">全部艺人</option>` + ChasingDatabase.stars.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
-  sel.value = cur;
+  sel.value = state.filterStars.length === 1 ? state.filterStars[0] : '';
 }
 
 /* ---------- 行程列表 ---------- */
 function renderEvents(){
   const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
   const scope = document.getElementById('filterScope')?.value || '';
-  const starSel = document.getElementById('filterStar')?.value || '';
-  if(starSel !== state.filterStar) state.filterStar = starSel;
-
   let list = ChasingDatabase.events.slice().sort((a,b)=> b.date.localeCompare(a.date));
-  if(state.filterStar) list = list.filter(e => e.star === state.filterStar);
+  if(state.filterStars.length) list = list.filter(e => state.filterStars.includes(e.star));
   if(state.filterType) list = list.filter(e => (e.tags||[]).includes(state.filterType));
   if(scope) list = list.filter(e => (e.scope || e.region) === scope);
   if(kw) list = list.filter(e => (e.title+e.star+e.location).toLowerCase().includes(kw));
@@ -1958,12 +1978,14 @@ function shiftMonth(delta){
   renderCalendar();
 }
 function renderCalendar(){
+  renderChips();
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   document.getElementById('calLabel').textContent = `${y} 年 ${m+1} 月`;
   const first = new Date(y, m, 1).getDay();
   const days = new Date(y, m+1, 0).getDate();
   const evByDay = {};
   ChasingDatabase.events.forEach(ev => {
+    if(state.filterStars.length && !state.filterStars.includes(ev.star)) return;
     const d = new Date(ev.date);
     if(d.getFullYear()===y && d.getMonth()===m) (evByDay[d.getDate()] ||= []).push(ev);
   });
@@ -1981,7 +2003,7 @@ function renderCalendar(){
   const firstDay = Object.keys(evByDay).map(Number).sort((a,b)=>a-b)[0];
   document.getElementById('calSide').innerHTML = firstDay
     ? `<div style="font-size:12.5px;color:var(--text-3);margin-top:4px">本月首个行程 · ${m+1} 月 ${firstDay} 日</div>` + evByDay[firstDay].map(ev=>miniCard(ev)).join('')
-    : `<div class="empty">本月暂无行程</div>`;
+    : `<div class="empty">${state.filterStars.length ? '所选艺人本月暂无行程' : '本月暂无行程'}</div>`;
 }
 function miniCard(ev){
   const star = ChasingDatabase.stars.find(s=>s.name===ev.star) || { color:'#567ACE', initials:'CH' };
@@ -1996,6 +2018,7 @@ function miniCard(ev){
 function showDayEvents(day){
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   const list = ChasingDatabase.events.filter(ev => {
+    if(state.filterStars.length && !state.filterStars.includes(ev.star)) return false;
     const d = new Date(ev.date);
     return d.getFullYear()===y && d.getMonth()===m && d.getDate()===day;
   });
