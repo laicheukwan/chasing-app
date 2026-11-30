@@ -151,6 +151,11 @@ input,select,textarea{font-family:inherit}
   filter:blur(4px);
 }
 .hero-inner{position:relative;z-index:1;max-width:560px}
+.hero-logo{height:46px;width:auto;display:block}
+.hero-tag{font-size:15px;font-weight:700;letter-spacing:.03em;margin-top:14px;color:var(--text)}
+.profile-hero .avatar{cursor:pointer}
+.nickname-input{font-size:20px;font-weight:800;color:var(--text);background:transparent;border:none;outline:none;width:100%;padding:0}
+.nickname-input:focus{border-bottom:1px solid var(--accent)}
 .hero:before{content:"";position:absolute;left:22%;bottom:-90px;width:300px;height:220px;background:radial-gradient(circle,rgba(86,122,206,.16),transparent 68%);filter:blur(10px)}
 .eyebrow{font-size:11px;letter-spacing:.22em;font-weight:700;color:var(--accent);opacity:.9}
 .hero h1{font-size:31px;line-height:1.32;font-weight:800;margin:12px 0 10px;letter-spacing:-.01em}
@@ -905,9 +910,6 @@ input,select,textarea{font-family:inherit}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <img class="brand-mark" src="logo.png" alt="CHASING" style="width:auto;height:28px">
-      <div>
-        <div class="brand-sub">把喜欢，带到现场</div>
-      </div>
     </div>
 
     <div class="bot-hint">自动抓取公开行程 · 已同步 <span id="syncCount">0</span> 次</div>
@@ -935,7 +937,7 @@ input,select,textarea{font-family:inherit}
       <div class="nav">
         <button class="nav-item" data-page="ugc" onclick="switchPage('ugc')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h7"/></svg>
-          粉丝团 · 互助
+          Fans In
         </button>
       </div>
     </div>
@@ -969,10 +971,6 @@ input,select,textarea{font-family:inherit}
         <span>我的追星空间</span><span class="sep">/</span><b id="crumbNow">发现行程</b>
       </div>
       <div class="topbar-right">
-        <button class="top-ghost" onclick="openModal('scraperModal',true)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
-          <span>查看来源同步状态</span>
-        </button>
         <button class="icon-btn" onclick="toggleThemeQuick()" title="切换深浅色">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
@@ -993,31 +991,12 @@ input,select,textarea{font-family:inherit}
       <section class="page active" id="page-discover">
         <div class="hero">
           <div class="hero-inner">
-            <div class="eyebrow">FOR EVERY MOMENT THAT MATTERS</div>
-            <h1>下一站，<br>和喜欢的他们见面。</h1>
-            <p>从官宣到入场，只收录能核对的公开来源。</p>
+            <img class="hero-logo" src="logo.png" alt="CHASING">
+            <p class="hero-tag">Chase your star, go beyond</p>
           </div>
-          <svg class="hero-orb" viewBox="0 0 200 200" fill="none">
-            <ellipse cx="100" cy="100" rx="88" ry="30" stroke="rgba(86,122,206,.28)" stroke-width="1.4" transform="rotate(-18 100 100)"/>
-            <ellipse cx="100" cy="100" rx="88" ry="30" stroke="rgba(95,208,180,.28)" stroke-width="1.4" transform="rotate(48 100 100)"/>
-            <circle cx="100" cy="100" r="46" fill="url(#orb)"/>
-            <defs><radialGradient id="orb" cx="35%" cy="30%"><stop offset="0" stop-color="#c9c0ff"/><stop offset="60%" stop-color="#a79cf5"/><stop offset="1" stop-color="#8a7cf0"/></radialGradient></defs>
-          </svg>
         </div>
 
         <div class="chips" id="starChips"></div>
-
-        <div class="stats">
-          <div class="stat"><b id="statEvents">0</b><span>符合筛选的活动</span></div>
-          <div class="stat"><b id="statFollow">0</b><span>我关注的艺人</span></div>
-          <div class="stat"><b id="statSync">0/0</b><span>来源同步覆盖</span></div>
-        </div>
-
-        <div class="safety">
-          <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-          <div class="safety-txt"><b>安全提示：</b>只参加公开、允许粉丝参与的活动。平台与主办方不会私信索要押金，任何「内部票、代抢、垫付」都是骗局。</div>
-          <button class="safety-btn" onclick="openReportModal()">举报 / 纠错</button>
-        </div>
 
         <div class="sec-head">
           <h2>动态 · 近期行程</h2>
@@ -1072,6 +1051,12 @@ input,select,textarea{font-family:inherit}
             </div>
           </aside>
         </div>
+
+        <div class="safety">
+          <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
+          <div class="safety-txt"><b>安全提示：</b>只参加公开、允许粉丝参与的活动。平台与主办方不会私信索要押金，任何「内部票、代抢、垫付」都是骗局。</div>
+          <button class="safety-btn" onclick="openReportModal()">举报 / 纠错</button>
+        </div>
       </section>
 
       <!-- ---------- 行程日历 ---------- -->
@@ -1112,21 +1097,14 @@ input,select,textarea{font-family:inherit}
         </div>
       </section>
 
-      <!-- ---------- 粉丝团 · 互助 ---------- -->
+      <!-- ---------- Fans In ---------- -->
       <section class="page" id="page-ugc">
-        <div class="sec-head"><h2>粉丝团与互助</h2><button class="sec-link" onclick="openPostModal()">+ 发布</button></div>
-
-        <div class="safety">
-          <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-          <div class="safety-txt"><b>交换与交易提示：</b>无料交换建议选公开场所面交；周边转出/收买请当面验货，不要先付款、不要发送证件照片。</div>
-          <button class="safety-btn" onclick="openReportModal()">举报</button>
-        </div>
+        <div class="sec-head"><h2>Fans In</h2><button class="sec-link" onclick="openPostModal()">+ 发布</button></div>
 
         <!-- 粉丝团频道 -->
         <div class="panel">
           <div class="panel-head">
-            <div><h3>粉丝团频道 <span id="fanclubCount" style="color:var(--accent)">0</span></h3><p>加入频道聊应援、约无料交换，也可跳转 Weverse 等平台</p></div>
-            <span class="badge" style="margin:0">Weverse / Fanclub</span>
+            <div><h3>频道 <span id="fanclubCount" style="color:var(--accent)">0</span></h3><p>加入频道聊应援、约无料交换</p></div>
           </div>
           <div class="fc-grid" id="fanclubGrid"></div>
         </div>
@@ -1199,6 +1177,12 @@ input,select,textarea{font-family:inherit}
             <div class="gd-list" id="goodsGrid"></div>
           </div>
         </div>
+
+        <div class="safety">
+          <div class="safety-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
+          <div class="safety-txt"><b>交换与交易提示：</b>无料交换建议选公开场所面交；周边转出/收买请当面验货，不要先付款、不要发送证件照片。</div>
+          <button class="safety-btn" onclick="openReportModal()">举报</button>
+        </div>
       </section>
 
       <!-- ---------- 我的 ---------- -->
@@ -1207,9 +1191,10 @@ input,select,textarea{font-family:inherit}
 
         <div class="panel">
           <div class="profile-hero">
-            <div class="avatar">CH</div>
+            <div class="avatar" id="profileAvatar" title="点击更换头像" onclick="document.getElementById('avatarInput').click()">CH</div>
+            <input type="file" id="avatarInput" accept="image/*" hidden onchange="changeAvatar(this)">
             <div>
-              <h2>追星小助手</h2>
+              <input class="nickname-input" id="nicknameInput" value="No.1" maxlength="20" placeholder="No.1" oninput="saveNickname(this.value)">
               <p>CHASING ID · chasing_2026 · 已加入 128 天</p>
             </div>
           </div>
@@ -1217,15 +1202,8 @@ input,select,textarea{font-family:inherit}
         </div>
 
         <div class="panel">
-          <div class="panel-head"><div><h3>外观</h3><p>深色模式只在这里设置</p></div></div>
-          <div class="row">
-            <div class="lbl"><b>主题</b><span>浅色 / 深色 / 跟随系统</span></div>
-            <div class="seg">
-              <button id="themeBtnLight" onclick="setThemeMode('light')">浅色</button>
-              <button id="themeBtnDark" onclick="setThemeMode('dark')">深色</button>
-              <button id="themeBtnAuto" onclick="setThemeMode('auto')">跟随系统</button>
-            </div>
-          </div>
+          <div class="panel-head"><div><h3>外观</h3><p>顶栏月亮图标也可切换</p></div></div>
+          <div class="row"><div class="lbl"><b>深色模式</b><span>开启后界面切换为深色</span></div><button class="switch" id="themeSwitch" onclick="toggleThemeQuick()"></button></div>
         </div>
 
         <div class="panel">
@@ -1239,7 +1217,6 @@ input,select,textarea{font-family:inherit}
         <div class="panel">
           <div class="panel-head"><div><h3>数据</h3><p>抓取结果与情报审核会自动保存在本机，刷新不丢失</p></div><span class="badge" style="margin:0">自动保存中</span></div>
           <div class="row"><div class="lbl"><b>导出数据库</b><span>包含艺人、行程、投票与互助情报（含地图坐标）</span></div><button class="btn btn-ghost" onclick="exportDatabase()">导出 JSON</button></div>
-          <div class="row"><div class="lbl"><b>清空本地数据</b><span>恢复为初始演示数据</span></div><button class="btn btn-ghost" onclick="resetDatabase()">重置</button></div>
           <div class="row"><div class="lbl"><b>安全与举报</b><span>发现假票、黄牛、诈骗线索</span></div><button class="btn btn-ghost" onclick="openReportModal()">去举报</button></div>
           <div class="row"><div class="lbl"><b>内容范围</b><span>韩国艺人为主，行程覆盖韩国 / 亚洲 / 全球</span></div><span class="badge" style="margin:0">KR · GLOBAL</span></div>
         </div>
@@ -1253,17 +1230,6 @@ input,select,textarea{font-family:inherit}
   <div class="modal">
     <div class="modal-head"><h3 id="detailTitle">行程详情</h3><button class="modal-close" onclick="closeModal('detailModal')">×</button></div>
     <div class="modal-body" id="detailBody"></div>
-  </div>
-</div>
-
-<div class="overlay" id="scraperModal">
-  <div class="modal">
-    <div class="modal-head"><h3>AI 自动化数据同步</h3><button class="modal-close" onclick="closeModal('scraperModal')">×</button></div>
-    <div class="modal-body">
-      <div class="terminal" id="scraperTerminal"></div>
-      <div class="progress"><i id="scraperProgress"></i></div>
-    </div>
-    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('scraperModal')">关闭</button></div>
   </div>
 </div>
 
@@ -1331,7 +1297,7 @@ input,select,textarea{font-family:inherit}
         <p id="reviewBody" style="font-size:12.5px;line-height:1.7"></p>
         <p id="reviewMeta" style="font-size:11.5px;color:var(--text-3);margin-top:8px"></p>
       </div>
-      <p style="font-size:12px;color:var(--text-3)">通过后会立即出现在「粉丝团与互助」对应分区（情报还会上图）。</p>
+      <p style="font-size:12px;color:var(--text-3)">通过后会立即出现在「Fans In」对应分区（情报还会上图）。</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="handleAdminReview(false)">驳回</button>
@@ -1562,12 +1528,12 @@ window.ChasingDatabase = {
     { id:'v4', star:'SEVENTEEN', name:'IDOL CHAMP 月度投票',      note:'CARAT 应援入口',         pct:36, url:'https://www.idolchamp.co.kr/' }
   ],
   fanclubs: [
-    { id:'f1', star:'IVE',        name:'DIVE 粉丝团',    platform:'Weverse', members:128400, posts:312, note:'小卡互换、生日应援物料集中发布', url:'https://weverse.io/' },
-    { id:'f2', star:'aespa',      name:'MY 粉丝团',      platform:'Weverse', members:98200,  posts:207, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/' },
-    { id:'f3', star:'TWICE',      name:'ONCE JAPAN',     platform:'Fanclub', members:243600, posts:518, note:'东京巨蛋抽选与周边转出信息',     url:'https://www.twicejapan.com/' },
-    { id:'f4', star:'SEVENTEEN',  name:'CARAT 粉丝团',   platform:'Weverse', members:187300, posts:466, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/' },
-    { id:'f5', star:'Stray Kids', name:'STAY 粉丝团',    platform:'Fanclub', members:154900, posts:389, note:'海外场次接驳情报与拼场无料',     url:'https://www.straykidsjapan.com/' },
-    { id:'f6', star:'NewJeans',   name:'Bunnies 粉丝团', platform:'Weverse', members:76300,  posts:178, note:'会员验证与优先购票提醒',         url:'https://weverse.io/' }
+    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Weverse', members:128400, posts:312, note:'小卡互换、生日应援物料集中发布', url:'https://weverse.io/' },
+    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:98200,  posts:207, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/' },
+    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Fanclub', members:243600, posts:518, note:'东京巨蛋抽选与周边转出信息',     url:'https://www.twicejapan.com/' },
+    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:187300, posts:466, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/' },
+    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Fanclub', members:154900, posts:389, note:'海外场次接驳情报与拼场无料',     url:'https://www.straykidsjapan.com/' },
+    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:76300,  posts:178, note:'会员验证与优先购票提醒',         url:'https://weverse.io/' }
   ],
   /* 应援无料：give 赠送 / swap 互换 / want 求物 */
   freebies: [
@@ -1749,7 +1715,6 @@ function openModal(id, silent){
   document.getElementById(id).classList.add('show');
   if(document.body.style.overflow !== 'hidden') document.body.dataset.prevOverflow = document.body.style.overflow || '';
   document.body.style.overflow = 'hidden';
-  if(id === 'scraperModal') renderTerminalPlaceholder();
 }
 function closeModal(id){
   document.getElementById(id).classList.remove('show');
@@ -1757,7 +1722,7 @@ function closeModal(id){
 }
 
 /* ---------- 页面切换 ---------- */
-const PAGE_TITLES = { discover:'发现行程', calendar:'行程日历', vote:'公告 · 票务 · 投票', ugc:'粉丝团 · 互助', profile:'设置与账户信息' };
+const PAGE_TITLES = { discover:'发现行程', calendar:'行程日历', vote:'公告 · 票务 · 投票', ugc:'Fans In', profile:'设置与账户信息' };
 function switchPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
@@ -1856,13 +1821,13 @@ function renderEvents(){
     });
   }
 
-  document.getElementById('statEvents').textContent = list.length;
-  document.getElementById('statFollow').textContent = ChasingDatabase.stars.length;
-  document.getElementById('statSync').textContent = `${ChasingDatabase.events.length}/${ChasingDatabase.stars.length + ChasingDatabase.events.length}`;
+  var se = document.getElementById('statEvents'); if(se) se.textContent = list.length;
+  var sf = document.getElementById('statFollow'); if(sf) sf.textContent = ChasingDatabase.stars.length;
+  var ss = document.getElementById('statSync'); if(ss) ss.textContent = `${ChasingDatabase.events.length}/${ChasingDatabase.stars.length + ChasingDatabase.events.length}`;
 
   const wrap = document.getElementById('eventList');
   if(!list.length){
-    wrap.innerHTML = `<div class="panel"><div class="empty">没有符合条件的行程，试试「开启 AI 爬蟲同步」拉取更多数据。</div></div>`;
+    wrap.innerHTML = `<div class="panel"><div class="empty">没有符合条件的行程。</div></div>`;
     return;
   }
   wrap.innerHTML = list.map(ev => {
@@ -1883,7 +1848,6 @@ function renderEvents(){
       <div class="ev-place">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
         ${ev.location}
-        ${(()=>{ const n = livePostsForEvent(ev).length; return n ? `<span class="ev-live" onclick="event.stopPropagation();openDetail('${ev.id}')">🎁 无料 ${n}</span>` : ''; })()}
       </div>
       <div class="ev-actions">
         <button class="btn btn-primary" onclick="openDetail('${ev.id}')">查看攻略</button>
@@ -2060,8 +2024,6 @@ function renderFanclubs(){
       </div>
       <p>${f.note}</p>
       <div class="fc-foot">
-        <span class="fc-pill">${f.platform}</span>
-        <span style="font-size:11px;color:var(--text-3)">${fmtMembers(f.members)}</span>
         <button class="fc-join ${joined?'on':''}" onclick="toggleJoinFanclub('${f.id}')">${joined?'已加入':'加入'}</button>
       </div>
       <div class="fc-foot" style="margin-top:2px">
@@ -2069,7 +2031,7 @@ function renderFanclubs(){
         <a class="fc-link" href="${f.url}" target="_blank" rel="noopener">平台页 ↗</a>
       </div>
     </div>`;
-  }).join('') : `<div class="empty">暂无粉丝团数据，试试「AI 爬虫同步」。</div>`;
+  }).join('') : `<div class="empty">暂无粉丝团数据。</div>`;
 }
 
 function toggleJoinFanclub(id){
@@ -2099,7 +2061,7 @@ function openFanclubChannel(id){
 
   document.getElementById('channelTitle').innerHTML = `
     <span class="avatar" style="background:${star.color};width:34px;height:34px;font-size:12px">${star.initials}</span>
-    <span>${f.name}<small style="display:block;font-size:11px;font-weight:500;color:var(--text-3);margin-top:2px">${f.star} · ${f.platform} · ${fmtMembers(f.members)}</small></span>`;
+    <span>${f.name}<small style="display:block;font-size:11px;font-weight:500;color:var(--text-3);margin-top:2px">${f.star}</small></span>`;
 
   document.getElementById('channelBody').innerHTML = `
     <div class="ch-note">${f.note}</div>
@@ -2769,11 +2731,40 @@ function applyTheme(mode){
     if(btn) btn.classList.toggle('on', k.toLowerCase()===mode);
   });
   try{ localStorage.setItem('chasing-theme', mode); }catch(_){}
+  syncThemeSwitch();
 }
 function setThemeMode(mode){ applyTheme(mode); toast('主题已切换为：' + ({light:'浅色',dark:'深色',auto:'跟随系统'})[mode]); }
 function toggleThemeQuick(){
   const now = document.documentElement.getAttribute('data-theme');
   applyTheme(now === 'dark' ? 'light' : 'dark');
+}
+function syncThemeSwitch(){
+  var sw = document.getElementById('themeSwitch'); if(!sw) return;
+  sw.classList.toggle('on', document.documentElement.getAttribute('data-theme') === 'dark');
+}
+
+/* ---------- 资料：头像 / 昵称（本地保存，未登录时默认 No.1） ---------- */
+function loadProfile(){
+  try{
+    var ni = document.getElementById('nicknameInput');
+    if(ni) ni.value = localStorage.getItem('chasing-nickname') || 'No.1';
+    var av = localStorage.getItem('chasing-avatar');
+    var pa = document.getElementById('profileAvatar');
+    if(pa && av){ pa.style.backgroundImage = 'url(' + av + ')'; pa.style.backgroundSize = 'cover'; pa.style.backgroundPosition = 'center'; pa.textContent = ''; }
+  }catch(_){}
+}
+function saveNickname(v){
+  var name = (v || '').trim() || 'No.1';
+  try{ localStorage.setItem('chasing-nickname', name); }catch(_){}
+}
+function changeAvatar(input){
+  var f = input.files && input.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{ localStorage.setItem('chasing-avatar', r.result); }catch(_){ toast('图片太大，换一张小一点的'); return; }
+    loadProfile(); toast('头像已更换');
+  };
+  r.readAsDataURL(f);
 }
 
 /* ---------- 数据导出 / 重置 ---------- */
@@ -2912,124 +2903,6 @@ function guessVenueSpot(venueText, titleText){
   };
 }
 
-/* ================= AI 爬虫模拟 ================= */
-function renderTerminalPlaceholder(){
-  if(!state.scrapeCount){
-    document.getElementById('scraperTerminal').innerHTML =
-      `<div style="opacity:1">[SYS] 引擎待命中 · 点击左侧「開啟 AI 爬蟲同步」開始抓取</div>`;
-    document.getElementById('scraperProgress').style.width = '0%';
-  }
-}
-
-function triggerScraperSimulation(){
-  const modal = document.getElementById('scraperModal');
-  const term = document.getElementById('scraperTerminal');
-  const prog = document.getElementById('scraperProgress');
-  term.innerHTML = '';
-  prog.style.width = '0%';
-  openModal('scraperModal');
-
-  const logs = [
-    { t:'[SYS] 啟動 CHASING AI 分佈式爬蟲引擎 V4.2 ...', d:0 },
-    { t:'[NET] 連接 Weverse / Melon 實時熱搜與巡演公告 API ... HTTP 200 OK', d:350 },
-    { t:'[NET] 抓取 Kpop Fanclub（Weverse / ONCE JAPAN）巡演日曆 ...', d:750 },
-    { t:'[AUTH] 對接 Interpark Global / Melon Ticket / Ticketmaster 票務庫存驗證 ...', d:1150 },
-    { t:'[AI] 過濾黃牛高價假票，校對全新明星行程點位 ...', d:1600 },
-    { t:'[DONE] 抓取完成，生成外部直達票務與投票鏈接', d:2100, ok:true }
-  ];
-  logs.forEach(l => setTimeout(()=>{
-    const div = document.createElement('div');
-    if(l.ok) div.className = 'ok';
-    div.textContent = l.t;
-    term.appendChild(div);
-    term.scrollTop = term.scrollHeight;
-  }, l.d));
-
-  let p = 0;
-  const progTimer = setInterval(()=>{
-    p = Math.min(100, p + 5 + Math.random()*7);
-    prog.style.width = p + '%';
-    if(p >= 100) clearInterval(progTimer);
-  }, 110);
-
-  setTimeout(()=>{
-    clearInterval(progTimer);
-    prog.style.width = '100%';
-    const added = appendScrapedDataToDatabase();
-    state.scrapeCount++;
-    document.getElementById('syncCount').textContent = state.scrapeCount;
-    document.getElementById('asideSyncCount').textContent = ChasingDatabase.events.length;
-    document.getElementById('asideLastSync').textContent = '刚刚';
-    try{ localStorage.setItem(SYNC_KEY, JSON.stringify({ count: state.scrapeCount, at: Date.now() })); }catch(_){}
-    const now = new Date();
-    const st = document.getElementById('asideSyncTime');
-    if(st) st.textContent = `${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    renderStars(); renderFilterOptions(); renderChips(); renderEvents(); renderVotes();
-    renderFanclubs(); renderFreebies(); renderGoods(); renderUGC(); renderClaims();
-    saveDatabase();
-    setTimeout(()=>{
-      closeModal('scraperModal');
-      toast(`同步完成：新增 ${added.stars} 位艺人、${added.events} 个行程`);
-      switchPage('discover');
-    }, 900);
-  }, 3000);
-}
-
-function appendScrapedDataToDatabase(){
-  const exist = new Set(ChasingDatabase.stars.map(s=>s.name));
-  const pool = SCRAPE_POOL.filter(s => !exist.has(s.name));
-  const picked = pool.sort(()=>Math.random()-0.5).slice(0, Math.max(10, Math.min(pool.length, 12)));
-  let evCount = 0;
-
-  picked.forEach((s, i) => {
-    const id = 's_' + Date.now() + '_' + i;
-    const star = {
-      id, name:s.name, initials:s.initials, color:s.color || PALETTE[i % PALETTE.length],
-      category:s.category, region:s.region, bio:s.bio, fanclub:s.fanclub || '粉丝团',
-      ticket_url: buildTicketUrl(s.name), vote_url: buildVoteUrl(s.name)
-    };
-    ChasingDatabase.stars.push(star);
-
-    const venue = rand(VENUES);
-    const month = 8 + Math.floor(Math.random()*5);           // 8 ~ 12 月
-    const day = 1 + Math.floor(Math.random()*27);
-    const date = `2026-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    const title = `${s.name} ${rand(TITLES)}`;
-    ChasingDatabase.events.push({
-      id:'e_' + Date.now() + '_' + i,
-      star:s.name, title, date, time:rand(['18:00','19:00','19:30','20:00']) + ' · 当地时间',
-      location:venue.name, scope:venue.scope, city:venue.city, category:s.category,
-      address:`${venue.city} · ${venue.name}（AI 抓取，待人工补充详细地址）`,
-      route:['暂未公布详细交通指引，建议关注场馆网站','演出当日提前 90 分钟到达场馆周边','散场建议优先使用公共交通'],
-      tags:['演唱会', 'AI 抓取'], desc:`由 AI 爬虫从 Fanclub（${s.fanclub || '粉丝团'}）与票务平台同步，待人工二次核实。票务请以平台原始页面为准。`,
-      ticket_url: star.ticket_url, vote_url: star.vote_url,
-      guide:{ checklist:['实名制证件原件','电子票实时加载'], security:['不要向任何人私下转账购票'] }
-    });
-    evCount++;
-
-    ChasingDatabase.fanclubs = ChasingDatabase.fanclubs || [];
-    if(!ChasingDatabase.fanclubs.some(f => f.star === s.name)){
-      ChasingDatabase.fanclubs.push({
-        id:'f_' + Date.now() + '_' + i,
-        star:s.name, name:`${s.fanclub || 'Fanclub'} 粉丝团`,
-        platform:'Weverse', members: Math.floor(60 + Math.random()*900) * 1000,
-        posts: Math.floor(20 + Math.random()*400),
-        note:'AI 抓取到的粉丝团频道（待人工核实）', url:'https://weverse.io/'
-      });
-    }
-
-    if(Math.random() > 0.4){
-      ChasingDatabase.votes.push({
-        id:'v_' + Date.now() + '_' + i,
-        star:s.name, name:'应援投票入口',
-        note:'AI 抓取到的外部投票平台入口', pct: Math.floor(30 + Math.random()*60),
-        url: star.vote_url
-      });
-    }
-  });
-  return { stars: picked.length, events: evCount };
-}
-
 /* ================= 启动 ================= */
 function init(){
   let saved = null;
@@ -3054,6 +2927,29 @@ function init(){
   renderVotes(); renderFanclubs(); renderFreebies(); renderGoods(); renderUGC(); renderCalendar();
   switchUgcTab(state.ugcTab || 'info');
   renderThreads();
+  loadProfile();
+
+  // 下拉刷新：回到顶部后下拉超过 70px 松手即重新拉取共享行程
+  (function(){
+    var startY = 0, pulling = false;
+    var hint = document.createElement('div');
+    hint.id = 'ptrHint'; hint.textContent = '↓ 下拉刷新';
+    hint.style.cssText = 'position:fixed;top:0;left:50%;transform:translate(-50%,-100%);z-index:9999;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:0 0 12px 12px;padding:8px 16px;font-size:12px;transition:transform .2s;pointer-events:none';
+    document.body.appendChild(hint);
+    function atTop(){ var m = document.querySelector('.main'); return window.scrollY <= 0 && (!m || m.scrollTop <= 0); }
+    document.addEventListener('touchstart', function(e){ if(atTop()){ startY = e.touches[0].clientY; pulling = true; } }, { passive:true });
+    document.addEventListener('touchmove', function(e){
+      if(!pulling) return;
+      var dy = e.touches[0].clientY - startY;
+      if(dy > 0 && atTop()){ hint.style.transform = 'translate(-50%,' + (dy > 70 ? '0' : '-100%') + ')'; hint.textContent = dy > 70 ? '释放刷新' : '↓ 下拉刷新'; }
+    }, { passive:true });
+    document.addEventListener('touchend', function(e){
+      if(!pulling) return; pulling = false;
+      var dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : 0) - startY;
+      hint.style.transform = 'translate(-50%,-100%)';
+      if(dy > 70 && atTop()){ toast('正在刷新行程…'); loadSharedEvents().then(function(ok){ toast(ok ? '已刷新到最新行程' : '已是最新（或暂无网络）'); }); }
+    }, { passive:true });
+  })();
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
   loadSharedEvents();
