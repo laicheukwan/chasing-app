@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-30T15:44:42.113Z",
-  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
+  "updatedAt": "2026-11-30T16:08:28.386Z",
+  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
   "stars": [
     "IVE"
   ],
@@ -4150,6 +4150,36 @@
       "time": "未公布",
       "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — XINGQIANJU",
       "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "id": "auto-berriz-2884",
+      "star": "IVE",
+      "title": "THE SQUAD | IVE 음원 발매 기념 리스닝 파티 및 팝업스토어 운영 안내",
+      "date": "2026-12-02",
+      "time": "未公布",
+      "location": "待确认（见来源链接）",
+      "scope": "全球",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（Berriz 公告），未经人工核实，时间与场地以来源链接为准。",
+      "address": "待确认（见来源链接）",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/notice/",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
     },
     {
       "address": "Hopewell Mall 3楼 325号铺，香港",
