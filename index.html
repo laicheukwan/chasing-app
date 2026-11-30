@@ -1528,12 +1528,12 @@ window.ChasingDatabase = {
     { id:'v4', star:'SEVENTEEN', name:'IDOL CHAMP 月度投票',      note:'CARAT 应援入口',         pct:36, url:'https://www.idolchamp.co.kr/' }
   ],
   fanclubs: [
-    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Weverse', members:128400, posts:312, note:'小卡互换、生日应援物料集中发布', url:'https://weverse.io/' },
-    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:98200,  posts:207, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/' },
-    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Fanclub', members:243600, posts:518, note:'东京巨蛋抽选与周边转出信息',     url:'https://www.twicejapan.com/' },
-    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:187300, posts:466, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/' },
-    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Fanclub', members:154900, posts:389, note:'海外场次接驳情报与拼场无料',     url:'https://www.straykidsjapan.com/' },
-    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:76300,  posts:178, note:'会员验证与优先购票提醒',         url:'https://weverse.io/' }
+    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Berriz', members:128400, posts:312, note:'小卡互换、生日应援物料集中发布', url:'https://berriz.in/en/IVE' },
+    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:98200,  posts:207, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/aespa' },
+    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Weverse', members:243600, posts:518, note:'东京巨蛋抽选与周边转出信息',     url:'https://weverse.io/twice' },
+    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:187300, posts:466, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/seventeen' },
+    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Weverse', members:154900, posts:389, note:'海外场次接驳情报与拼场无料',     url:'https://weverse.io/straykids' },
+    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:76300,  posts:178, note:'会员验证与优先购票提醒',         url:'https://weverse.io/newjeans' }
   ],
   /* 应援无料：give 赠送 / swap 互换 / want 求物 */
   freebies: [
@@ -1719,6 +1719,24 @@ function openModal(id, silent){
 function closeModal(id){
   document.getElementById(id).classList.remove('show');
   if(!document.querySelector('.overlay.show')) document.body.style.overflow = document.body.dataset.prevOverflow || '';
+}
+/* ---------- 发布表单：打开 / 类型切换 ---------- */
+function onPostKindChange(){
+  const kind = (document.getElementById('postKind')||{}).value || 'info';
+  const f = document.getElementById('fieldFree'), g = document.getElementById('fieldGoods');
+  if(f) f.style.display = kind === 'free' ? '' : 'none';
+  if(g) g.style.display = kind === 'goods' ? '' : 'none';
+}
+function openPostModal(kind, star){
+  closeModal('fanclubChannelModal');
+  const sel = document.getElementById('postKind');
+  if(sel && kind) sel.value = kind;
+  const st = document.getElementById('postStar');
+  if(st && star) st.value = star;
+  const t = document.getElementById('postModalTitle');
+  if(t) t.textContent = ({ info:'发布场馆情报', free:'发布无料', goods:'发布周边' })[kind] || '发布内容';
+  onPostKindChange();
+  openModal('postModal');
 }
 
 /* ---------- 页面切换 ---------- */
@@ -2069,8 +2087,9 @@ function openFanclubChannel(id){
     <div class="ch-sec"><h5>周边转出 / 收买 <span>${goods.length}</span></h5>${goodsHtml}</div>
     <div class="ch-sec"><h5>场馆情报 <span>${info.length}</span></h5>${infoHtml}</div>
     <div class="ch-actions">
-      <button class="btn btn-primary" onclick="openPostModal('free')">发布无料</button>
-      <button class="btn btn-ghost" onclick="openPostModal('goods')">发布周边</button>
+      <button class="btn btn-primary" onclick="openPostModal('free','${f.star}')">发布无料</button>
+      <button class="btn btn-ghost" onclick="openPostModal('goods','${f.star}')">发布周边</button>
+      <button class="btn btn-ghost" onclick="openPostModal('info','${f.star}')">发布情报</button>
       <a class="btn btn-ghost" href="${f.url}" target="_blank" rel="noopener">平台页 ↗</a>
     </div>
     <div class="ch-foot">
@@ -2809,7 +2828,7 @@ function saveDatabase(){
     }));
   }catch(_){}
 }
-const DB_VERSION = '2026-07-02-ive-v1';
+const DB_VERSION = '2026-12-01-fanhub-v2';
 function loadDatabase(){
   try{
     if(localStorage.getItem('chasing-db-ver') !== DB_VERSION){
