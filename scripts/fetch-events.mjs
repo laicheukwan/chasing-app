@@ -2,7 +2,7 @@
 // 每小时由 GitHub Actions 运行一次，输出 data/events.json。
 // 只用 Node 内置功能，不装任何依赖包。
 //
-// 数据源（最终清单，共 6 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
+// 数据源（最终清单，共 7 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
 //   1. X（付费，按量）：IVE 官方 X 账号 @IVEstarship 的新帖，$0.005/条，用 since_id 只拉新帖。
 //   2. IVE 官网（免费）：抓官网公告/行程页 HTML。本环境无法直接访问该站，
 //      未能核实其行程页结构——模块按通用文本解析写，抓不到就记日志跳过，见 SETUP.md。
@@ -11,8 +11,9 @@
 //   5. IG（付费，Apify）：Apify Instagram Profile Scraper，每 2 小时查一次最新 12 条。
 //   6. Berriz 公告（免费，无需登录）：IVE 官方社区 Berriz 的公告列表+详情，
 //      2026-11-30 实测可用。只取最新 10 条公告，标题/正文有明确行程日期才收。
-//      注意：Berriz 日历专用接口至今未找到（20 多个路径全 404），公告是目前
-//      唯一可自动拉的 Berriz 来源；日历行程仍靠人工文件。
+//   7. Berriz 日历（免费，无需登录）：官方社区的日历接口，2026-12-01 由用户在自己
+//      电脑的 Chrome 开发者工具 Network 里抓到（云端浏览器打不开 DevTools）。
+//      每月取当月 + 下月；真实日期取首尔时区（KST）的日期，见来源 7 的注释。
 //
 // 每个来源都是独立函数，凭环境变量开关：没有对应的 token/key 就跳过、不报错。
 // 状态文件 data/state.json 存 X 的 since_id、已解析的用户 ID、IG 上次检查时间，
@@ -62,6 +63,20 @@ const BERRIZ_API = 'https://svc-api.berriz.in/service/v1';
 const BERRIZ_COMMUNITY_ID = 7;
 const BERRIZ_NOTICE_LIST_URL = 'https://berriz.in/en/IVE/notice/';
 // 公告详情页的单条链接格式未经核实，来源链接统一用公告列表页（可公开访问）。
+const BERRIZ_CALENDAR_URL = 'https://berriz.in/en/IVE/calendar/';
+
+// Berriz 日历时间换算：startDate 是 UTC 时间，真实日期取首尔时区（KST, UTC+9）的日期。
+// 全日程条目存为次日 00:00 KST（即前一日 15:00Z），所以 UTC 日期会比真实日期早一天，
+// 必须按 KST 换算——已核实：MMA（11-14T15:00Z→11-15）、AAA（12-05T15:00Z→12-06）、
+// SBS 歌谣大战（12-23T15:00Z→12-24）、Liz 生日（11-20T15:00Z→11-21）、
+// KGMA（11-07T15:00Z→11-08，Liz 主持 Day 2）、NOL（10-17T15:00Z→10-18，IVE 演 Day 2）。
+// 带真实时间的条目（如 04:00Z = 13:00 KST 的签售会）按 KST 换算后日期与 UTC 日期一致。
+function kstDate(iso) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+}
+function kstTime(iso) {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+}
 
 // 标题/简介里出现这些词才可能是行程（演唱会、签售、回归、颁奖等），缺一不可：
 // 还必须同时出现明确日期，否则丢弃。
@@ -200,6 +215,16 @@ const KNOWN_PLATFORMS = [
   ['Hottracks', ['hottracks', '핫트랙스']],
   ['Interpark', ['interpark', '인터파크']],
   ['Weverse Shop', ['weverse shop', '위버스샵']],
+  ['YIZHIYU', ['yizhiyu']],
+  ['Hello Live', ['hello live', '헬로라이브']],
+  ['Beatroad', ['beatroad', '비트로드']],
+  ['XINGQIANJU', ['xingqianju', 'xingqianj']],
+  ['KMStation', ['kmstation']],
+  ['JINGDONG', ['jingdong']],
+  ['YETIMALL', ['yetimall']],
+  ['K-MONSTAR', ['k-monstar', 'kmonstar']],
+  ['IDOLSHOP', ['idolshop']],
+  ['NY MUSIC', ['ny music']],
 ];
 
 function isFansign(text) {
@@ -215,7 +240,7 @@ function matchPlatform(text) {
   return null;
 }
 
-function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabel, rawText }) {
+function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabel, rawText, time, extraTags }) {
   const [city, location, scope] = venueHint || ['待确认', '待确认（见来源链接）', '全球'];
   const fansign = isFansign(rawText || title);
   const platform = fansign ? (matchPlatform(rawText || '') || '待确认') : null;
@@ -224,12 +249,12 @@ function makeAutoEvent({ id, star, title, date, sourceUrl, venueHint, sourceLabe
     star,
     title: title.length > 80 ? title.slice(0, 77) + '…' : title,
     date,
-    time: '未公布',
+    time: time || '未公布',
     location,
     scope,
     city,
     category: 'Kpop',
-    tags: fansign ? ['签售会', '自动抓取', '待核实'] : ['自动抓取', '待核实'],
+    tags: [...new Set([...(fansign ? ['签售会'] : []), ...(extraTags || []), '自动抓取', '待核实'])],
     desc: `自动抓取（${sourceLabel}），未经人工核实，时间与场地以来源链接为准。`,
     address: location,
     route: ['时间与场地待官方公布，见来源链接'],
@@ -625,7 +650,138 @@ async function fetchBerrizNotices() {
   return out;
 }
 
+// ================= 来源 7：Berriz 日历（免费，无需登录） =================
+// 2026-12-01 由用户在自己电脑的 Chrome 开发者工具 Network 里抓到（云端浏览器打不开 DevTools）：
+//   GET https://svc-api.berriz.in/service/v1/calendar/schedule?communityId=7&year=2026&month=12&timeZone=Asia%2FShanghai&languageCode=en
+//   → { code:"0000", data:[{ id, title, type, startDate, endDate, isAllDay,
+//       visibility:{status, publishAt}, members:[{id, name}], boardId }] }
+// 不用登录、无 Authorization、无 cookie（无 cookie 的 curl 直接返回 200 与完整数据，
+// 2026-12-01 实测）。一次调用返回请求月份前后约一个月；每月取当月 + 下月，覆盖未来约两个月。
+// 日期一律取 KST 日期（见 kstDate 注释）；带时间的条目时间也取 KST（"15:10 KST"）。
+// 类型：BROADCAST / FANSIGN / EVENT / CONCERT / RELEASE 等；生日（BIRTHDAY）与
+// 纪念日（DEBUT / CELEBRATION）不收（人工文件此前也排除了生日与纪念日）。
+// 旧条目防护：45 天前的行程不收；已过去一周以上的行程若发布时间也超过 45 天
+// （即日历里的旧条目，人工文件里基本都有）不收，避免把已补录的旧行程重复加进来。
+const BERRIZ_CALENDAR_SKIP_TYPES = new Set(['BIRTHDAY', 'DEBUT', 'CELEBRATION']);
+
+function calendarTypeTags(type, title) {
+  const lower = (title || '').toLowerCase();
+  if (type === 'CONCERT') return ['演唱会'];
+  if (type === 'BROADCAST') {
+    if (['인기가요', '음악중심', '뮤직뱅크', '엠카운트다운', 'countdown', 'music bank', 'music core', 'inkigayo'].some((k) => lower.includes(k))) return ['打歌舞台'];
+    if (['awards', '어워즈', '가요대전', 'mama', 'mma', 'aaa', 'gda', 'kgma', 'grand music'].some((k) => lower.includes(k))) return ['颁奖礼'];
+  }
+  return [];
+}
+
+async function fetchBerrizCalendar() {
+  const out = [];
+  try {
+    const headers = {
+      Accept: 'application/json',
+      Origin: 'https://berriz.in',
+      Referer: 'https://berriz.in/',
+      'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
+    };
+    const now = new Date();
+    const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
+    const months = [[y, m], m === 12 ? [y + 1, 1] : [y, m + 1]];
+    const seen = new Set();
+    for (const [yy, mm] of months) {
+      let data;
+      try {
+        const j = await fetchJson(`${BERRIZ_API}/calendar/schedule?communityId=${BERRIZ_COMMUNITY_ID}&year=${yy}&month=${mm}&timeZone=Asia%2FSeoul&languageCode=en`, { headers });
+        data = j.data || [];
+      } catch (e) { warn(`Berriz 日历 ${yy}-${mm} 读取失败，跳过：`, e.message); continue; }
+      for (const e of data) {
+        if (!e || seen.has(e.id)) continue;
+        seen.add(e.id);
+        if (BERRIZ_CALENDAR_SKIP_TYPES.has(e.type)) continue;
+        const date = kstDate(e.startDate);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        const ageDays = (now - new Date(date + 'T00:00:00Z')) / 86400000;
+        if (ageDays > 45) continue; // 45 天前的旧行程不收。
+        const pub = e.visibility && e.visibility.publishAt ? new Date(e.visibility.publishAt) : null;
+        if (ageDays > 7 && pub && !Number.isNaN(pub.getTime()) && (now - pub) / 86400000 > 45) continue; // 已过去一周以上且发布超过 45 天的旧条目不收。
+        const title = (e.title || '').trim();
+        if (!title) continue;
+        out.push(makeAutoEvent({
+          id: `auto-berriz-cal-${e.id}`,
+          star: 'IVE',
+          title,
+          date,
+          time: e.isAllDay ? undefined : kstTime(e.startDate) + ' KST',
+          sourceUrl: BERRIZ_CALENDAR_URL,
+          venueHint: matchKnownVenue(title),
+          sourceLabel: 'Berriz 日历',
+          rawText: title,
+          extraTags: calendarTypeTags(e.type, title),
+        }));
+      }
+    }
+    log(`Berriz 日历：新增 ${out.length} 条候选。`);
+  } catch (e) {
+    warn('Berriz 日历抓取失败，跳过：', e.message);
+  }
+  return out;
+}
+
 // ================= 合并与输出 =================
+// 跨语言标题去重：同一行程在人工文件里是中文标题（如“Mnet《M Countdown》打歌舞台”），
+// 在 Berriz 日历里是韩文标题（如“Mnet <엠카운트다운>”），归一化前缀比对不上，需用拉丁
+// token 交集判断。token 取标题里的拉丁/数字词（≥3 字符），去掉通用词；交集占较小一方
+// token 集的一半以上才算同一条。日期相差 ≤1 天才比（全日程条目在人工文件里的日期可能
+// 早一天，见 kstDate 注释）；相差 1 天时交集须含非电视台 token（打歌节目每周固定，
+// 隔日同台的两档节目不能误判为同一条）。两标题含不同类型词（如 팬미팅 vs 콘서트、
+// RELEASE vs 听歌会）时视为不同行程，不去重；同一天/相邻两天的两场签售会（同专辑、
+// 不同平台）也是两场不同活动，平台不同就不去重。
+const TOKEN_STOPLIST = new Set(['ive', 'ep', 'live', 'show', 'tour', 'music', 'the', 'and', 'feat', 'for', '2026', '2027', '2025', '2024', '2023']);
+const BROADCASTER_TOKENS = new Set(['sbs', 'mbc', 'kbs', 'kbs2', 'mnet', 'ena', 'mbn', 'jtbc', 'tvn']);
+function titleTokens(s) {
+  const set = new Set();
+  for (const t of (s || '').toLowerCase().match(/[a-z0-9]+/g) || []) {
+    if (t.length >= 3 && !TOKEN_STOPLIST.has(t)) set.add(t);
+  }
+  return set;
+}
+const TYPE_WORD_GROUPS = [
+  ['fansign', ['fansign', 'fan sign', '签售', '팬사인', '팬싸인']],
+  ['fanmeeting', ['fanmeeting', 'fan meeting', '팬미팅', '见面会']],
+  ['concert', ['concert', '콘서트', '演唱会', '巡演', 'tour', 'encore', '安可']],
+  ['showcase', ['showcase', '쇼케이스']],
+  ['awards', ['awards', '어워즈', '颁奖', '시상식', '가요대전']],
+  ['festival', ['festival', '音乐节']],
+  ['release', ['release', '발매', '回归', 'comeback', '음원']],
+  ['listening', ['listening party', '听歌会', '리스닝 파티']],
+  ['popup', ['pop-up', 'popup', '快闪', '팝업스토어']],
+];
+function titleTypeGroups(s) {
+  const lower = (s || '').toLowerCase();
+  const groups = new Set();
+  for (const [name, keys] of TYPE_WORD_GROUPS) {
+    if (keys.some((k) => lower.includes(k.toLowerCase()))) groups.add(name);
+  }
+  return groups;
+}
+function tokenClash(a, b) {
+  const da = new Date(a.date + 'T00:00:00Z'), db = new Date(b.date + 'T00:00:00Z');
+  const dayDiff = Math.abs((da - db) / 86400000);
+  if (dayDiff > 1) return false;
+  const ta = titleTokens(a.title), tb = titleTokens(b.title);
+  if (!ta.size || !tb.size) return false;
+  const shared = [...ta].filter((t) => tb.has(t));
+  if (!shared.length) return false;
+  if (shared.length / Math.min(ta.size, tb.size) < 0.5) return false;
+  if (dayDiff === 1 && !shared.some((t) => !BROADCASTER_TOKENS.has(t))) return false;
+  const ga = titleTypeGroups(a.title), gb = titleTypeGroups(b.title);
+  if (ga.size && gb.size && ![...ga].some((g) => gb.has(g))) return false;
+  if (ga.has('fansign') && gb.has('fansign')) {
+    const pa = matchPlatform(a.title), pb = matchPlatform(b.title);
+    if (pa && pb && pa !== pb) return false;
+  }
+  return true;
+}
+
 function dedupe(curated, auto) {
   const seen = new Set();
   const result = [];
@@ -644,6 +800,8 @@ function dedupe(curated, auto) {
     const norm = (s) => (s || '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase().slice(0, 12);
     const clash = result.some((c) => c.date === ev.date && norm(c.title) === norm(ev.title));
     if (clash) continue;
+    // 跨语言 token 比对：韩文标题 vs 中文标题的同一行程（如打歌舞台、颁奖礼、签售会）。
+    if (result.some((c) => tokenClash(c, ev))) continue;
     seen.add(ev.id);
     result.push(ev);
   }
@@ -695,6 +853,7 @@ async function main() {
     fetchYouTube(),
     fetchInstagram(state),
     fetchBerrizNotices(),
+    fetchBerrizCalendar(),
   ]);
   const autoEvents = [];
   for (const r of results) {
@@ -706,7 +865,7 @@ async function main() {
 
   const payload = {
     updatedAt: new Date().toISOString(),
-    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
+    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
     stars: ['IVE'],
     events: merged,
   };
