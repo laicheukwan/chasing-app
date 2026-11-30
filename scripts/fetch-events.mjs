@@ -2,13 +2,17 @@
 // 每小时由 GitHub Actions 运行一次，输出 data/events.json。
 // 只用 Node 内置功能，不装任何依赖包。
 //
-// 数据源（最终清单，共 5 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
+// 数据源（最终清单，共 6 个，Weverse / Threads 不在内——IVE 没有这两个的官方账号）：
 //   1. X（付费，按量）：IVE 官方 X 账号 @IVEstarship 的新帖，$0.005/条，用 since_id 只拉新帖。
 //   2. IVE 官网（免费）：抓官网公告/行程页 HTML。本环境无法直接访问该站，
 //      未能核实其行程页结构——模块按通用文本解析写，抓不到就记日志跳过，见 SETUP.md。
 //   3. Starship 官网（免费）：调官网 GraphQL 接口查公告板，已实测可用。
 //   4. YouTube（免费额度）：IVE 官方频道 @IVEstarship 新视频。
 //   5. IG（付费，Apify）：Apify Instagram Profile Scraper，每 2 小时查一次最新 12 条。
+//   6. Berriz 公告（免费，无需登录）：IVE 官方社区 Berriz 的公告列表+详情，
+//      2026-11-30 实测可用。只取最新 10 条公告，标题/正文有明确行程日期才收。
+//      注意：Berriz 日历专用接口至今未找到（20 多个路径全 404），公告是目前
+//      唯一可自动拉的 Berriz 来源；日历行程仍靠人工文件。
 //
 // 每个来源都是独立函数，凭环境变量开关：没有对应的 token/key 就跳过、不报错。
 // 状态文件 data/state.json 存 X 的 since_id、已解析的用户 ID、IG 上次检查时间，
@@ -51,6 +55,14 @@ const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY || '';
 
 const STARSHIP_GRAPHQL = 'https://starship-ent.com/graphql';
 
+// Berriz：IVE 官方粉丝社区，API 主机 svc-api.berriz.in，IVE 的 communityId 是 7。
+// 公告列表与详情都不用登录（2026-11-30 实测）。每页固定 10 条，size 参数无效，
+// cursor 参数在直接 GET 时被忽略，故只取第一页（最新 10 条）。
+const BERRIZ_API = 'https://svc-api.berriz.in/service/v1';
+const BERRIZ_COMMUNITY_ID = 7;
+const BERRIZ_NOTICE_LIST_URL = 'https://berriz.in/en/IVE/notice/';
+// 公告详情页的单条链接格式未经核实，来源链接统一用公告列表页（可公开访问）。
+
 // 标题/简介里出现这些词才可能是行程（演唱会、签售、回归、颁奖等），缺一不可：
 // 还必须同时出现明确日期，否则丢弃。
 const SCHEDULE_KEYWORDS = [
@@ -59,6 +71,7 @@ const SCHEDULE_KEYWORDS = [
   'listening party', 'fansign',
   '演唱会', '安可', '巡演', '见面会', '回归', '音乐节', '颁奖', '快闪',
   '听歌会', '签售', '首演', '开唱', '개봉', '발매',
+  '팬사인', '팬싸인', '팬미팅', '콘서트', '쇼케이스',
 ];
 
 // 已知场馆（只在原文明确提到时才填，不猜）：
@@ -132,6 +145,12 @@ function extractDate(text, refDate) {
     let year = refDate.getUTCFullYear();
     let d = toISO(year, +m[1], +m[2]);
     if (d && d < refDate.toISOString().slice(0, 10)) d = toISO(year + 1, +m[1], +m[2]);
+    if (d) return d;
+  }
+  // 韩文带年份：2026년 12월 13일
+  m = t.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/);
+  if (m) {
+    const d = toISO(+m[1], +m[2], +m[3]);
     if (d) return d;
   }
   // 韩文：11월 29일（年份取参考日期；若已过去则下一年）
@@ -545,6 +564,67 @@ async function fetchInstagram(state) {
   return out;
 }
 
+// ================= 来源 6：Berriz 公告（免费，无需登录） =================
+// Berriz 是 IVE 官方粉丝社区。公告接口无需登录即可访问（2026-11-30 实测）：
+//   GET https://svc-api.berriz.in/service/v1/community/7/notices
+//   → { code:"0000", data:{ hasNext, cursor:{next}, contents:[{communityNoticeId, title, reservedAt}] } }
+//   GET https://svc-api.berriz.in/service/v1/community/7/notices/{id}
+//   → { data:{ communityNotice:{ communityNoticeId, title, body(HTML), eventId, reservedAt } } }
+// 关键：reservedAt 是公告发布时间，不是行程日期——绝不能拿它当 event.date，
+// 只用标题/正文里明确写出的日期（extractDate 支持韩文 2026년 12월 13일 / 11월 29일、
+// 中文 1月29日、2026.12.13、英文 January 29, 2027 等）。没有明确日期的公告直接跳过。
+// 流程：先按标题筛行程关键词（省详情请求）→ 45 天内的才看 → 取详情正文找日期/平台/场地
+// → 用 makeAutoEvent 生成候选（签售会自动打「签售会」标签并认平台，全部标「待核实」）。
+// 不用 Secrets。失败只记日志跳过，不影响其他来源。
+async function fetchBerrizNotices() {
+  const out = [];
+  try {
+    const headers = {
+      Accept: 'application/json',
+      Origin: 'https://berriz.in',
+      Referer: 'https://berriz.in/',
+      'User-Agent': 'CHASING-events-bot/1.0 (+https://laicheukwan.github.io/chasing-app/)',
+    };
+    const list = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices`, { headers });
+    const contents = (list.data && list.data.contents) || [];
+    const now = new Date();
+    for (const n of contents) {
+      const title = (n.title || '').trim();
+      if (!title) continue;
+      if (!hasScheduleKeyword(title)) continue; // 标题没有行程关键词就不取详情，省请求。
+      const pub = n.reservedAt ? new Date(n.reservedAt) : now;
+      if (!Number.isNaN(pub.getTime()) && now - pub > 45 * 24 * 3600 * 1000) continue; // 45 天前的旧公告不看。
+      // 取详情正文：平台、场地、日期多半写在正文里。
+      let bodyText = '';
+      try {
+        const d = await fetchJson(`${BERRIZ_API}/community/${BERRIZ_COMMUNITY_ID}/notices/${n.communityNoticeId}`, { headers });
+        const cn = d.data && d.data.communityNotice;
+        if (cn && cn.body) bodyText = stripTags(cn.body);
+      } catch (e) {
+        warn(`Berriz 公告 ${n.communityNoticeId} 详情读取失败，只用标题解析：`, e.message);
+      }
+      const text = `${title}\n${bodyText}`;
+      const ref = !Number.isNaN(pub.getTime()) ? pub : now;
+      const date = extractDate(text, ref);
+      if (!date) continue; // 标题/正文都没有明确的行程日期就不要。
+      out.push(makeAutoEvent({
+        id: `auto-berriz-${n.communityNoticeId}`,
+        star: 'IVE',
+        title,
+        date,
+        sourceUrl: BERRIZ_NOTICE_LIST_URL,
+        venueHint: matchKnownVenue(text),
+        sourceLabel: 'Berriz 公告',
+        rawText: text,
+      }));
+    }
+    log(`Berriz 公告：最新 ${contents.length} 条公告中新增 ${out.length} 条候选。`);
+  } catch (e) {
+    warn('Berriz 公告抓取失败，跳过：', e.message);
+  }
+  return out;
+}
+
 // ================= 合并与输出 =================
 function dedupe(curated, auto) {
   const seen = new Set();
@@ -559,9 +639,10 @@ function dedupe(curated, auto) {
     if (!validEvent(ev)) continue;
     if (seen.has(ev.id)) continue; // 人工优先：同 id 的自动条目丢弃。
     // 同一天 + 标题高度重合，视为同一行程，人工优先。
-    const clash = result.some((c) => c.date === ev.date &&
-      c.title.replace(/[^A-Za-z0-9]/g, '').toLowerCase().slice(0, 12) ===
-      ev.title.replace(/[^A-Za-z0-9]/g, '').toLowerCase().slice(0, 12));
+    // 标题归一化要保留中韩文（旧写法 [^A-Za-z0-9] 会把纯韩文标题都归一化成空串，
+    // 导致同一天的两条不同韩文行程被误判为同一条）。
+    const norm = (s) => (s || '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase().slice(0, 12);
+    const clash = result.some((c) => c.date === ev.date && norm(c.title) === norm(ev.title));
     if (clash) continue;
     seen.add(ev.id);
     result.push(ev);
@@ -613,6 +694,7 @@ async function main() {
     fetchStarship(),
     fetchYouTube(),
     fetchInstagram(state),
+    fetchBerrizNotices(),
   ]);
   const autoEvents = [];
   for (const r of results) {
@@ -624,7 +706,7 @@ async function main() {
 
   const payload = {
     updatedAt: new Date().toISOString(),
-    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
+    source: 'CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。',
     stars: ['IVE'],
     events: merged,
   };
