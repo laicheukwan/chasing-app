@@ -937,7 +937,7 @@ input,select,textarea{font-family:inherit}
       <div class="nav">
         <button class="nav-item" data-page="ugc" onclick="switchPage('ugc')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h7"/></svg>
-          Fans In
+          FanHub
         </button>
       </div>
     </div>
@@ -1097,9 +1097,9 @@ input,select,textarea{font-family:inherit}
         </div>
       </section>
 
-      <!-- ---------- Fans In ---------- -->
+      <!-- ---------- FanHub ---------- -->
       <section class="page" id="page-ugc">
-        <div class="sec-head"><h2>Fans In</h2><button class="sec-link" onclick="openPostModal()">+ 发布</button></div>
+        <div class="sec-head"><h2>FanHub</h2><button class="sec-link" onclick="openPostModal()">+ 发布</button></div>
 
         <!-- 粉丝团频道 -->
         <div class="panel">
@@ -1269,7 +1269,7 @@ input,select,textarea{font-family:inherit}
               <option value="buy">收买</option>
             </select>
           </div>
-          <div class="form-field"><label>价格（新台币，收买可填预算）</label><input id="postPrice" type="number" min="0" placeholder="例：350"></div>
+          <div class="form-field"><label>价格（人民币，收买可填预算）</label><input id="postPrice" type="number" min="0" placeholder="例：350"></div>
           <div class="form-field"><label>品相 / 交易方式</label>
             <select id="postCond">
               <option>全新未拆</option><option>九成新</option><option>有使用痕迹</option><option>仅面交</option>
@@ -1297,7 +1297,7 @@ input,select,textarea{font-family:inherit}
         <p id="reviewBody" style="font-size:12.5px;line-height:1.7"></p>
         <p id="reviewMeta" style="font-size:11.5px;color:var(--text-3);margin-top:8px"></p>
       </div>
-      <p style="font-size:12px;color:var(--text-3)">通过后会立即出现在「Fans In」对应分区（情报还会上图）。</p>
+      <p style="font-size:12px;color:var(--text-3)">通过后会立即出现在「FanHub」对应分区（情报还会上图）。</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="handleAdminReview(false)">驳回</button>
@@ -1441,7 +1441,7 @@ input,select,textarea{font-family:inherit}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>日历
     </button>
     <button data-tab="ugc" onclick="switchPage('ugc')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h7"/></svg>互助
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h7"/></svg>FanHub
     </button>
     <button data-tab="profile" onclick="switchPage('profile')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>我的
@@ -1722,7 +1722,7 @@ function closeModal(id){
 }
 
 /* ---------- 页面切换 ---------- */
-const PAGE_TITLES = { discover:'发现行程', calendar:'行程日历', vote:'公告 · 票务 · 投票', ugc:'Fans In', profile:'设置与账户信息' };
+const PAGE_TITLES = { discover:'发现行程', calendar:'行程日历', vote:'公告 · 票务 · 投票', ugc:'FanHub', profile:'设置与账户信息' };
 function switchPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
@@ -1919,7 +1919,7 @@ function openDetail(id){
         <div class="ev-rel-head"><b>这场有 ${liveFreebies.length} 个无料 / 周边活动</b><span>由粉丝发布，现场领取</span></div>
         ${liveFreebies.slice(0,3).map(x=>`<div class="ev-rel-item" onclick="closeModal('detailModal'); switchPage('ugc'); switchUgcTab('${x.kind}')">
           <span class="ev-rel-dot" style="background:${x.kind==='free'?'#2fbf9b':'#567ACE'}"></span>
-          <div><b>${x.title}</b><span>${x.kind==='free' ? freeTypeLabel(x.type) + ' · ' + (x.where||'地点待定') : (x.deal==='sell'?'转出':'收买') + ' · NT$ ' + x.price}</span></div>
+          <div><b>${x.title}</b><span>${x.kind==='free' ? freeTypeLabel(x.type) + ' · ' + (x.where||'地点待定') : (x.deal==='sell'?'转出':'收买') + ' · ¥ ' + x.price}</span></div>
           <span class="ev-rel-go">查看 →</span>
         </div>`).join('')}
       </div>` : ''}
@@ -2055,7 +2055,7 @@ function openFanclubChannel(id){
   const freeHtml = free.length ? free.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('free')">
       <b>${x.title}</b><span>${freeTypeLabel(x.type)} · ${x.where}</span></div>`).join('') : `<div class="ch-empty">暂时没有无料交换帖</div>`;
   const goodsHtml = goods.length ? goods.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('goods')">
-      <b>${x.title}</b><span>${x.deal==='sell'?'转出':'收买'} · NT$ ${x.price} · ${x.where}</span></div>`).join('') : `<div class="ch-empty">暂时没有周边转出 / 收买</div>`;
+      <b>${x.title}</b><span>${x.deal==='sell'?'转出':'收买'} · ¥ ${x.price} · ${x.where}</span></div>`).join('') : `<div class="ch-empty">暂时没有周边转出 / 收买</div>`;
   const infoHtml = info.length ? info.map(x=>`<div class="ch-item" onclick="closeModal('fanclubChannelModal'); switchUgcTab('info')">
       <b>${x.title}</b><span>${x.venue || '场馆情报'}</span></div>`).join('') : `<div class="ch-empty">暂时没有场馆情报</div>`;
 
@@ -2142,7 +2142,7 @@ function openContactModal(postKind, postId){
   document.getElementById('contactTitle').textContent = isGoods ? '联系申请' : '我想领取 / 互换';
   document.getElementById('contactPost').innerHTML = `
     <b>${post.title}</b>
-    <span>${post.star} · ${isGoods ? (post.deal==='sell' ? '转出 NT$ '+post.price : '收买 预算 NT$ '+post.price) + ' · ' + post.cond : freeTypeLabel(post.type) + ' · ' + (post.where||'')}</span>
+    <span>${post.star} · ${isGoods ? (post.deal==='sell' ? '转出 ¥ '+post.price : '收买 预算 ¥ '+post.price) + ' · ' + post.cond : freeTypeLabel(post.type) + ' · ' + (post.where||'')}</span>
     <em>发布者：${post.author}</em>`;
   document.getElementById('contactMsg').value = isGoods
     ? `你好，这件还在吗？想约在${post.where || '场馆附近'}面交。`
@@ -2270,7 +2270,7 @@ function renderGoods(){
         <span style="display:flex;align-items:center;gap:5px;margin-top:4px">${creditPill(x.author)}</span>
       </div>
       <div class="gd-side">
-        <span class="gd-price ${x.deal==='sell'?'':'free'}">${x.deal==='sell' ? 'NT$ ' + x.price : '预算 NT$ ' + x.price}</span>
+        <span class="gd-price ${x.deal==='sell'?'':'free'}">${x.deal==='sell' ? '¥ ' + x.price : '预算 ¥ ' + x.price}</span>
         <span class="gd-cond">${x.deal==='sell'?'转出':'收买'}</span>
         <button class="btn btn-ghost" style="height:30px;padding:0 12px;font-size:12px" onclick="openContactModal('goods','${x.id}')">${x.deal==='sell'?'联系卖家':'我有货'}</button>
       </div>
