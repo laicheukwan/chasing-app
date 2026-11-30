@@ -1,6 +1,6 @@
 {
   "note": "人工维护文件：这里的行程来自 Instagram / 官方公告 / Weverse 等自动抓不到的来源，由人工核实后写入。自动脚本每次运行时都会先读这个文件，人工条目优先，自动抓到的重复内容会被去重丢弃。改这里就能更新网站，不用懂代码：照着现有条目的格式加一条即可（id 唯一、date 用 YYYY-MM-DD、time 未公布就写“未公布”）。",
-  "updatedAt": "2026-11-29T10:38:47Z",
+  "updatedAt": "2026-11-30T15:34:59Z",
   "events": [
     {
       "address": "首尔",
@@ -4242,6 +4242,39 @@
       "ticket_url": "https://w.pia.jp/t/musicbank-gf2026/",
       "time": "开场 15:00 · 开演 17:00（JST，预定）",
       "title": "2026 MUSIC BANK GLOBAL FESTIVAL IN JAPAN — IVE 出演 Day 2",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "线上投票",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-12-13",
+      "desc": "ASEA 2027 第一轮正式投票：Liz 入围 The Best Solo (Female)，IVE 入围 The Best Group – Female。投票 11 月 26 日开始，12 月 13 日（周日）22:59（中国时间）截止，平台为 IDOL CHAMP 与 Mubeat。",
+      "guide": {
+        "checklist": [
+          "投票截止 12 月 13 日 22:59（中国时间）",
+          "打开 IDOL CHAMP 或 Mubeat 参与投票"
+        ],
+        "security": [
+          "投票免费，勿信付费代投",
+          "认准官方投票入口"
+        ]
+      },
+      "id": "ive-asea-2027-vote",
+      "location": "线上（IDOL CHAMP / Mubeat）",
+      "route": [
+        "线上投票，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "投票",
+        "已官宣"
+      ],
+      "ticket_url": "https://weibo.com/7717893941/RtbFDBnsm",
+      "time": "22:59（CST）",
+      "title": "ASEA 2027 第一轮投票：Liz 最佳 Solo、IVE 最佳女团",
       "vote_url": "https://www.mubeat.tv/"
     },
     {
