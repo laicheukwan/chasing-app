@@ -19,7 +19,17 @@
 - 涉及檔案：index.html。
 - 2026-12-02 — 4f7b270、8f80ac7、d473586、5463862：文件更新——AGENTS.md（公開金鑰可進前端配置、私密金鑰不經聊天傳遞、遠端套用須使用者確認）；ARCHITECTURE.md（A01 審查結論、0007 授權相容性、遠端 migration 套用指引、首次離線缺口）；TODO_LIST.md（A01／A02／A06 狀態、S0／S2 前置決策、延後決策項）；TEST_PLAN.md（T-A06-01／02／04 改 PASS、T-A01-01／T-A01-02 本機驗證結果、T-V02 阻斷原因更新）。
 - 涉及檔案：AGENTS.md、ARCHITECTURE.md、TODO_LIST.md、TEST_PLAN.md。
-- 待填：CHANGELOG.md、HANDOFF.md 本輪記錄（本輪最後兩個文件更新）；A02–A05 實作與驗收結果。
+- 2026-12-02 — 1019add：S0 帳號刪除（D013）＋S2 守衛改明確拒絕（D014）：新增 migration 0008 public.anonymize_user（SECURITY DEFINER，只准 service_role；硬刪私人資料、匿名化保留必要歷史、顯示「已刪除的使用者」；放寬 7 個保留表外鍵為可空）；0001／0003／0005 的 5 個守衛函數靜默還原改拋錯（通用繁體中文訊息）。S0-00～S0-08 9 項、R-56～R-70 15 項全數通過。
+- 涉及檔案：supabase/migrations/20261202000008_account_deletion.sql、20261202000001、0003、0005。
+- 2026-12-02 — 4f3f2fc：離線策略 B＋C（D015）＋S2 前端失敗處理：sw.js 升版 chasing-v3、私人請求顯式排除；index.html 新增離線提示橫條（快取時間、超過 1 小時加註過期提醒、無快取空狀態、恢復網路／回到前景重抓）；舉報寫入失敗不再報成功、saveDatabase 失敗提示；UI 字串統一簡體。T-OFF-01～07 全數通過；T-A06-01／02／04 重跑通過；check-handlers 43／43、node --check 通過。
+- 涉及檔案：sw.js、index.html。
+- 2026-12-02 — 38a64e9：新增 ROLLBACK.md（備份、執行順序、停止條件、部分成功恢復、不可逆風險、版本相容性、恢復後驗證；Free 無自動備份／PITR）。
+- 涉及檔案：ROLLBACK.md。
+- 2026-12-02 — d10ce85：決策 D013–D016 寫入 DECISIONS.md（S0 帳號刪除、S2 守衛改拋錯、D015 離線 B＋C、D016 Resend Free 為 SMTP）。
+- 涉及檔案：DECISIONS.md。
+- 2026-12-02 — dc5f242：文件更新——TEST_PLAN.md（T-A01-01 改 0001–0008、R-56～R-70、T-S0-01／02、T-OFF-01～07、stub 限制、T-V02-03／09／10／13 狀態）；TODO_LIST.md（A01／A02／A05／A06 狀態、S0／S2 已定、離線與回滾已處理）；ARCHITECTURE.md（S0／S2 已定案、M1／M2 現為拋錯、D015 離線、Resend、遠端套用指引改 0001–0008＋預檢結果）。
+- 涉及檔案：TEST_PLAN.md、TODO_LIST.md、ARCHITECTURE.md。
+- 待填：A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）
 
