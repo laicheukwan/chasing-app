@@ -41,6 +41,7 @@ create trigger trg_posts_updated_at
 
 -- 帖子狀態守衛：使用者新增一律進 pending，任何人不得自行把帖子改為 published；
 -- author_id 不可轉移。service_role（管理流程）不受限。
+-- S2：非法寫入改為明確拒絕，不再靜默改值（INSERT 降級、UPDATE 還原皆改為拋錯）。
 create or replace function public.guard_post_status()
 returns trigger
 language plpgsql
@@ -48,7 +49,11 @@ as $$
 begin
   if tg_op = 'INSERT' then
     if current_user <> 'service_role' then
-      new.status := 'pending';
+      -- S2：帶非 pending 狀態新增時明確拒絕，不再靜默降為 pending；
+      -- status 為 pending（含欄位預設值）時放行，合法插入不受影響。
+      if new.status is distinct from 'pending' then
+        raise exception '新增的帖子必須先經過審核';
+      end if;
     end if;
     return new;
   end if;
@@ -56,7 +61,10 @@ begin
     if new.status = 'published' and old.status <> 'published' then
       raise exception '只有管理員可以將帖子設為已發布';
     end if;
-    new.author_id := old.author_id;
+    -- S2：轉移 author_id 時明確拒絕，不再靜默還原為舊值。
+    if new.author_id is distinct from old.author_id then
+      raise exception '不允許轉移帖子作者';
+    end if;
   end if;
   return new;
 end;
@@ -124,6 +132,7 @@ create trigger trg_conversations_updated_at
 -- 對話狀態守衛：pending → accepted / declined 只有帖子作者（owner）可以；
 -- 已非 pending 後只允許改為 closed；關鍵欄位不可轉移。
 -- 新增一律進 pending，不得自行寫入 accepted 或偽造聯絡方式揭露時間（M1）。
+-- S2：非法寫入改為明確拒絕，不再靜默改值（INSERT 降級、UPDATE 還原皆改為拋錯）。
 create or replace function public.guard_conversation_status()
 returns trigger
 language plpgsql
@@ -133,8 +142,14 @@ begin
     return new;
   end if;
   if tg_op = 'INSERT' then
-    new.status := 'pending';
-    new.contact_revealed_at := null;
+    -- S2：帶非 pending 狀態或自行寫入聯絡方式揭露時間時明確拒絕，不再靜默改寫；
+    -- status 為 pending（含欄位預設值）且未寫入揭露時間時放行，合法申請不受影響。
+    if new.status is distinct from 'pending' then
+      raise exception '新增的對話必須先經過審核';
+    end if;
+    if new.contact_revealed_at is not null then
+      raise exception '不允許自行設定聯絡方式揭露時間';
+    end if;
     return new;
   end if;
   if old.status = 'pending'
@@ -147,9 +162,12 @@ begin
     and new.status <> 'closed' then
     raise exception '對話狀態不允許此變更';
   end if;
-  new.post_id := old.post_id;
-  new.initiator_id := old.initiator_id;
-  new.owner_id := old.owner_id;
+  -- S2：改動關鍵欄位時明確拒絕，不再靜默還原為舊值。
+  if new.post_id is distinct from old.post_id
+    or new.initiator_id is distinct from old.initiator_id
+    or new.owner_id is distinct from old.owner_id then
+    raise exception '不允許修改此欄位';
+  end if;
   return new;
 end;
 $$;
@@ -265,7 +283,8 @@ create policy "messages 只有對話雙方可標已讀"
 
 -- 訊息內容保護（M2）：update 政策只驗參與者身份、不驗欄位，須由觸發器補上——
 -- 非 service_role 只能改 read_at，conversation_id／sender_id／body／
--- client_msg_id／created_at 一律強制還原為舊值（防竄改他人訊息、冒充發送人、跨會話搬移）。
+-- client_msg_id／created_at 一律明確拒絕改動（S2，防竄改他人訊息、冒充發送人、跨會話搬移），
+-- 不再靜默還原為舊值；只改 read_at（標已讀）的合法操作不受影響。
 create or replace function public.protect_message_fields()
 returns trigger
 language plpgsql
@@ -274,11 +293,14 @@ begin
   if current_user = 'service_role' then
     return new;
   end if;
-  new.conversation_id := old.conversation_id;
-  new.sender_id := old.sender_id;
-  new.body := old.body;
-  new.client_msg_id := old.client_msg_id;
-  new.created_at := old.created_at;
+  -- S2：改動 read_at 以外欄位時明確拒絕，不再靜默還原為舊值。
+  if new.conversation_id is distinct from old.conversation_id
+    or new.sender_id is distinct from old.sender_id
+    or new.body is distinct from old.body
+    or new.client_msg_id is distinct from old.client_msg_id
+    or new.created_at is distinct from old.created_at then
+    raise exception '只能標記訊息為已讀，不允許修改其他內容';
+  end if;
   return new;
 end;
 $$;

@@ -49,16 +49,20 @@ create trigger trg_profiles_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
 
--- 非 service_role 呼叫時，強制保留舊的 credit_score / deals_count，
--- 使用者即使直接呼叫 API 也改不了自己的信用分。
+-- 非 service_role 呼叫時，改動 credit_score／deals_count 即明確拒絕（S2），
+-- 不再靜默還原為舊值；使用者即使直接呼叫 API 也改不了自己的信用分。
+-- S2 原因：靜默還原會讓前端誤以為寫入成功，錯誤也難以追蹤。
 create or replace function public.protect_profile_server_fields()
 returns trigger
 language plpgsql
 as $$
 begin
   if current_user <> 'service_role' then
-    new.credit_score := old.credit_score;
-    new.deals_count := old.deals_count;
+    -- S2：改動伺服器彙總欄位時明確拒絕，不再靜默還原為舊值。
+    if new.credit_score is distinct from old.credit_score
+      or new.deals_count is distinct from old.deals_count then
+      raise exception '不允許修改此欄位';
+    end if;
   end if;
   return new;
 end;

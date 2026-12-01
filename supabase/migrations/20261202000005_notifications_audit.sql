@@ -40,16 +40,21 @@ create policy "notifications 只能標記自己的已讀"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- 非 service_role 呼叫時，禁止改動收件人、類型與關聯 id
+-- 非 service_role 呼叫時，改動收件人、類型與關聯 id 即明確拒絕（S2），
+-- 不再靜默還原為舊值；只改 read_at（標已讀）的合法操作不受影響。
+-- S2 原因：靜默還原會讓前端誤以為寫入成功，錯誤也難以追蹤。
 create or replace function public.protect_notification_fields()
 returns trigger
 language plpgsql
 as $$
 begin
   if current_user <> 'service_role' then
-    new.user_id := old.user_id;
-    new.type := old.type;
-    new.ref_id := old.ref_id;
+    -- S2：改動受保護欄位時明確拒絕，不再靜默還原為舊值。
+    if new.user_id is distinct from old.user_id
+      or new.type is distinct from old.type
+      or new.ref_id is distinct from old.ref_id then
+      raise exception '不允許修改此欄位';
+    end if;
   end if;
   return new;
 end;
