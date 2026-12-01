@@ -355,6 +355,15 @@ input,select,textarea{font-family:inherit}
 .panel-head p{font-size:12.5px;color:var(--text-3);margin-top:4px}
 .empty{color:var(--text-3);font-size:13px;text-align:center;padding:32px 0}
 
+/* ============ 離線提示橫條（D015，2026-12-02） ============ */
+/* 預設隱藏，只有離線時由 updateOfflineBar() 加上 .show 才顯示。
+   用品牌色 #567ACE（var(--accent)）作左側色帶，與深色主題共用同一組變數。 */
+.offline-bar{display:none;background:var(--accent-soft);border-bottom:2px solid var(--accent);
+  color:var(--text);font-size:12.5px;line-height:1.6;text-align:center;padding:9px 14px}
+.offline-bar.show{display:block}
+.offline-bar b{color:var(--accent)}
+.offline-bar .stale{font-weight:700}
+
 /* ============ Vote cards ============ */
 .vote-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .vote-card{
@@ -905,6 +914,8 @@ input,select,textarea{font-family:inherit}
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 </head>
 <body>
+<!-- 離線提示橫條（D015）：預設隱藏，離線時由 updateOfflineBar() 填入文字並顯示。 -->
+<div class="offline-bar" id="offlineBar" role="status" aria-live="polite"></div>
 <div class="app">
 
   <!-- ============ SIDEBAR ============ -->
@@ -1796,7 +1807,10 @@ function renderEvents(){
 
   const wrap = document.getElementById('eventList');
   if(!list.length){
-    wrap.innerHTML = `<div class="panel"><div class="empty">没有符合条件的行程。</div></div>`;
+    // 離線且完全沒有行程資料（無快取、無本地資料）時顯示離線空狀態，
+    // 而不是一般的「沒有符合條件」；其餘情況保持原有文案不變。
+    var offlineNoData = !navigator.onLine && !ChasingDatabase.events.length;
+    wrap.innerHTML = `<div class="panel"><div class="empty">${offlineNoData ? '离线且无缓存行程，请连线后再试。' : '没有符合条件的行程。'}</div></div>`;
     return;
   }
   wrap.innerHTML = list.map(ev => {
@@ -2671,12 +2685,16 @@ function submitReportForm(e){
 
   // （A06 過渡做法）舉報只受理、不自動懲罰：不改任何人信用分、不寫任何評價。
   // 內容先記入本機待處理清單（chasing-reports-pending），等 V0.2 後端 reports 表接手後改走伺服器。
+  // （S2）寫入失敗不得顯示為成功：只有真正寫入待處理清單才報成功，失敗顯示友善提示。
+  var reportSaved = false;
   try{
     const pending = JSON.parse(localStorage.getItem('chasing-reports-pending') || '[]');
     pending.unshift({ target: target || '', type: type, detail: text, at: new Date().toISOString() });
     localStorage.setItem('chasing-reports-pending', JSON.stringify(pending));
-  }catch(_){}
-  toast('举报已提交，等待人工核实');
+    reportSaved = true;
+  }catch(_){ reportSaved = false; }
+  if(reportSaved){ toast('举报已提交，等待人工核实'); }
+  else { toast('举报未能保存，请稍后重试'); }
 }
 
 /* ---------- 主题 ---------- */
@@ -2741,6 +2759,8 @@ function resetDatabase(){
     localStorage.removeItem('chasing-db');
     localStorage.removeItem('chasing-sync');
     localStorage.removeItem('chasing-theme');
+    // 同步清除行程快取時間，避免重置後橫條仍顯示舊的快取時間。
+    localStorage.removeItem(EVENTS_CACHE_AT_KEY);
   }catch(_){}
   location.reload();
 }
@@ -2765,7 +2785,12 @@ function saveDatabase(){
       scrapeCount: state.scrapeCount,
       savedAt: new Date().toISOString()
     }));
-  }catch(_){}
+  }catch(_){
+    // （S2）持久化失敗不得靜默吞掉：提示使用者，呼叫方不得再把這次操作報為成功。
+    toast('数据未能保存，请检查浏览器存储空间后重试');
+    return false;
+  }
+  return true;
 }
 const DB_VERSION = '2026-12-02-launch-clean';
 function loadDatabase(){
@@ -2795,6 +2820,67 @@ function loadDatabase(){
   }catch(_){ return false; }
 }
 
+/* ---------- 離線提示與快取時間（D015，2026-12-02） ---------- */
+// 離線快取只含公共行程資料 data/events.json，不含任何私人資料：
+// 私人資料（暱稱、頭像、UGC、舉報等）只存在 localStorage 的 chasing-db，
+// Service Worker 快取由 sw.js 把關，私人請求一律不寫入快取。
+// 上次成功抓到 events.json 的時間存在 localStorage（ISO 字串），供橫條顯示。
+const EVENTS_CACHE_AT_KEY = 'chasing-events-cached-at';
+// 快取超過 1 小時即視為可能過期，橫條加註提醒。
+const OFFLINE_STALE_MS = 3600000;
+// 記錄使用者是否曾切到背景：回到前景時只在「曾離開過」才重新抓取，避免啟動時重複抓兩次。
+var hadBeenHidden = false;
+
+// 把 ISO 時間格式化為本地時間「M月D日 HH:mm」顯示在橫條上。
+function formatCachedAt(iso){
+  try{
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }catch(_){ return ''; }
+}
+
+// 讀取上次成功抓到 events.json 的時間；沒有成功抓過就回傳 null。
+function getEventsCachedAt(){
+  try{
+    var raw = localStorage.getItem(EVENTS_CACHE_AT_KEY);
+    if(!raw) return null;
+    var d = new Date(raw);
+    return isNaN(d.getTime()) ? null : d;
+  }catch(_){ return null; }
+}
+
+// 根據連線狀態更新離線提示橫條；在線時隱藏，離線時顯示。
+// (a) 離線＋有快取行程：顯示快取時間；(b) 快取超過 1 小時加註「資料可能過期」；
+// (c) 離線＋完全無行程：顯示無快取空狀態。文字以 textContent 設定，避免注入。
+function updateOfflineBar(){
+  var bar = document.getElementById('offlineBar');
+  if(!bar) return;
+  if(navigator.onLine){ bar.classList.remove('show'); bar.textContent = ''; return; }
+  var cachedAt = getEventsCachedAt();
+  var hasEvents = ChasingDatabase.events && ChasingDatabase.events.length > 0;
+  if(!hasEvents && !cachedAt){
+    bar.textContent = '离线且无缓存行程，请连线后再试';
+  }else{
+    var text = '你目前离线，显示缓存行程';
+    if(cachedAt) text += ' · 缓存时间：' + formatCachedAt(cachedAt.toISOString());
+    if(cachedAt && (Date.now() - cachedAt.getTime() > OFFLINE_STALE_MS)) text += ' · 数据可能过期';
+    bar.textContent = text;
+  }
+  bar.classList.add('show');
+}
+
+// 恢復連線後重新抓取共享行程，更新畫面與快取時間；成功才提示。
+function refreshSharedEventsOnReconnect(){
+  updateOfflineBar();
+  if(!navigator.onLine) return;
+  loadSharedEvents().then(function(ok){
+    updateOfflineBar();
+    if(ok) toast('已恢复连线，行程已更新');
+  });
+}
+
 /* ---------- 共享行程数据（每小时由 GitHub Actions 自动更新） ---------- */
 // 网站启动后，先按原来那样读本地数据渲染一次，再去读仓库里的共享文件
 // data/events.json。读到就用共享行程替换本地行程（共享为准），同时写回本地；
@@ -2814,6 +2900,9 @@ function loadSharedEvents(){
       if(!clean.length) return false;
       ChasingDatabase.events = clean;
       saveDatabase();
+      // 成功抓到共享行程：記錄快取時間（D015，橫條顯示用），並刷新離線提示狀態。
+      try{ localStorage.setItem(EVENTS_CACHE_AT_KEY, new Date().toISOString()); }catch(_){}
+      updateOfflineBar();
       renderEvents();
       renderCalendar();
       var c = document.getElementById('asideSyncCount'); if(c) c.textContent = clean.length;
@@ -2823,7 +2912,7 @@ function loadSharedEvents(){
       if(s && data.updatedAt) s.textContent = String(data.updatedAt).slice(0, 10);
       return true;
     })
-    .catch(function(){ return false; });
+    .catch(function(){ updateOfflineBar(); return false; });
 }
 
 /* 根据场馆名猜一个地图坐标（无匹配就随机落点） */
@@ -2911,6 +3000,20 @@ function init(){
 
   // 共享行程：每小时由 GitHub Actions 更新，读到就替换本地行程，读不到保持本地数据。
   loadSharedEvents();
+
+  // 離線提示（D015）：啟動時先按目前連線狀態顯示一次；之後監聽連線變化與回到前景。
+  // online：恢復網路後重新抓取 events.json 並更新畫面與快取時間；
+  // offline：立即顯示快取提示；visibilitychange 回到前景：曾離開過才重新抓取驗證。
+  updateOfflineBar();
+  window.addEventListener('online', refreshSharedEventsOnReconnect);
+  window.addEventListener('offline', updateOfflineBar);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden'){ hadBeenHidden = true; return; }
+    if(document.visibilityState === 'visible' && hadBeenHidden){
+      hadBeenHidden = false;
+      if(navigator.onLine) loadSharedEvents().then(function(){ updateOfflineBar(); });
+    }
+  });
 
   document.getElementById('asideSyncCount').textContent = ChasingDatabase.events.length;
   document.getElementById('asideLastSync').textContent = '—';
