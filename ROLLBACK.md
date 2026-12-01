@@ -1,0 +1,322 @@
+# ROLLBACK.md — 遠端 migration 回滾方案（chasing-dev）
+
+> 適用範圍：分支 `v0.2-accounts-sync` 的 `supabase/migrations/` 0001–0007 首次套用至遠端 Supabase 開發專案 chasing-dev（Free、新加坡區，project ref `arzmicnoslhdjmhpfjqk`）之前與之後的回滾。
+>
+> 最高原則：
+>
+> 1. **優先使用安全的前向修復 migration**（新增一個 migration 修正問題），而不是把已套用的 migration 刪掉重來。
+> 2. **禁止擅自重置（reset）遠端資料庫，禁止刪除使用者資料。** 任何涉及刪資料的操作，必須先經使用者明確確認。
+> 3. **已套用的 migration 檔案不可修改。** 出錯只能以新 migration 修正；未正式套用前的檔案修正不在此限（本輪 0001–0006 在首次正式套用前的修正即屬此類）。
+> 4. 回滾前必須先有備份；沒有備份就不要動手。
+
+## 0. 本輪 migration 內容速查
+
+| 檔案 | 內容 | 物件數 |
+| --- | --- | --- |
+| 0001 `init_profiles_preferences` | `profiles`、`user_preferences`（2 張表，含 `handle_new_user` 觸發器函數與 `on_auth_user_created` 觸發器） | 2 表 |
+| 0002 `user_collections` | `user_follows`、`user_favorites`、`user_events`、`user_fanclubs` | 4 表 |
+| 0003 `posts_conversations` | `posts`、`conversations`、`messages`＋狀態守衛／訊息上限觸發器 | 3 表 |
+| 0004 `claims_reviews_reports` | `claim_codes`、`reviews`、`reports` | 3 表 |
+| 0005 `notifications_audit` | `notifications`、`audit_log` | 2 表 |
+| 0006 `storage_avatars` | Storage bucket `avatars`（公開 bucket、檔案大小與 MIME 限制）＋ `storage.objects` 上 4 條政策 | 1 bucket |
+| 0007 `api_grants` | 顯式授權（因專案「自動授予 API 權限」已關閉）：schema 用量、public／storage 表權限、序列用量、函數執行權、`alter default privileges` | 授權 |
+
+合計：**14 張 public 表、9 個函數、18 個觸發器、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（全部 `on delete restrict`）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
+
+## 1. 遠端 migration 執行前的核對及備份
+
+### 1.1 執行前核對清單（每項打勾後才可開始）
+
+- [ ] 確認目標專案是 **chasing-dev**（project ref `arzmicnoslhdjmhpfjqk`，URL https://arzmicnoslhdjmhpfjqk.supabase.co），不是正式專案。Dashboard 左上角專案名稱與 ref 須一致。
+- [ ] 確認本地分支是 `v0.2-accounts-sync`，`supabase/migrations/` 內只有 0001–0007 七個檔案，檔名與順序與下表一致；不要混入其他分支或本機測試用的 SQL。
+- [ ] 確認遠端資料庫目前狀態：用 publishable key 唯讀探測 `GET /rest/v1/profiles?select=user_id&limit=1`，預期為 `404 {"code":"PGRST205","message":"Could not find the table 'public.profiles' in the schema cache"}`（表不存在，migration 尚未套用）。若回 200 且有資料，表示 migration 已套用過，**立即停下**，不要重跑，改走第 4 節。
+- [ ] 確認 Auth 健康：`GET /auth/v1/health`（須帶 `apikey` 標頭）預期為 `200 {"version":"v2.199.0","name":"GoTrue",...}`。
+- [ ] 確認目前遠端有無真實使用者資料：Dashboard → Authentication → Users 使用者數；Table Editor 檢查 public schema 是否已有非系統表。若已有真實使用者資料，**先停下並回報**，不要直接套用或回滾。
+- [ ] 備份已完成（見 1.2），備份檔已離開 Supabase 平台（存在本機或使用者自己的儲存位置），並記錄備份檔名與時間。
+
+### 1.2 免費方案可用的備份與恢復方法
+
+**先說限制（已核實，2026-12-02）：Supabase Free 沒有自動備份、沒有每日備份、沒有 point-in-time recovery（PITR）。** 每日備份是 Pro（$25／月，保留 7 天）起才有；PITR 是 Pro 以上的付費附加功能。Free 專案唯一的備份就是自己手動匯出的 dump；刪除專案會連同其備份一併刪除。因此每次 migration 前都必須手動備份。
+
+#### 方法 A：`pg_dump` 經直連／連接池（建議，免裝 Docker）
+
+連線字串在 Dashboard → Project Settings → Database → Connection string 取得，**密碼只在使用者自己的電腦輸入，不要貼到聊天或 GitHub**：
+
+```bash
+# 直連（須支援 IPv6 的網路；chasing-dev 資料庫主機為 db.arzmicnoslhdjmhpfjqk.supabase.co，port 5432）
+pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres" \
+  -F c -f chasing-dev-YYYYMMDD-HHMM-before-migration.dump
+
+# 若直連不通（例如網路無 IPv6），改用 Session pooler（port 6543）
+pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres" \
+  -F c -f chasing-dev-YYYYMMDD-HHMM-before-migration.dump
+```
+
+- `-F c` 為自訂格式，恢復用 `pg_restore -d`；或用 `-F p` 出純 SQL，恢復用 `psql -f`。
+- 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。
+- 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。
+
+#### 方法 B：Supabase CLI dump（須先完成 CLI 登入／link，見 `round3/remote-precheck.md`）
+
+```bash
+supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --data-only
+supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+```
+
+注意：CLI 的 `db dump` 底層是 `pg_dump`，須 Docker 才能在部分指令下運作；`--db-url` 方式不需要本機跑 `supabase start`。連線字串同樣只放環境變數，不要寫進會提交的檔案。
+
+#### 方法 C：Dashboard 備份（Free 無法依靠）
+
+Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢復的自動備份，**不要以為它有**。只能作為檢查入口，不能當作備份手段。
+
+#### Storage 備份說明
+
+- 資料庫 dump **不包含 Storage 檔案**（頭像圖片等），也不包含 Auth 使用者（`auth.users`）、Auth 設定、API keys、SMTP 設定、Edge Functions 程式碼。
+- 本輪 0006 只建立 `avatars` bucket 架構與政策；首次套用前 bucket 內尚無使用者檔案，因此只需記錄 bucket 設定（bucket id `avatars`、公開、檔案大小上限、允許的 MIME 類型），無檔案可備份。
+- 一旦有使用者上傳頭像，備份須另做：經 Storage API 或 Dashboard 逐一下載 `avatars/` 下的檔案到本機；Supabase 沒有一鍵匯出整個 bucket 的功能。恢復時再逐一上傳回同一路徑，並核對 `storage.objects` 的 `owner`（使用者 id）是否一致。
+- Auth 使用者與設定無法用 dump 還原：須另行記錄（使用者數、SMTP 設定值、Auth → Providers 開關狀態）；最壞情況須在新專案重建使用者並請使用者重設密碼。
+
+## 2. migration 執行順序與停止條件
+
+### 2.1 執行順序（0001 → 0007，順序不可亂）
+
+| 順序 | 檔案 | 備註 |
+| --- | --- | --- |
+| 1 | 0001 `init_profiles_preferences` | 含 `auth.users` 觸發器；須最先執行 |
+| 2 | 0002 `user_collections` | 依賴 `profiles` |
+| 3 | 0003 `posts_conversations` | 依賴 `profiles`、`posts` |
+| 4 | 0004 `claims_reviews_reports` | 依賴 `posts`、`conversations` |
+| 5 | 0005 `notifications_audit` | 依賴 `profiles` 等 |
+| 6 | 0006 `storage_avatars` | 建立 bucket 與 storage 政策 |
+| 7 | 0007 `api_grants` | **授權必須最後**：它對 0001–0006 建好的表授權；先跑 0007 會因表不存在而報錯 |
+
+執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦）：
+
+- **方法一（建議）：Dashboard SQL Editor**——登入 Dashboard → chasing-dev → 左側 SQL Editor → New query → 依序貼上每個檔案的完整內容、每檔 Run 一次；每檔顯示 Success 才跑下一檔。
+- **方法二：Supabase CLI**——`supabase link --project-ref arzmicnoslhdjmhpfjqk`（會要求輸入資料庫密碼）→ `supabase db push`。CLI 會自動按版本順序執行，並把已套用的版本寫入 `supabase_migrations.schema_migrations`。
+
+### 2.2 停止條件（出現任一項即停，不要續跑後面的檔案）
+
+- 任一檔案回報錯誤（error／failed），即使錯誤看起來很小。
+- 出現 `42501`（權限不足）、`42P07`（物件已存在）、`42P01`（表不存在）、`42710`（政策／觸發器已存在）等錯誤碼。
+- 執行後探測結果與預期不符（例如跑完 0001 後 `profiles` 仍查不到）。
+- 執行過程中 Dashboard 顯示專案異常、連線中斷、或懷疑貼錯檔案／貼到錯誤專案。
+- 停下後：把**完整錯誤訊息原文**（含錯誤碼）與「停在哪一檔、該檔之前哪些已成功」貼回來處理；不要自己猜測重跑。
+
+### 2.3 失敗處理（執行中出錯時）
+
+1. 停下，不跑後面的檔案。
+2. 記錄：失敗的檔案編號、錯誤訊息原文、已成功的檔案清單。
+3. 判斷失敗位置：見第 4 節，用唯讀查詢確認遠端實際已建好的物件，不要憑記憶推測。
+4. 若失敗發生在 0001–0006 且遠端尚無使用者資料：通常可用第 4.2 節的前向修復處理（補一條修正 migration），不要直接刪表重來。
+5. 若失敗發生在 0007（授權）：先檢查 0001–0006 的表是否齊全；授權檔本身不建表、不刪資料，重跑前須先確認是授權語句報錯還是前面的表缺失。
+
+## 3. 冪等性：哪些語句重跑安全，哪些不安全
+
+這一點決定部分失敗後能不能「重跑同一檔」，須先講清楚（已逐檔核對）：
+
+| 語句種類 | 本輪寫法 | 重跑同一檔是否安全 |
+| --- | --- | --- |
+| 建表 | `CREATE TABLE IF NOT EXISTS`（14 張表皆是） | 安全，已存在的表會被跳過 |
+| 啟用 RLS | `ALTER TABLE … ENABLE ROW LEVEL SECURITY`（14 張表） | 安全，重複執行無害 |
+| 函數 | `CREATE OR REPLACE FUNCTION`（9 個皆是） | 安全，會直接覆蓋為新版本 |
+| 政策 | `CREATE POLICY`（**無 `IF NOT EXISTS`**；共 32 條） | **不安全**，重跑會報 `42710 already exists` 而整檔失敗 |
+| 觸發器 | `CREATE TRIGGER`（**無 `DROP … IF EXISTS` 保護**，僅 1 處有） | **不安全**，重跑會報物件已存在 |
+| Storage 政策 | 0006 先 `DROP POLICY IF EXISTS` 再建（4 條） | 安全 |
+| Storage bucket | `INSERT INTO storage.buckets …` | 須看是否帶 `ON CONFLICT`；重跑前先查 bucket 是否已存在 |
+| 授權 | `GRANT …`（0007） | 安全，重複授權無害 |
+| 外鍵 | 建表時一併定義（25 個，全部 `on delete restrict`） | 隨建表語句，不單獨重跑 |
+
+結論：**部分失敗後絕對不要整檔重跑。** 正確做法是查出哪些語句已成功、哪些未執行，只補執行未成功的部分（見第 4 節）。
+
+## 4. 部分 migration 成功時的恢復流程
+
+### 4.1 先查清遠端實際狀態（唯讀查詢，不寫入）
+
+在 Dashboard SQL Editor 執行以下唯讀查詢，記下結果再決定下一步：
+
+```sql
+-- 1. 哪些 public 表已存在（預期 14 張；見第 0 節清單）
+select tablename from pg_tables where schemaname = 'public' order by 1;
+
+-- 2. 哪些表已啟用 RLS（預期 14 張皆為 true）
+select tablename, rowsecurity from pg_tables where schemaname = 'public' order by 1;
+
+-- 3. 政策數量（預期 public 28 條；另 storage.objects 上 4 條）
+select count(*) from pg_policies where schemaname = 'public';
+select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';
+
+-- 4. 觸發器與函數（預期觸發器 18 個、函數 9 個）
+select count(*) from information_schema.triggers where trigger_schema = 'public';
+select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname like 'guard_%' or p.proname in
+  ('handle_new_user','is_admin','set_updated_at') order by 1;
+
+-- 5. CLI migration 歷史（只有用 CLI db push 執行時才有紀錄；用 Dashboard SQL Editor 逐檔執行時此表為空，屬正常）
+select version from supabase_migrations.schema_migrations order by version;
+
+-- 6. Storage bucket（預期有 avatars）
+select id, public from storage.buckets;
+```
+
+### 4.2 恢復策略（按情況選擇，優先順序由上而下）
+
+**情況 A：失敗檔是 0001–0006，且失敗原因只是某條政策／觸發器已存在（42710），其餘語句皆成功。**
+前向修復：新建一個修正 migration（例如 `20261202000008_fix_<問題簡述>.sql`），內容只寫「先 `DROP POLICY IF EXISTS`／`DROP TRIGGER IF EXISTS` 再重建」的那幾條語句，依正常流程套用。不要改原檔、不要整檔重跑。
+
+**情況 B：失敗檔是 0001–0006，且失敗原因是中途語法或依賴錯誤，導致該檔後半段未執行。**
+前向修復：先用 4.1 的查詢確認該檔內哪些表／政策／觸發器已建好；新建修正 migration，只補執行未成功的語句（建表用 `IF NOT EXISTS`、政策先 `DROP IF EXISTS` 再建、觸發器先 `DROP IF EXISTS` 再建）。補完後重跑第 5 節的完整性驗證。
+
+**情況 C：失敗檔是 0007（授權），0001–0006 皆成功。**
+授權檔不建表、不刪資料：先確認錯誤訊息；若只是個別 `GRANT` 語句問題，新建修正 migration 只補該條授權；若是 0001–0006 其實有表缺失，先回情況 B 補表，再補授權。
+
+**情況 D：整檔執行到一半連線中斷，無法判斷哪些語句已執行。**
+不要猜。先跑 4.1 全部查詢，逐項對照該檔的語句清單，確認已成功與未執行的語句，再按情況 B 補齊。對照時以查詢結果為準，不以「應該跑到哪裡」推測。
+
+**情況 E：已確認需要整體還原（例如貼錯專案、或套用了錯誤版本的 migration）。**
+只有在使用者明確確認、且已有第 1.2 節的備份時，才可執行第 6 節的反向刪除。**禁止用 `supabase db reset` 重置遠端資料庫**（該指令是針對本機開發環境設計的，誤用會清空整個遠端資料庫且無法復原）。
+
+### 4.3 恢復後必須重做的事
+
+- 重跑第 5 節全部驗證（表／索引／函數／觸發器／RLS 清單核對＋越權測試）。
+- 在 `HANDOFF.md` 記錄：失敗檔、錯誤碼、已成功的檔案、補救用的修正 migration 編號。
+
+## 5. 恢復後的完整性及安全驗證
+
+### 5.1 物件清單核對（Dashboard SQL Editor，唯讀）
+
+對照第 0 節與 4.1 的數字，全部須一致才算通過：
+
+| 核對項 | 預期 |
+| --- | --- |
+| public 表 | 14 張：profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log |
+| RLS 已啟用 | 14 張皆為 true |
+| 政策 | public 28 條、storage.objects 4 條 |
+| 觸發器 | 18 個（含 on_auth_user_created、狀態守衛、訊息上限、欄位保護、updated_at） |
+| 函數 | 9 個：handle_new_user、is_admin、set_updated_at、guard_post_status、guard_conversation_status、guard_message_limit、protect_message_fields、protect_notification_fields、protect_profile_server_fields |
+| 外鍵 | 25 個，全部 `on delete restrict` |
+| 索引 | 18 個 |
+| Storage bucket | `avatars` 存在，公開 |
+| 授權（0007） | anon 僅 SELECT public 表、authenticated／service_role 完整 CRUD、序列用量、函數執行權（見 `dbtest/05-grant-check.sql` 的 9 項檢查） |
+
+### 5.2 安全驗證（越權測試重跑）
+
+- 重跑 `TEST_PLAN.md` 的 **T-A01-01**（RLS 54 項：跨帳號隔離、敏感欄位、posts／conversations 狀態守衛、訊息 10 條上限、reports／reviews／claim_codes／audit_log／notifications、Storage 頭像）與**授權 9 項**（匿名讀已發布帖子、匿名寫入被拒、登入者讀寫自己資料、授權未削弱 RLS）。
+- 用 publishable key 唯讀探測 `GET /rest/v1/profiles?select=user_id&limit=1`：migration 完整套用後應回 200（空陣列 `[]`，因尚無使用者資料）；若回 404 PGRST205，表示表仍不存在，migration 未完整套用。
+- 任一項不通過即視為恢復未完成，回到第 4 節處理，不要標記為完成。
+
+## 6. 反向刪除順序（整體還原時才用，須使用者明確確認＋已有備份）
+
+> 只適用情況 E。本節的每條 `DROP` 都會連同該表的**全部資料**一起刪除；遠端已有真實使用者資料時，執行本節等於刪除使用者資料，**必須先經使用者逐項確認**。能用第 4 節前向修復解決的，絕對不要用本節。
+
+### 6.1 順序原則
+
+外鍵全部是 `on delete restrict`，子表必須先於父表刪除；觸發器與政策依附於表，刪表時會一併刪除，但為求明確，先顯式清理觸發器與函數，再刪表，最後撤授權與 Storage bucket。
+
+### 6.2 反向刪除步驟（Dashboard SQL Editor，依序執行，每步確認成功才繼續）
+
+```sql
+-- 第 1 步：刪觸發器（先刪依賴函數的觸發器）
+drop trigger if exists on_auth_user_created on auth.users;
+drop trigger if exists trg_messages_guard_limit on public.messages;
+drop trigger if exists trg_messages_protect_fields on public.messages;
+drop trigger if exists trg_posts_guard_status on public.posts;
+drop trigger if exists trg_conversations_guard_status on public.conversations;
+drop trigger if exists trg_notifications_protect_fields on public.notifications;
+drop trigger if exists trg_profiles_protect_server_fields on public.profiles;
+drop trigger if exists trg_profiles_updated_at on public.profiles;
+drop trigger if exists trg_user_preferences_updated_at on public.user_preferences;
+drop trigger if exists trg_user_follows_updated_at on public.user_follows;
+drop trigger if exists trg_user_favorites_updated_at on public.user_favorites;
+drop trigger if exists trg_user_events_updated_at on public.user_events;
+-- 其餘 updated_at 觸發器（fanclubs、reviews、reports、notifications、conversations、posts、claim_codes）同理逐一刪除；
+-- 刪表時會自動清掉殘留觸發器，此步漏刪不致命，但建議先清。
+
+-- 第 2 步：刪函數（9 個）
+drop function if exists public.handle_new_user() cascade;
+drop function if exists public.guard_post_status() cascade;
+drop function if exists public.guard_conversation_status() cascade;
+drop function if exists public.guard_message_limit() cascade;
+drop function if exists public.protect_message_fields() cascade;
+drop function if exists public.protect_notification_fields() cascade;
+drop function if exists public.protect_profile_server_fields() cascade;
+drop function if exists public.set_updated_at() cascade;
+drop function if exists public.is_admin(uuid) cascade;
+
+-- 第 3 步：刪表（子表先、父表後；外鍵 restrict 要求此順序）
+drop table if exists public.messages;
+drop table if exists public.claim_codes;
+drop table if exists public.reviews;
+drop table if exists public.reports;
+drop table if exists public.notifications;
+drop table if exists public.audit_log;
+drop table if exists public.conversations;
+drop table if exists public.posts;
+drop table if exists public.user_events;
+drop table if exists public.user_favorites;
+drop table if exists public.user_follows;
+drop table if exists public.user_fanclubs;
+drop table if exists public.user_preferences;
+drop table if exists public.profiles;
+
+-- 第 4 步：刪 Storage bucket 與其政策（先刪政策，再刪 bucket；bucket 內若有檔案須先逐一下載備份再刪）
+delete from storage.objects where bucket_id = 'avatars';
+delete from storage.buckets where id = 'avatars';
+
+-- 第 5 步：撤銷 0007 的授權（恢復到 migration 前的預設狀態）
+revoke select, insert, update, delete on all tables in schema public from authenticated, service_role;
+revoke select on all tables in schema public from anon;
+revoke usage on schema public from anon, authenticated, service_role;
+alter default privileges in schema public revoke select, insert, update, delete on tables from anon, authenticated, service_role;
+
+-- 第 6 步：清除 CLI migration 歷史（只有用 CLI db push 執行過時才需要）
+delete from supabase_migrations.schema_migrations where version in
+  ('20261202000001','20261202000002','20261202000003','20261202000004',
+   '20261202000005','20261202000006','20261202000007');
+```
+
+執行後驗證：重跑 4.1 第 1 條查詢，public schema 應無上述 14 張表；`GET /rest/v1/profiles` 應回到 `404 PGRST205`（表不存在）。然後重跑第 5 節驗證，確認已回到 migration 前狀態。
+
+## 7. 不可逆操作及資料遺失風險
+
+| 操作 | 是否可逆 | 風險與說明 |
+| --- | --- | --- |
+| `DROP TABLE`（第 6 節） | **不可逆** | 該表全部資料連同索引、政策、觸發器一併消失；只能用第 1.2 節的備份恢復，備份之後的新資料無法找回 |
+| `DELETE FROM storage.objects`（刪頭像檔） | **不可逆** | Storage 檔案刪除後無法從資料庫備份恢復；須事先逐一下載備份 |
+| 帳號刪除與匿名化（待決 S0） | **不可逆** | 帳號刪除流程會把公開內容匿名化為「已註銷使用者」；匿名化後無法還原原作者身份；目前 `author_id` 等欄位為 NOT NULL＋RESTRICT，正確刪除順序與欄位設計尚未定案（見 ARCHITECTURE.md 待決 S0），**在 S0 定案前不要執行任何帳號刪除** |
+| `DELETE`／`TRUNCATE` 使用者資料 | **不可逆** | 只能用備份恢復到備份時間點；備份後的變更全部遺失 |
+| 刪除 `auth.users` 使用者 | **不可逆** | Auth 使用者無法由資料庫 dump 還原；刪後該使用者須重新註冊，舊資料關聯（profiles 等）會因外鍵 restrict 而先被擋下或殘留孤兒紀錄 |
+| 刪除 Supabase 專案 | **不可逆** | 專案內資料庫、Storage、備份、設定全部消失；Free 專案無自動備份可救回 |
+| `supabase db reset`（遠端） | **不可逆** | 會清空整個遠端資料庫；**禁止對遠端執行**，該指令只用於本機開發環境 |
+| 前向修復 migration（新增修正檔） | 可逆（可再補修正檔） | 不刪資料，只加／改物件；是本文件推薦的預設做法 |
+| 授權變更（0007 的 GRANT／REVOKE） | 可逆 | 只改權限，不動資料；誤授可隨時 REVOKE 收回 |
+
+## 8. 前端與資料庫版本相容性
+
+| 前端版本 | 對應 migration | 說明 |
+| --- | --- | --- |
+| 分支 `v0.2-accounts-sync` 的 `index.html`（V0.2 帳號＋同步版） | 0001–0007 全部套用 | 前端會呼叫 `profiles`、`user_follows` 等表；須 0001–0007 齊全才能正常運作 |
+| 同上，但 migration 只套用到 0006（缺 0007 授權） | 不完整 | 因專案關閉自動授權，anon／authenticated 對新表零權限，呼叫會報 `42501`；補跑 0007 即可，不須回滾前端 |
+| 同上，但 migration 被整體還原（第 6 節後） | 無（回到 migration 前） | 前端呼叫任一新表皆回 `404 PGRST205`；須把前端也切回 migration 前的版本（main 分支的 `index.html`），或停用帳號相關功能後再上線 |
+| main 分支的 `index.html`（V0.2 之前） | 無 | 不呼叫新表；與 migration 前的資料庫相容 |
+
+- 前端版本鍵：`localStorage` 的 `chasing-db-ver` 目前為 `2026-12-02-launch-clean`；版本不符時前端整包刪除重建。回滾資料庫後若前端版本鍵未同步，會出現「前端以為有帳號功能、資料庫卻無表」的錯位，須一併處理。
+- 規則：**資料庫與前端要一起回滾或一起前進，不可只回滾其中一邊就上線。** 回滾後先在本機 stub 驗證對應組合，再部署。
+- 正式專案提醒：chasing-dev 僅供開發測試；正式上線前另建正式專案、重跑同一套 migration，並在正式專案重設 RLS 驗證（見 ARCHITECTURE.md）。
+
+## 9. 檢查清單（執行前／執行後各跑一次）
+
+### 執行前
+- [ ] 已確認目標專案為 chasing-dev（ref 正確）
+- [ ] 已確認 migration 檔案為 0001–0007、順序正確
+- [ ] 已完成第 1.2 節備份，備份檔已驗證可讀、已離開 Supabase 平台
+- [ ] 已確認遠端目前無真實使用者資料（或有資料時已先回報並獲確認）
+- [ ] 已記錄備份檔名、時間、執行人
+
+### 執行後／恢復後
+- [ ] 第 5.1 節物件清單核對全數一致
+- [ ] 第 5.2 節越權測試重跑全數通過（RLS 54 項＋授權 9 項）
+- [ ] publishable key 唯讀探測結果符合預期（套用後 200、還原後 404 PGRST205）
+- [ ] Auth 健康檢查 200
+- [ ] 已在 HANDOFF.md 記錄執行結果（成功／失敗檔／修正 migration 編號）
