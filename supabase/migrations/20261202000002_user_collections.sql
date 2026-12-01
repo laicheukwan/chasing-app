@@ -1,0 +1,95 @@
+-- ============================================================
+-- CHASING V0.2 / A01 後端基礎設施
+-- 0002：個人集合資料——關注、收藏、個人行程、已加入頻道
+-- 來源：設計文件《CHASING 帳號系統與雲端資料架構升級》第 6、9 頁
+-- 共通規則：只讀寫自己的列；集合操作以聯集與明確加入／移除合併，
+-- 不以整包覆蓋，避免一台設備的舊快取洗掉另一台的新資料。
+-- 注意：star_id / fanclub_id 入庫前須先定穩定代碼表；現有前端代碼
+-- s1 至 s10 是本機序號，增刪藝人時序號會位移，不可直接寫入關注紀錄。
+-- 共享行程不入庫：收藏只存 event_id 參照，行程內容永遠以
+-- data/events.json 共享 JSON 為準；行程下架時收藏顯示「已結束／已移除」。
+-- ============================================================
+
+-- ------------------------------------------------------------
+-- user_follows：關注藝人（預設私人，不公開）
+-- ------------------------------------------------------------
+create table if not exists public.user_follows (
+  user_id uuid not null references auth.users (id) on delete restrict,
+  star_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, star_id)
+);
+
+alter table public.user_follows enable row level security;
+
+create policy "follows 只能讀寫自己的列"
+  on public.user_follows for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- user_favorites：收藏活動（只存 event_id 字串，不複製行程內容）
+-- ------------------------------------------------------------
+create table if not exists public.user_favorites (
+  user_id uuid not null references auth.users (id) on delete restrict,
+  event_id text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, event_id)
+);
+
+create trigger trg_user_favorites_updated_at
+  before update on public.user_favorites
+  for each row execute function public.set_updated_at();
+
+alter table public.user_favorites enable row level security;
+
+create policy "favorites 只能讀寫自己的列"
+  on public.user_favorites for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- user_events：個人行程（可獨立建立，也可由共享行程一鍵轉入並保留參照）
+-- ------------------------------------------------------------
+create table if not exists public.user_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete restrict,
+  title text not null,
+  starts_at timestamptz,
+  location text,
+  note text,
+  linked_event_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_user_events_user_id on public.user_events (user_id);
+
+create trigger trg_user_events_updated_at
+  before update on public.user_events
+  for each row execute function public.set_updated_at();
+
+alter table public.user_events enable row level security;
+
+create policy "user_events 只能讀寫自己的列"
+  on public.user_events for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- user_fanclubs：已加入頻道（取代本機 joinedFanclubs 陣列）
+-- ------------------------------------------------------------
+create table if not exists public.user_fanclubs (
+  user_id uuid not null references auth.users (id) on delete restrict,
+  fanclub_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, fanclub_id)
+);
+
+alter table public.user_fanclubs enable row level security;
+
+create policy "fanclubs 只能讀寫自己的列"
+  on public.user_fanclubs for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
