@@ -1,0 +1,61 @@
+# AGENTS.md — CHASING AI 開發工作規範
+
+> 每次開發的預設入口。先讀本文件，再讀 HANDOFF.md。
+
+## 開發原則
+
+- 不重寫整個專案，不動正式分支（main），不合併，不 force push，不刪除分支。
+- 局部增量修改：只改與任務相關的檔案與函數；禁止無關格式化與全量覆寫。
+- 保留現有 UI、品牌色 #567ACE、響應式布局、GitHub Pages + PWA 部署、每小時活動抓取。
+- 所有新增或重要修改的程式碼附清楚的繁體中文註解。
+- 不在聊天中輸出完整程式碼；直接操作專案檔案。
+
+## 文件讀取順序
+
+1. AGENTS.md（本文件）
+2. HANDOFF.md（目前版本、分支、正在執行的任務、下一步）
+3. TODO_LIST.md 相關任務
+4. DECISIONS.md 相關決策
+5. PRODUCT.md、ARCHITECTURE.md、TEST_PLAN.md 的必要章節
+
+禁止每次無差別讀取所有文件及完整程式庫。初次建立索引時可進行必要的全局探索，後續採用定向讀取。
+
+## Token 使用控制
+
+- 優先搜尋相關函數、元件及資料結構；只讀取相關檔案及必要依賴。
+- 重用現有元件、函數及樣式。
+- 合併同類任務，避免重複工具操作。
+
+## 程式碼修改範圍與品質
+
+- 推送 index.html 前必須跑 `python3 workspace/dev/chasing/check-handlers.py`（43 個內聯呼叫函數須全數有定義）與 `node --check`（兩個 script 區塊）。只跑 `node --check` 不夠。
+- 推送 data/curated-events.json 前：本地先對一遍（條數、id 唯一、日期格式），用 `json.dumps(..., ensure_ascii=False, indent=2)` 不加 sort_keys 重寫；diff 只能有預期的改動。
+- data/events.json 由 GitHub Actions 自動生成，禁止手動改；curated-events.json 是人工維護檔，events.json 是合併後的輸出。
+- 每次大檔推送走 push-files 流程（見倉庫外的工作筆記），推前先確認分支 head 與遠端內容一致。
+
+## 測試及驗收
+
+- 修改後執行相關測試；每版本結束前執行完整必要回歸測試。
+- 涉及安全或資料完整性的修改立即執行相關測試。
+- 不得為節省 Token 而跳過必要測試；不得虛報測試成功。
+- 無法執行的測試標記 NOT RUN 或 BLOCKED，並寫明原因。
+
+## 安全限制及授權邊界
+
+- 前端禁止出現明文密碼、service_role 金鑰、SMTP 憑證；service_role 只放伺服器環境變數。
+- 不將真實個人資料、測試帳號密碼或金鑰提交至 GitHub。
+- 涉及費用、外部帳號、私密金鑰、正式資料、重大架構變更、公開部署時，先取得授權。
+- 不擅自購買付費服務，不建立 Supabase 專案（由使用者本人建立）。
+
+## 任務完成後的文件更新
+
+- 更新 TODO_LIST.md 對應任務狀態、CHANGELOG.md、HANDOFF.md。
+- 有架構變更時更新 ARCHITECTURE.md；有新產品決策時更新 DECISIONS.md。
+- 有測試結果時更新 TEST_PLAN.md；有已確認的產品需求變更時更新 PRODUCT.md。
+- 只更新受影響的章節，不重寫全部文件。
+
+## 新對話及其他 AI 接手
+
+- 入口：先讀 AGENTS.md，再讀 HANDOFF.md（當前版本、分支、最近完成事項、下一步任務 ID、阻斷項）。
+- 再按「文件讀取順序」讀相關任務與決策，不要從頭重讀整個倉庫。
+- 接手前先確認最新分支 head 與未提交變更，保護既有工作成果。
