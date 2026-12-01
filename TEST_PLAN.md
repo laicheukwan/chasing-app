@@ -8,25 +8,27 @@
 
 | 測試 ID | 對應任務 | 前置條件 | 測試方法 | 預期結果 | 實際結果 | 狀態 | 證據 |
 |---|---|---|---|---|---|---|---|
-| T-A06-01 | A06 | 分支版 index.html | 在行程卡、FanHub、安全提示三處入口各點一次舉報 | 彈窗正常開啟、被舉報對象正確帶入，無當機、無錯誤提示 | 待跑 | NOT RUN | — |
-| T-A06-02 | A06 | 分支版 index.html | 提交一次舉報（指定對象）後檢查該對象信用分與評價列表 | 信用分與評價列表完全不變；舉報記入本機待辦 | 待跑 | NOT RUN | — |
-| T-A06-03 | A06 | 分支版 index.html | 執行舉報遞迴／不扣分／跳脫函數的邏輯測試腳本 | 三項全數通過 | 待跑 | NOT RUN | — |
-| T-A06-04 | A06 | 分支版 index.html | 以含 `<script>`、`<img onerror>` 等標籤的標題、內文、暱稱各送一次 | 畫面只顯示原文文字，不執行、不破版 | 待跑 | NOT RUN | — |
-| T-A06-05 | A06 | 分支版 index.html | 檢查 33 處 innerHTML 拼接點，逐一記錄 | 已修復／未發現風險／待後續（見下方盤點表） | 待跑 | NOT RUN | — |
-| T-A06-06 | A06 | 分支版 index.html | 跑 check-handlers.py 與 node --check（兩個 script 區塊） | 43／43，兩個區塊皆通過 | 待跑 | NOT RUN | — |
+| T-A06-01 | A06 | 分支版 index.html | 在行程卡、FanHub、安全提示三處入口各點一次舉報 | 彈窗正常開啟、被舉報對象正確帶入，無當機、無錯誤提示 | 待跑（需瀏覽器手動執行；程式碼層面已由 T-A06-03 靜態斷言覆蓋） | NOT RUN | — |
+| T-A06-02 | A06 | 分支版 index.html | 提交一次舉報（指定對象）後檢查該對象信用分與評價列表 | 信用分與評價列表完全不變；舉報記入本機待辦 | 待跑（需瀏覽器手動執行；程式碼層面已由 T-A06-03 靜態斷言覆蓋） | NOT RUN | — |
+| T-A06-03 | A06 | 分支版 index.html | 執行舉報遞迴／不扣分／跳脫函數的邏輯測試腳本 | 三項全數通過 | 17 項全數通過 | PASS | v0.2/test-a06.js：17 passed, 0 failed（2026-12-02） |
+| T-A06-04 | A06 | 分支版 index.html | 以含 `<script>`、`<img onerror>` 等標籤的標題、內文、暱稱各送一次 | 畫面只顯示原文文字，不執行、不破版 | 待跑（需瀏覽器手動執行；跳脫函數本身已由 T-A06-03 單元測試覆蓋） | NOT RUN | — |
+| T-A06-05 | A06 | 分支版 index.html | 檢查 33 處 innerHTML 拼接點，逐一記錄 | 已修復／未發現風險／待後續（見下方盤點表） | 33 處全數檢查：escapeHtml 覆蓋約 70 處插值、safeUrl 覆蓋 5 處 href；其餘常數／系統生成值未發現風險 | PASS | v0.2/fix-a06.py：斷言式取代全數通過（2026-12-02） |
+| T-A06-06 | A06 | 分支版 index.html | 跑 check-handlers.py 與 node --check（兩個 script 區塊） | 43／43，兩個區塊皆通過 | 43／43，兩個區塊皆通過 | PASS | check-handlers.py 43/43；node --check script 0、1 皆 OK（2026-12-02） |
 
 ### innerHTML 盤點表（T-A06-05，A06 執行時填寫）
 
 | 位置（函數） | 使用者輸入 | 處理 | 結果 |
 |---|---|---|---|
-| renderThreads（t.msg、t.postTitle） | 是 | escapeHtml 跳脫 | 待填 |
-| openThread（t.msg、t.reply） | 是 | escapeHtml 跳脫 | 待填 |
-| openContactModal（post.title、post.star、post.author） | 是 | escapeHtml 跳脫 | 待填 |
-| openReview（t.to、t.postTitle） | 是 | escapeHtml 跳脫 | 待填 |
-| renderClaims（f.title、f.star、c.code） | 是 | escapeHtml 跳脫 | 待填 |
-| submitReviewForm 寫入的評價文字 | 是 | escapeHtml 跳脫（渲染時） | 待填 |
-| submitPostForm 的標題／內文（渲染時） | 是 | escapeHtml 跳脫（渲染時） | 待填 |
-| 其餘 innerHTML 拼接點（逐一檢查後列出） | 待查 | 待填 | 待填 |
+| renderThreads（t.msg、t.postTitle） | 是 | escapeHtml 跳脫 | 已修復 |
+| openThread（t.msg、t.reply） | 是 | escapeHtml 跳脫 | 已修復 |
+| openContactModal（post.title、post.star、post.author） | 是 | escapeHtml 跳脫 | 已修復 |
+| openReview（t.to、t.postTitle） | 是 | escapeHtml 跳脫 | 已修復 |
+| renderClaims（f.title、f.star、c.code） | 是 | escapeHtml 跳脫 | 已修復 |
+| submitReviewForm 寫入的評價文字 | 是 | escapeHtml 跳脫（渲染時） | 已修復 |
+| submitPostForm 的標題／內文（渲染時） | 是 | escapeHtml 跳脫（渲染時） | 已修復 |
+| 其餘 26 處 innerHTML 拼接點（行程卡、詳情、日曆、投票、頻道、領取碼、場館、標籤、信用徽章等） | 混合（行程資料／系統生成值） | escapeHtml／safeUrl 跳脫；常數與系統生成值未發現風險 | 已修復 |
+
+> 註：toast() 呼叫走 textContent，不經 innerHTML，無需跳脫；`.ugc-item[data-id="..."]` 查詢用的 id 為系統生成（Date.now()／常數），風險低，列為待後續。
 
 ## V0.2 驗收（A01–A05，待 Supabase 專案建立後執行）
 
@@ -44,6 +46,7 @@
 | T-V02-10 | A04 | 帳號 A 已登入 | 關閉 Supabase 連線（或模擬後端故障）後瀏覽 | 行程、日曆、地圖照常使用本機快取與共享 JSON | 待跑 | BLOCKED | 同上 |
 | T-V02-11 | A04 | 帳號 A 已登入 | 兩台設備同時改暱稱；雙擊提交同一發帖 | 後寫入者勝出，另一台下次同步被校正；重複提交只產生一筆 | 待跑 | BLOCKED | 同上 |
 | T-V02-12 | A01 | Supabase 專案已建 | 以訪客身份嘗試新增帖子、發訊息、讀取舉報佇列；嘗試把自己帖子狀態改為 published、把信用分直接寫入新數值 | 全部被拒；API 回應不含他人郵箱、領取碼明文、service_role 金鑰 | 待跑 | BLOCKED | 同上 |
+| T-A01-01 | A01 | migration 檔案已建（0001–0006） | 語法檢查（psql 或 supabase CLI）及套用至測試專案 | 6 檔語法正確，可套用 | 未執行：本機無 psql／supabase CLI；無 Supabase 專案可測 | NOT RUN | — |
 | T-V02-13 | A05 | Supabase 專案已建 | 驗證郵件、重設密碼郵件、過期連結 | 皆可正常寄達；過期連結有正確提示 | 待跑 | BLOCKED | 阻斷：SMTP 供應商未確認 |
 | T-V02-14 | A06 | V0.2 各階段完成 | 既有功能回歸：行程列表、日曆、地圖、投票、FanHub、收信箱 | 無回歸問題 | 待跑 | NOT RUN | — |
 
