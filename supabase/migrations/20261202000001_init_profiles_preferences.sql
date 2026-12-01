@@ -1,0 +1,134 @@
+-- ============================================================
+-- CHASING V0.2 / A01 後端基礎設施
+-- 0001：共用輔助函數、profiles、user_preferences、註冊觸發器
+-- 來源：設計文件《CHASING 帳號系統與雲端資料架構升級》第 6、9 頁
+-- 注意：本檔案只寫入版本庫，不在本機執行（無 Supabase 專案可測）。
+-- 回滾：另立新 migration，以 DROP TABLE / DROP FUNCTION 還原，
+--        不可直接修改已套用的 migration 檔。
+-- ============================================================
+
+-- 共用：updated_at 自動更新（所有業務表共用）
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- 共用：判斷呼叫者是否為管理員。
+-- 管理員身份放在 Auth 的 app_metadata（使用者自己改不到），不放 user_metadata。
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean, false);
+$$;
+
+-- ------------------------------------------------------------
+-- profiles：公開檔案，與 auth.users 一對一
+-- user_id 即永久 user_id，永不改變；郵箱不進本表（只在 Auth 內部）。
+-- credit_score / deals_count 只由伺服器彙總寫入，前端不可改（見下方觸發器）。
+-- ------------------------------------------------------------
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users (id) on delete restrict,
+  nickname text not null default 'No.1',
+  avatar_path text,
+  bio text,
+  credit_score numeric(3, 1) not null default 4.5,
+  deals_count integer not null default 0,
+  is_new boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger trg_profiles_updated_at
+  before update on public.profiles
+  for each row execute function public.set_updated_at();
+
+-- 非 service_role 呼叫時，強制保留舊的 credit_score / deals_count，
+-- 使用者即使直接呼叫 API 也改不了自己的信用分。
+create or replace function public.protect_profile_server_fields()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user <> 'service_role' then
+    new.credit_score := old.credit_score;
+    new.deals_count := old.deals_count;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_profiles_protect_server_fields
+  before update on public.profiles
+  for each row execute function public.protect_profile_server_fields();
+
+alter table public.profiles enable row level security;
+
+-- 公開欄位人人可讀（本表沒有郵箱等私人欄位）
+create policy "profiles 公開可讀"
+  on public.profiles for select
+  using (true);
+
+-- 只能改自己的列；新增由註冊觸發器執行，不開放使用者自行新增
+create policy "profiles 只能改自己的列"
+  on public.profiles for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- user_preferences：主題、語言、通知偏好（取代本機散落的設定鍵）
+-- ------------------------------------------------------------
+create table if not exists public.user_preferences (
+  user_id uuid primary key references auth.users (id) on delete restrict,
+  theme_mode text not null default 'light' check (theme_mode in ('light', 'dark')),
+  language text not null default 'zh-CN',
+  notify_flags jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create trigger trg_user_preferences_updated_at
+  before update on public.user_preferences
+  for each row execute function public.set_updated_at();
+
+alter table public.user_preferences enable row level security;
+
+create policy "preferences 只能讀寫自己的列"
+  on public.user_preferences for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- 註冊觸發器：Auth 註冊成功時自動建立 profiles 與 user_preferences
+-- 未驗證郵箱前可瀏覽（訪客等級），不可發帖、聯絡與領取。
+-- ------------------------------------------------------------
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (user_id, nickname)
+  values (new.id, 'No.1')
+  on conflict (user_id) do nothing;
+
+  insert into public.user_preferences (user_id)
+  values (new.id)
+  on conflict (user_id) do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
