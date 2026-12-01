@@ -1,6 +1,6 @@
 # ROLLBACK.md — 遠端 migration 回滾方案（chasing-dev）
 
-> 適用範圍：分支 `v0.2-accounts-sync` 的 `supabase/migrations/` 0001–0007 首次套用至遠端 Supabase 開發專案 chasing-dev（Free、新加坡區，project ref `arzmicnoslhdjmhpfjqk`）之前與之後的回滾。
+> 適用範圍：分支 `v0.2-accounts-sync` 的 `supabase/migrations/` 0001–0008 首次套用至遠端 Supabase 開發專案 chasing-dev（Free、新加坡區，project ref `arzmicnoslhdjmhpfjqk`）之前與之後的回滾。
 >
 > 最高原則：
 >
@@ -20,16 +20,17 @@
 | 0005 `notifications_audit` | `notifications`、`audit_log` | 2 表 |
 | 0006 `storage_avatars` | Storage bucket `avatars`（公開 bucket、檔案大小與 MIME 限制）＋ `storage.objects` 上 4 條政策 | 1 bucket |
 | 0007 `api_grants` | 顯式授權（因專案「自動授予 API 權限」已關閉）：schema 用量、public／storage 表權限、序列用量、函數執行權、`alter default privileges` | 授權 |
+| 0008 `account_deletion` | S0 帳號刪除匿名化：public.anonymize_user＋redact_pii（SECURITY DEFINER，只准 service_role）；7 個保留表外鍵欄位改可空、7 個保留表加 anonymized_at 標記欄；放寬 reports_has_target 約束 | 2 函數 |
 
-合計：**14 張 public 表、9 個函數、18 個觸發器、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（全部 `on delete restrict`）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
+合計：**14 張 public 表、11 個函數、18 個觸發器、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
 
 ## 1. 遠端 migration 執行前的核對及備份
 
 ### 1.1 執行前核對清單（每項打勾後才可開始）
 
 - [ ] 確認目標專案是 **chasing-dev**（project ref `arzmicnoslhdjmhpfjqk`，URL https://arzmicnoslhdjmhpfjqk.supabase.co），不是正式專案。Dashboard 左上角專案名稱與 ref 須一致。
-- [ ] 確認本地分支是 `v0.2-accounts-sync`，`supabase/migrations/` 內只有 0001–0007 七個檔案，檔名與順序與下表一致；不要混入其他分支或本機測試用的 SQL。
-- [ ] 確認遠端資料庫目前狀態：用 publishable key 唯讀探測 `GET /rest/v1/profiles?select=user_id&limit=1`，預期為 `404 {"code":"PGRST205","message":"Could not find the table 'public.profiles' in the schema cache"}`（表不存在，migration 尚未套用）。若回 200 且有資料，表示 migration 已套用過，**立即停下**，不要重跑，改走第 4 節。
+- [ ] 確認本地分支是 `v0.2-accounts-sync`，`supabase/migrations/` 內只有 0001–0008 八個檔案，檔名與順序與下表一致；不要混入其他分支或本機測試用的 SQL。
+- [ ] 確認遠端資料庫目前狀態：用 publishable key 唯讀探測 `GET /rest/v1/profiles?select=user_id&limit=1`，預期為 `404 {"code":"PGRST205","message":"Could not find the table 'public.profiles' in the schema cache"}`（表不存在，migration 尚未套用）。若回 200 且有資料，表示 migration 已套用過，**立即停下**，不要重跑，改走第 4 節。**注意：單表 404 不能單獨證實空庫，另須執行唯讀管理端查詢 Q1–Q6（見 supabase/REMOTE_APPLY.md 第 6 節），在 Dashboard SQL Editor 執行後回報。**
 - [ ] 確認 Auth 健康：`GET /auth/v1/health`（須帶 `apikey` 標頭）預期為 `200 {"version":"v2.199.0","name":"GoTrue",...}`。
 - [ ] 確認目前遠端有無真實使用者資料：Dashboard → Authentication → Users 使用者數；Table Editor 檢查 public schema 是否已有非系統表。若已有真實使用者資料，**先停下並回報**，不要直接套用或回滾。
 - [ ] 備份已完成（見 1.2），備份檔已離開 Supabase 平台（存在本機或使用者自己的儲存位置），並記錄備份檔名與時間。
@@ -65,6 +66,10 @@ supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
 ```
 
 注意：CLI 的 `db dump` 底層是 `pg_dump`，須 Docker 才能在部分指令下運作；`--db-url` 方式不需要本機跑 `supabase start`。連線字串同樣只放環境變數，不要寫進會提交的檔案。
+
+#### 備份還原演練（2026-12-02，已在本機驗證）
+
+備份方法本身已在本機 stub 測試庫演練通過：`pg_dump -U postgres -d chasing_test` 得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。演練記錄見工作區 `workspace/dev/chasing/v0.2/round4/backup-rehearsal.md`。
 
 #### 方法 C：Dashboard 備份（Free 無法依靠）
 
@@ -296,7 +301,7 @@ delete from supabase_migrations.schema_migrations where version in
 
 | 前端版本 | 對應 migration | 說明 |
 | --- | --- | --- |
-| 分支 `v0.2-accounts-sync` 的 `index.html`（V0.2 帳號＋同步版） | 0001–0007 全部套用 | 前端會呼叫 `profiles`、`user_follows` 等表；須 0001–0007 齊全才能正常運作 |
+| 分支 `v0.2-accounts-sync` 的 `index.html`（V0.2 帳號＋同步版） | 0001–0008 全部套用 | 前端會呼叫 `profiles`、`user_follows` 等表；須 0001–0008 齊全才能正常運作 |
 | 同上，但 migration 只套用到 0006（缺 0007 授權） | 不完整 | 因專案關閉自動授權，anon／authenticated 對新表零權限，呼叫會報 `42501`；補跑 0007 即可，不須回滾前端 |
 | 同上，但 migration 被整體還原（第 6 節後） | 無（回到 migration 前） | 前端呼叫任一新表皆回 `404 PGRST205`；須把前端也切回 migration 前的版本（main 分支的 `index.html`），或停用帳號相關功能後再上線 |
 | main 分支的 `index.html`（V0.2 之前） | 無 | 不呼叫新表；與 migration 前的資料庫相容 |
@@ -309,7 +314,7 @@ delete from supabase_migrations.schema_migrations where version in
 
 ### 執行前
 - [ ] 已確認目標專案為 chasing-dev（ref 正確）
-- [ ] 已確認 migration 檔案為 0001–0007、順序正確
+- [ ] 已確認 migration 檔案為 0001–0008、順序正確
 - [ ] 已完成第 1.2 節備份，備份檔已驗證可讀、已離開 Supabase 平台
 - [ ] 已確認遠端目前無真實使用者資料（或有資料時已先回報並獲確認）
 - [ ] 已記錄備份檔名、時間、執行人

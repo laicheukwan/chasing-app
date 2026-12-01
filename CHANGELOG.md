@@ -29,6 +29,12 @@
 - 涉及檔案：DECISIONS.md。
 - 2026-12-02 — dc5f242：文件更新——TEST_PLAN.md（T-A01-01 改 0001–0008、R-56～R-70、T-S0-01／02、T-OFF-01～07、stub 限制、T-V02-03／09／10／13 狀態）；TODO_LIST.md（A01／A02／A05／A06 狀態、S0／S2 已定、離線與回滾已處理）；ARCHITECTURE.md（S0／S2 已定案、M1／M2 現為拋錯、D015 離線、Resend、遠端套用指引改 0001–0008＋預檢結果）。
 - 涉及檔案：TEST_PLAN.md、TODO_LIST.md、ARCHITECTURE.md。
+- 2026-12-02 — c13234c：0008 anonymize_user 核查修復（第四批）：對話 UPDATE 的 `anonymized_at is null` 過濾使雙方先後刪帳號時第二方 UUID 殘留，改為不設過濾、`anonymized_at` 以 coalesce 保留首次時間；帖子 venue／meet_where／meet_time 未經 redact_pii（實測殘留手機號），三欄同以 redact_pii 處理。核查另確認 SECURITY DEFINER、search_path、EXECUTE 僅 service_role、重複執行被拒屬預期。修正後本機重驗 87 項全過。
+- 涉及檔案：supabase/migrations/20261202000008_account_deletion.sql。
+- 2026-12-02 — 95696b6：新增遠端套用指引 supabase/REMOTE_APPLY.md（Mac 版 CLI 步驟：安裝、登入、link、備份、db push --dry-run；唯讀管理端查詢包 Q1–Q6；憑證安全提醒）。使用者 Mac 的 CLI v3.5.0 已安裝並登入，從 link 開始。
+- 涉及檔案：supabase/REMOTE_APPLY.md。
+- 2026-12-02 — 文件更新（本輪最後一個提交）：第四批文件更新——HANDOFF.md（前置核實狀態、合併策略、main head c8bc2b1、dry-run 下一步）；TEST_PLAN.md（T-S0-01 核查修正、T-OFF 真實 SW 驗證、新增 T-A01-03 dry-run、stub 環境差異）；ARCHITECTURE.md（anonymize 核查結論、合併策略、首訪競態、預檢更新）；ROLLBACK.md（範圍改 0001–0008、備份演練結果）；TODO_LIST.md（A01／A06 狀態、6 項 anonymize 設計限制列為開放項）；CHANGELOG.md（本輪記錄）。
+- 涉及檔案：HANDOFF.md、TEST_PLAN.md、ARCHITECTURE.md、ROLLBACK.md、TODO_LIST.md、CHANGELOG.md。
 - 待填：A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）

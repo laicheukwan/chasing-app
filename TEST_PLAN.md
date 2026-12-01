@@ -41,6 +41,7 @@
 |---|---|---|---|---|---|---|---|
 | T-A01-01 | A01 | 本機 PostgreSQL 16.15（port 5433）＋stub auth／storage schema | 依序套用 0001–0008；以測試帳號 A／B／C＋匿名使用者執行 RLS 測試 54 項；以 anon／authenticated 執行授權測試 9 項；並行會話競態測試；S0 測試 9 項；S2 回歸測試 15 項 | 8 檔語法正確、可套用；RLS 越權全數被拒；授權測試通過；並行不繞過上限；S0／S2 測試通過 | 0001–0008 依序套用 exit 0（僅預期 NOTICE）；RLS 54 項全數通過；授權 9 項全數通過；並行測試修復後為 10 條（第二會話被守衛拒絕）；S0-00～S0-08 9 項全數通過；R-56～R-70（S2）15 項全數通過。註：S2 之後 03 測試檔斷言已更新（R-09／R-11／R-14／R-37 改為明確拒絕；R-45 預期改 6 筆、G-05 改 7 筆，因 C7 不再建立）；04-concurrency.sh 修復 set -e 導致結論印不出的問題 | PASS | v0.2/dbtest/rebuild.sh、03-rls-tests.sql、05-grant-check.sql、04-concurrency.sh、06-s0-tests.sql、07-s2-tests.sql（2026-12-02） |
 | T-A01-02 | A01 | chasing-dev 設定「自動授予 API 權限：關閉」 | 檢查 0001–0006 有無 GRANT；新增 0007 顯式授權；以 anon／authenticated 驗證 | 無 GRANT 時 API 角色會被 42501 拒絕；0007 補授權後走到 RLS 層 | 0001–0006 確認無 GRANT；0007 已建並驗證 9 項通過（G-01～G-09） | PASS | v0.2/dbtest/05-grant-check.sql；ARCHITECTURE.md「0007 API 授權」章節 |
+| T-A01-03 | A01 | 使用者 Mac 已安裝 Supabase CLI v3.5.0 並登入；link 尚未執行；遠端尚未套用 | 使用者在 Mac 執行 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run），回報輸出；另在 Dashboard SQL Editor 執行唯讀查詢 Q1–Q6 回報結果 | dry-run 列出 0001–0008 共 8 檔、無 ERROR；Q1–Q6 全為 0（空庫證實） | 待跑 | BLOCKED | 阻斷：須使用者本人在 Mac 執行（link／備份／dry-run、Q1–Q6）；dry-run 通過且助理確認後才執行真正套用 |
 
 ### RLS 測試明細（T-A01-01，54 項全數通過；修復前 3 項 FAIL 已驗證為真漏洞並修復）
 
@@ -98,7 +99,7 @@
 
 | 測試 ID | 對應任務 | 前置條件 | 測試方法 | 預期結果 | 實際結果 | 狀態 | 證據 |
 |---|---|---|---|---|---|---|---|
-| T-S0-01 | S0 | 本機 PostgreSQL 16（port 5433）；0008 已套用；測試帳號 D（44444444…） | 跑 06-s0-tests.sql（S0-00～S0-08） | 9 項全數通過：私人資料無殘留、匿名化保留正確且 PII 已清除、顯示為「已刪除的使用者」、兩層權限皆擋下非 service_role、無孤立紀錄、auth.users 未被函數刪除、重複呼叫被拒 | 9 項全數通過；驗證中抓出並修復 2 個真問題：(1) reports_has_target 約束擋住「唯一目標即被刪帳號」的舉報匿名化，0008 已放寬；(2) 測試夾具對話 UUID 與 03 的 C6–C8 撞號，改用 bbbbbbbb-0011～0013 | PASS | v0.2/dbtest/06-s0-tests.sql（2026-12-02） |
+| T-S0-01 | S0 | 本機 PostgreSQL 16（port 5433）；0008 已套用；測試帳號 D（44444444…） | 跑 06-s0-tests.sql（S0-00～S0-08） | 9 項全數通過：私人資料無殘留、匿名化保留正確且 PII 已清除、顯示為「已刪除的使用者」、兩層權限皆擋下非 service_role、無孤立紀錄、auth.users 未被函數刪除、重複呼叫被拒 | 9 項全數通過；驗證中抓出並修復 2 個真問題：(1) reports_has_target 約束擋住「唯一目標即被刪帳號」的舉報匿名化，0008 已放寬；(2) 測試夾具對話 UUID 與 03 的 C6–C8 撞號，改用 bbbbbbbb-0011～0013。2026-12-02 第四批核查再抓出 2 個真問題並修復（探針實測）：(1) 對話 UPDATE 的 `anonymized_at is null` 過濾使雙方先後刪帳號時第二方 UUID 殘留，改為不設過濾、`anonymized_at` 以 coalesce 保留首次時間；(2) 帖子 venue／meet_where／meet_time 未經 redact_pii（實測殘留手機號），三欄同以 redact_pii 處理。修正後本機重驗：rebuild 87 項全過（RLS 54、授權 9、S0 9、S2 15），S0 探針 A／B 皆 PASS，無回歸。核查另確認：SECURITY DEFINER（prosecdef=t、擁有者 service_role）、search_path（SET search_path = public、全限定引用）、EXECUTE 僅 service_role（0008 在建立後立即 REVOKE anon／authenticated；維護注意：日後若 DROP＋CREATE 重建本函數，預設授權會再次放行，須重複 REVOKE）、重複執行被拒屬預期（S0-08）。設計限制（待使用者決定，見 TODO_LIST.md 開放項）：對方自由文字可能提及被刪帳號、散文式 PII 僅 best-effort、audit_log.target_id 保留 UUID、頭像檔案本體依賴 A02 Edge Function、Auth 刪除兩步流程失敗殘留、保留期限未定。 | PASS | v0.2/dbtest/06-s0-tests.sql（2026-12-02） |
 | T-S0-02 | S0 | 遠端 chasing-dev 已套用 0008（待使用者確認套用指引後執行） | 在遠端以測試帳號重跑 06-s0-tests.sql 的等效驗證 | 與 T-S0-01 相同預期 | 待跑 | BLOCKED | 阻斷：遠端 migration 套用待使用者確認；另注意：anonymize_user 只能由 service_role JWT 呼叫，遠端驗證須經 A02 的 Edge Function 或帶 service_role 的測試呼叫，SQL Editor（postgres 身份、無 JWT）無法直接行使 |
 
 ### 離線快取及提示測試（D015，T-OFF-01～T-OFF-07，7 項全數通過）
@@ -113,12 +114,13 @@
 | T-OFF-06 | A04／PWA | 頁面切到背景再回前景 | visibilitychange 回到前景 | events.json 重新抓取 1 次 | 重新抓取 1 次 | PASS | 同上 |
 | T-OFF-07 | A04／PWA | sw.js（staging/sw.js） | 以 Node vm 模擬 Service Worker 環境執行 install／activate／fetch | install 快取 8 項核心資源；activate 清除舊版 chasing-v2；公開 events.json 與靜態資源可快取；跨域 Supabase、/auth/callback、帶 token 查詢字串、/api/、帶 Authorization 標頭、POST 一律不攔截、不快取 | 全部通過；最終快取鍵只含核心資源＋events.json＋logo.png，無任何私人字樣 | PASS | 同上 |
 
-> 測試方法限制（須誠實記錄）：CDP setOfflineMode 擋不住 file:// fetch，離線改用等效模擬（攔截 abort events.json＋覆寫 navigator.onLine＋派發 online／offline 事件）；SW 無法在 file:// 註冊，改以 Node vm 模擬執行 sw.js 驗證；真實瀏覽器內的 SW 註冊與快取待部署到 HTTPS（GitHub Pages）後真機驗證。登出隔離僅驗證一半（站內現無登出流程，完整驗證待 A02 後的 T-V02-09）。
+> 測試方法限制（須誠實記錄）：CDP setOfflineMode 擋不住 file:// fetch，離線改用等效模擬（攔截 abort events.json＋覆寫 navigator.onLine＋派發 online／offline 事件）；SW 無法在 file:// 註冊，改以 Node vm 模擬執行 sw.js 驗證。**2026-12-02 第四批已補真實 SW 驗證**：localhost（python http.server）＋無頭 Chrome（Chrome 157＋puppeteer-core），R1–R7 全過——SW 註冊成功（activated，唯一快取 chasing-v3）、events.json 被快取、離線重載 148 張卡、橫條顯示快取時間且＞1 小時顯示「数据可能过期」、恢復連線後重抓且快取時間更新、回到前景重抓 1 次、0 pageerror；證據見 v0.2/round4/sw-real-test-results.md。**首訪競態（已查明、如實記錄）**：index.html 在 window load 才註冊 SW，首訪抓 events.json 發生在 SW 接管前，故首訪快照裡它不在 chasing-v3 內，線上重載一次後才寫入；首訪離線的 148 張卡由 localStorage（chasing-db）兜底，功能上沒有缺口。是否把 SW 註冊提早（例如改到 head 內聯註冊）屬於前端改動，本輪不做。T-OFF-04 的全新 context 離線在真實環境下見瀏覽器斷網錯誤頁（符合預期，SW 未安裝故無快取），應用程式層空狀態仍以 round3 模擬為準；T-OFF-07 的舊版清除與 6 類私人請求排除仍以 round3 vm 模擬為準（真實快取內容已驗證無私人字樣）。真實瀏覽器內的 SW 註冊與快取仍待部署到 HTTPS（GitHub Pages）後真機再驗一次。登出隔離僅驗證一半（站內現無登出流程，完整驗證待 A02 後的 T-V02-09）。
 
 ### 本機 stub 環境限制（須誠實記錄）
 
 - 本機 PostgreSQL 16 以 stub auth schema（auth.users、auth.uid()／auth.jwt() 以 session 變數模擬身份）與 stub storage schema（storage.buckets／objects、storage.foldername）驗證；以下行為 stub 無法覆蓋，留待遠端套用後以真實 Auth／Data API／Storage 驗證：真實 JWT 簽發與驗證、GoTrue 註冊／驗證／重設流程、Realtime 訂閱、Storage 檔案本體上傳與 512 KB／格式限制的伺服器端執行、service_role key 的實際權限邊界、Supabase Dashboard 的備份與恢復操作。
-- Supabase CLI 單機二進制檔已安裝（v0.2/bin/supabase，3.5.0），未執行 login／link／push；真正的 CLI dry run（supabase db push --dry-run、migration list）須使用者先完成 login＋link。
+- Supabase CLI 單機二進制檔已安裝（v0.2/bin/supabase，3.5.0），未執行 login／link／push；真正的 CLI dry run（supabase db push --dry-run、migration list）須使用者先完成 login＋link。**2026-12-02：使用者 Mac 已安裝 v3.5.0 並登入，dry-run 從 link 開始（指引見 supabase/REMOTE_APPLY.md）。**
+- 並行工作線的本機環境有差異（須誠實記錄）：各子環境的 PostgreSQL 須各自安裝或重建（有工作線起初找不到 postgres，以快取 .deb 安裝；有工作線自建叢集改走 port 5434，因 5433 被另一工作線佔用）；全新叢集首次跑 rebuild.sh 須先預建 tester／service_role 角色（否則報錯，既有流程的雞生蛋問題，與 migration 無關）。
 
 ## V0.2 驗收（A01–A05，待 Supabase 專案建立後執行）
 
@@ -136,7 +138,7 @@
 | T-V02-10 | A04 | 帳號 A 已登入 | 關閉 Supabase 連線（或模擬後端故障）後瀏覽 | 行程、日曆、地圖照常使用本機快取與共享 JSON | 待跑（離線快取及提示已由本機 T-OFF-01～07 覆蓋並通過；真實 Supabase 中斷測試仍待遠端套用） | BLOCKED | 同上；首次離線缺口已由 D015（B＋C）處理，見上方 T-OFF-04 備註 |
 | T-V02-11 | A04 | 帳號 A 已登入 | 兩台設備同時改暱稱；雙擊提交同一發帖 | 後寫入者勝出，另一台下次同步被校正；重複提交只產生一筆 | 待跑 | BLOCKED | 同上 |
 | T-V02-12 | A01 | Supabase 專案已建 | 以訪客身份嘗試新增帖子、發訊息、讀取舉報佇列；嘗試把自己帖子狀態改為 published、把信用分直接寫入新數值 | 全部被拒；API 回應不含他人郵箱、領取碼明文、service_role 金鑰 | 待跑（資料庫層對應行為已由本機 RLS 測試覆蓋並通過：R-03／R-12／R-09／R-20／R-21／R-24／R-27；端到端 API 測試仍待遠端套用） | BLOCKED | 同上 |
-| T-A01-01 | A01 | 本機 PostgreSQL 16 驗證已完成 | 見上方「A01 migration 本機驗證」章節 | 見上方 | 0001–0007 套用成功；RLS 54 項＋授權 9 項＋並行測試全數通過 | PASS | 見上方 |
+| T-A01-01 | A01 | 本機 PostgreSQL 16 驗證已完成 | 見上方「A01 migration 本機驗證」章節 | 見上方 | 0001–0008 套用成功；RLS 54 項＋授權 9 項＋並行測試全數通過；2026-12-02 第四批重驗 87 項全過（RLS 54、授權 9、S0 9、S2 15、並行 C3 守住 10 條） | PASS | 見上方 |
 | T-V02-13 | A05 | Supabase 專案已建 | 驗證郵件、重設密碼郵件、過期連結 | 皆可正常寄達；過期連結有正確提示 | 待跑 | BLOCKED | 阻斷：SMTP 供應商已選 Resend Free（D016）；待使用者完成註冊＋階段一測試（onboarding@resend.dev 只寄本人）＋真實郵件驗證；遠端套用亦待確認 |
 | T-V02-14 | A06 | V0.2 各階段完成 | 既有功能回歸：行程列表、日曆、地圖、投票、FanHub、收信箱 | 無回歸問題 | 待跑 | NOT RUN | — |
 
