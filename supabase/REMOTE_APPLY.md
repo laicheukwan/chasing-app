@@ -4,6 +4,7 @@
 > 適用對象：Kamen，在自己的觸控條 MacBook Pro 上操作
 > CLI 版本：本指引的指令語法已在本機以 Supabase CLI **3.5.0** 用 `--help` 逐條核對
 > ⚠️ **本文件是指引，不代執行**：`login`、`link`、備份、`db push --dry-run`、真正的套用，都須由你在自己的 Mac 上親自執行；access token、資料庫密碼、service_role key 是私密憑證，**絕對不要貼到聊天裡**，也不要傳給任何人
+> 狀態（2026-12-02）：CLI 已安裝（v3.5.0）並已登入（用戶 Mac），第 1–2 步已完成，**從第 3 步 link 開始**；第 1–2 節留作參考
 > 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）
 
 ---
@@ -15,10 +16,12 @@
    - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 8 個 `.sql` 檔案。
 
 > 「終端機」在哪裡：點螢幕右上角的放大鏡（Spotlight），輸入 `終端機`，按 Enter。之後每一步都是在終端機裡輸入指令、按 Enter。
+>
+> 第 1 步安裝、第 2 步登入已完成（2026-12-02，用戶 Mac），直接從第 3 步開始。
 
 ---
 
-## 1. 安裝 Supabase CLI（擇一，建議用 Homebrew）
+## 1. 安裝 Supabase CLI（已完成，可跳過；擇一，建議用 Homebrew）
 
 ### 方法 A：Homebrew（建議）
 
@@ -47,7 +50,7 @@
 
 ---
 
-## 2. 登入：`supabase login`
+## 2. 登入：`supabase login`（已完成，可跳過）
 
 ```bash
 supabase login
