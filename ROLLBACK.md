@@ -22,7 +22,7 @@
 | 0007 `api_grants` | 顯式授權（因專案「自動授予 API 權限」已關閉）：schema 用量、public／storage 表權限、序列用量、函數執行權、`alter default privileges` | 授權 |
 | 0008 `account_deletion` | S0 帳號刪除匿名化：public.anonymize_user＋redact_pii（SECURITY DEFINER，只准 service_role）；7 個保留表外鍵欄位改可空、7 個保留表加 anonymized_at 標記欄；放寬 reports_has_target 約束 | 2 函數 |
 
-合計：**14 張 public 表、11 個函數、18 個觸發器、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
+合計：**14 張 public 表、11 個函數、17 個觸發器（16 個在 public schema，1 個 on_auth_user_created 在 auth.users）、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
 
 ## 1. 遠端 migration 執行前的核對及備份
 
@@ -45,27 +45,33 @@
 
 ```bash
 # 直連（須支援 IPv6 的網路；chasing-dev 資料庫主機為 db.arzmicnoslhdjmhpfjqk.supabase.co，port 5432）
-pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres" \
+pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres?sslmode=require" \
   -F c -f chasing-dev-YYYYMMDD-HHMM-before-migration.dump
 
-# 若直連不通（例如網路無 IPv6），改用 Session pooler（port 6543）
-pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres" \
+# 若直連不通（例如網路無 IPv6），改用 Session 模式 pooler（port 5432，用戶須為 postgres.<project-ref>）
+pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require" \
   -F c -f chasing-dev-YYYYMMDD-HHMM-before-migration.dump
 ```
 
 - `-F c` 為自訂格式，恢復用 `pg_restore -d`；或用 `-F p` 出純 SQL，恢復用 `psql -f`。
+- ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。連線字串一律加 `?sslmode=require`，不要退回明文。
+- ⚠️ **不要走 port 6543**：6543 是 Transaction 模式 pooler，不支援 prepared statements 與 session 狀態，migration／pg_dump 不要用它。Session 模式 pooler 是同主機的 5432（見上）。
 - 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。
 - 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。
 
-#### 方法 B：Supabase CLI dump（須先完成 CLI 登入／link，見 `round3/remote-precheck.md`）
+#### 方法 B：Supabase CLI dump（須先完成 CLI 登入／link，見 `supabase/REMOTE_APPLY.md`）
 
 ```bash
+# 建議寫法（與 REMOTE_APPLY.md 第 4.1 節一致）
+supabase db dump --remote -f chasing-dev-YYYYMMDD-HHMM-before-migration.sql
+
+# 備選：以連線字串指定資料庫（--db-url 方式）
 supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
 supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --data-only
 supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
 ```
 
-注意：CLI 的 `db dump` 底層是 `pg_dump`，須 Docker 才能在部分指令下運作；`--db-url` 方式不需要本機跑 `supabase start`。連線字串同樣只放環境變數，不要寫進會提交的檔案。
+注意：`supabase db dump --remote` 不需要 Docker（只有 `supabase start` 本機開發環境才需要 Docker）。連線字串同樣只放環境變數，不要寫進會提交的檔案；`--db-url` 方式亦然。
 
 #### 備份還原演練（2026-12-02，已在本機驗證）
 
@@ -84,7 +90,7 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 
 ## 2. migration 執行順序與停止條件
 
-### 2.1 執行順序（0001 → 0007，順序不可亂）
+### 2.1 執行順序（0001 → 0008，順序不可亂）
 
 | 順序 | 檔案 | 備註 |
 | --- | --- | --- |
@@ -94,12 +100,13 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 | 4 | 0004 `claims_reviews_reports` | 依賴 `posts`、`conversations` |
 | 5 | 0005 `notifications_audit` | 依賴 `profiles` 等 |
 | 6 | 0006 `storage_avatars` | 建立 bucket 與 storage 政策 |
-| 7 | 0007 `api_grants` | **授權必須最後**：它對 0001–0006 建好的表授權；先跑 0007 會因表不存在而報錯 |
+| 7 | 0007 `api_grants` | 授權須在建表完成後：它對 0001–0006 建好的表授權；先跑 0007 會因表不存在而報錯 |
+| 8 | 0008 `account_deletion` | 帳號刪除匿名化（`anonymize_user`、`redact_pii`、保留表外鍵放寬可空）；須最後執行，因它依賴 0001–0006 的表與 0007 的授權模型 |
 
 執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦）：
 
-- **方法一（建議）：Dashboard SQL Editor**——登入 Dashboard → chasing-dev → 左側 SQL Editor → New query → 依序貼上每個檔案的完整內容、每檔 Run 一次；每檔顯示 Success 才跑下一檔。
-- **方法二：Supabase CLI**——`supabase link --project-ref arzmicnoslhdjmhpfjqk`（會要求輸入資料庫密碼）→ `supabase db push`。CLI 會自動按版本順序執行，並把已套用的版本寫入 `supabase_migrations.schema_migrations`。
+- **方法一（建議）：Supabase CLI**——`supabase link --project-ref arzmicnoslhdjmhpfjqk`（會要求輸入資料庫密碼，只在自己電腦輸入）→ 先 `supabase db push --remote --dry-run` 預檢 → 確認後 `supabase db push --remote`。CLI 會自動按版本順序執行，並把已套用的版本寫入 `supabase_migrations.schema_migrations`。詳細步驟見 `supabase/REMOTE_APPLY.md`。
+- **方法二（備選）：Dashboard SQL Editor**——登入 Dashboard → chasing-dev → 左側 SQL Editor → New query → 依序貼上每個檔案的完整內容、每檔 Run 一次；每檔顯示 Success 才跑下一檔。注意：用此方法執行時 CLI 的 migration 歷史表不會寫入（見 4.1 第 5 條）。
 
 ### 2.2 停止條件（出現任一項即停，不要續跑後面的檔案）
 
@@ -116,6 +123,7 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 3. 判斷失敗位置：見第 4 節，用唯讀查詢確認遠端實際已建好的物件，不要憑記憶推測。
 4. 若失敗發生在 0001–0006 且遠端尚無使用者資料：通常可用第 4.2 節的前向修復處理（補一條修正 migration），不要直接刪表重來。
 5. 若失敗發生在 0007（授權）：先檢查 0001–0006 的表是否齊全；授權檔本身不建表、不刪資料，重跑前須先確認是授權語句報錯還是前面的表缺失。
+6. 若失敗發生在 0008（帳號刪除）：0008 只新增函數、放寬欄位可空與約束，不刪資料；先確認錯誤訊息，再按第 4.2 節情況 F 以前向修復補齊。
 
 ## 3. 冪等性：哪些語句重跑安全，哪些不安全
 
@@ -152,11 +160,11 @@ select tablename, rowsecurity from pg_tables where schemaname = 'public' order b
 select count(*) from pg_policies where schemaname = 'public';
 select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';
 
--- 4. 觸發器與函數（預期觸發器 18 個、函數 9 個）
+-- 4. 觸發器與函數（預期觸發器 17 個：public schema 16 個＋auth.users 上 on_auth_user_created 1 個；函數 11 個）
 select count(*) from information_schema.triggers where trigger_schema = 'public';
 select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname like 'guard_%' or p.proname in
-  ('handle_new_user','is_admin','set_updated_at') order by 1;
+  where n.nspname = 'public' and (p.proname like 'guard_%' or p.proname in
+  ('handle_new_user','is_admin','set_updated_at','anonymize_user','redact_pii')) order by 1;
 
 -- 5. CLI migration 歷史（只有用 CLI db push 執行時才有紀錄；用 Dashboard SQL Editor 逐檔執行時此表為空，屬正常）
 select version from supabase_migrations.schema_migrations order by version;
@@ -182,6 +190,9 @@ select id, public from storage.buckets;
 **情況 E：已確認需要整體還原（例如貼錯專案、或套用了錯誤版本的 migration）。**
 只有在使用者明確確認、且已有第 1.2 節的備份時，才可執行第 6 節的反向刪除。**禁止用 `supabase db reset` 重置遠端資料庫**（該指令是針對本機開發環境設計的，誤用會清空整個遠端資料庫且無法復原）。
 
+**情況 F：失敗檔是 0008（帳號刪除），0001–0007 皆成功。**
+0008 只新增函數、放寬欄位可空與約束，不刪資料：先確認錯誤訊息；若只是個別語句問題，新建修正 migration 只補該語句；若是 0001–0007 其實有物件缺失，先回情況 B 補齊，再補 0008 的語句。
+
 ### 4.3 恢復後必須重做的事
 
 - 重跑第 5 節全部驗證（表／索引／函數／觸發器／RLS 清單核對＋越權測試）。
@@ -198,8 +209,8 @@ select id, public from storage.buckets;
 | public 表 | 14 張：profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log |
 | RLS 已啟用 | 14 張皆為 true |
 | 政策 | public 28 條、storage.objects 4 條 |
-| 觸發器 | 18 個（含 on_auth_user_created、狀態守衛、訊息上限、欄位保護、updated_at） |
-| 函數 | 9 個：handle_new_user、is_admin、set_updated_at、guard_post_status、guard_conversation_status、guard_message_limit、protect_message_fields、protect_notification_fields、protect_profile_server_fields |
+| 觸發器 | 17 個（含 on_auth_user_created、狀態守衛、訊息上限、欄位保護、updated_at；其中 16 個在 public schema） |
+| 函數 | 11 個：handle_new_user、is_admin、set_updated_at、guard_post_status、guard_conversation_status、guard_message_limit、protect_message_fields、protect_notification_fields、protect_profile_server_fields、anonymize_user、redact_pii |
 | 外鍵 | 25 個，全部 `on delete restrict` |
 | 索引 | 18 個 |
 | Storage bucket | `avatars` 存在，公開 |
@@ -238,7 +249,7 @@ drop trigger if exists trg_user_events_updated_at on public.user_events;
 -- 其餘 updated_at 觸發器（fanclubs、reviews、reports、notifications、conversations、posts、claim_codes）同理逐一刪除；
 -- 刪表時會自動清掉殘留觸發器，此步漏刪不致命，但建議先清。
 
--- 第 2 步：刪函數（9 個）
+-- 第 2 步：刪函數（11 個）
 drop function if exists public.handle_new_user() cascade;
 drop function if exists public.guard_post_status() cascade;
 drop function if exists public.guard_conversation_status() cascade;
@@ -247,7 +258,9 @@ drop function if exists public.protect_message_fields() cascade;
 drop function if exists public.protect_notification_fields() cascade;
 drop function if exists public.protect_profile_server_fields() cascade;
 drop function if exists public.set_updated_at() cascade;
-drop function if exists public.is_admin(uuid) cascade;
+drop function if exists public.is_admin() cascade;
+drop function if exists public.anonymize_user(uuid) cascade;
+drop function if exists public.redact_pii(text) cascade;
 
 -- 第 3 步：刪表（子表先、父表後；外鍵 restrict 要求此順序）
 drop table if exists public.messages;
@@ -278,7 +291,7 @@ alter default privileges in schema public revoke select, insert, update, delete 
 -- 第 6 步：清除 CLI migration 歷史（只有用 CLI db push 執行過時才需要）
 delete from supabase_migrations.schema_migrations where version in
   ('20261202000001','20261202000002','20261202000003','20261202000004',
-   '20261202000005','20261202000006','20261202000007');
+   '20261202000005','20261202000006','20261202000007','20261202000008');
 ```
 
 執行後驗證：重跑 4.1 第 1 條查詢，public schema 應無上述 14 張表；`GET /rest/v1/profiles` 應回到 `404 PGRST205`（表不存在）。然後重跑第 5 節驗證，確認已回到 migration 前狀態。
@@ -289,7 +302,7 @@ delete from supabase_migrations.schema_migrations where version in
 | --- | --- | --- |
 | `DROP TABLE`（第 6 節） | **不可逆** | 該表全部資料連同索引、政策、觸發器一併消失；只能用第 1.2 節的備份恢復，備份之後的新資料無法找回 |
 | `DELETE FROM storage.objects`（刪頭像檔） | **不可逆** | Storage 檔案刪除後無法從資料庫備份恢復；須事先逐一下載備份 |
-| 帳號刪除與匿名化（待決 S0） | **不可逆** | 帳號刪除流程會把公開內容匿名化為「已註銷使用者」；匿名化後無法還原原作者身份；目前 `author_id` 等欄位為 NOT NULL＋RESTRICT，正確刪除順序與欄位設計尚未定案（見 ARCHITECTURE.md 待決 S0），**在 S0 定案前不要執行任何帳號刪除** |
+| 帳號刪除與匿名化（S0 已定案，D013） | **不可逆** | 帳號刪除流程由 0008 的 `anonymize_user` 執行：私人資料硬刪、必要歷史匿名化保留、已刪除帳號顯示「已刪除的使用者」；匿名化後無法還原原作者身份；完整帳號刪除介面歸 A02（Edge Function 串接），T-S0-02 待遠端套用後驗證。在 A02 完成前不要執行任何帳號刪除 |
 | `DELETE`／`TRUNCATE` 使用者資料 | **不可逆** | 只能用備份恢復到備份時間點；備份後的變更全部遺失 |
 | 刪除 `auth.users` 使用者 | **不可逆** | Auth 使用者無法由資料庫 dump 還原；刪後該使用者須重新註冊，舊資料關聯（profiles 等）會因外鍵 restrict 而先被擋下或殘留孤兒紀錄 |
 | 刪除 Supabase 專案 | **不可逆** | 專案內資料庫、Storage、備份、設定全部消失；Free 專案無自動備份可救回 |
