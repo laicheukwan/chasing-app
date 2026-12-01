@@ -9,9 +9,9 @@
 -- 若以 SQL 編輯器執行，需確認 storage schema 可寫。
 -- ============================================================
 
--- 公開 bucket：頭像圖人人可讀
-insert into storage.buckets (id, name, public)
-values ('avatars', 'avatars', true)
+-- 公開 bucket：頭像圖人人可讀；檔案上限 512 KB、僅圖片格式（S8，設計文件第 8 頁要求）
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 524288, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 
 -- 公開讀取頭像圖
