@@ -98,3 +98,52 @@
 - 理由：使用者已明確指示建立倉庫內待辦制度；避免助理側待辦與倉庫待辦混淆。
 - 生效範圍：專案管理。
 - 狀態：生效中。
+
+## D013：帳號刪除——刪除私人資料，僅匿名化保留必要歷史紀錄
+
+- 確認日期：2026-12-02
+- 內容：使用者刪除帳號時，刪除郵箱、頭像、私人收藏、關注、偏好及其他非必要個人資料；僅匿名化保留必要的交易、對話及安全歷史紀錄；已刪除帳號在所有對外顯示處統一為「已刪除的使用者」。
+  - 硬刪除（私人資料）：profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、notifications、未發布的帖子草稿（pending／rejected，且無對話／領取碼／舉報參照）、未完成的領取碼（pending／expired）、頭像檔案（Storage avatars/{user_id}/）。
+  - 匿名化保留（必要歷史）：已發布／已關閉的帖子、已關閉或刪除時關閉的對話及其訊息、評價、舉報、已核銷的領取碼、稽核紀錄。保留列的個人識別資訊清除方式：外鍵欄位（作者、對話雙方、發送人、評價雙方、舉報人／被舉報人／處理人、領取人／核銷人、稽核行為人）置 NULL，並加 anonymized_at 標記；被刪帳號本人撰寫文字中的聯絡方式（郵箱、中國大陸／台灣／香港手機）由伺服器端規則遮罩；對方撰寫、提及被刪帳號的文字不自動改寫，留待管理員在舉報／爭議處理時人工覆核。
+  - 顯示規則：profiles 缺列，或保留列的 anonymized_at 非空，一律顯示「已刪除的使用者」。
+  - 執行方式：資料庫層由 public.anonymize_user(uuid)（SECURITY DEFINER，只准 service_role 執行）依「先刪未完成領取碼 → 關閉並匿名化對話 → 匿名化訊息 → 刪無參照草稿／匿名化其餘帖子 → 匿名化評價／舉報／稽核 → 硬刪私人表與通知 → 刪頭像 Storage 列 → 寫入 account_deleted 稽核 → 回傳 ready_for_auth_deletion」順序執行；函數不刪除 auth.users，Auth 帳號由 A02 的 Edge Function 在收到回傳後以 Admin API 刪除，頭像檔案本體由 Edge Function 以 Storage API 刪除。完整帳號刪除介面（含刪除前身份再驗證）歸入 A02，本輪只做資料庫層。
+  - 保留期限：匿名化保留的歷史保留至相關爭議／稽核需求結束；建議管理員每年覆核一次，逾期的匿名化紀錄由人工清理；V0.2 不做自動刪除，避免營運無人值守時誤刪爭議證據。
+- 理由：A01 審查發現的 S0 衝突——posts.author_id、conversations initiator_id／owner_id、messages.sender_id、reviews reviewer_id／reviewee_id 皆為 NOT NULL＋ON DELETE RESTRICT，刪帳號當時只能硬刪這些歷史紀錄，與設計文件「公開內容匿名化保留」衝突。本決策定案為「刪除私人資料、匿名化保留必要歷史」，以 migration 0008 放寬保留表外鍵為可空並加 anonymized_at 標記解決；墓碑表（deleted_users）不採用，因為外鍵置 NULL 後保留列已無 user_id 可 join 回墓碑表，無法驅動對外顯示，刪除稽核由 audit_log 的 account_deleted 紀錄承擔。
+- 生效範圍：V0.2 A01（資料庫層，migration 0008）／A02（Edge Function 串接與刪除介面）。
+- 狀態：生效中。
+
+## D014：守衛靜默還原改為明確拒絕
+
+- 確認日期：2026-12-02
+- 內容：資料庫守衛遇到非法寫入時，改為明確拋出錯誤（RAISE EXCEPTION），不再靜默把值改回舊值或降級。受影響的守衛：0001 的 protect_profile_server_fields（credit_score／deals_count）、0003 的 guard_post_status（INSERT 非 pending 狀態、UPDATE 轉移 author_id）、0003 的 guard_conversation_status（INSERT 非 pending 狀態／自行寫入聯絡方式揭露時間、UPDATE 改動關鍵欄位）、0003 的 protect_message_fields（改動 read_at 以外欄位）、0005 的 protect_notification_fields（改動收件人／類型／關聯 id）。錯誤訊息使用通用繁體中文（例如「不允許修改此欄位」「只有管理員可以將帖子設為已發布」），絕不暴露 SQL、資料庫結構、欄位名、表名或敏感資訊。前端收到拒絕時顯示友善提示，不得把失敗操作顯示為成功。
+- 理由：靜默還原會讓前端誤以為寫入成功，使用者看不到錯誤、問題也難以追蹤；明確拒絕才能讓前端正確提示、讓測試驗證非法操作確實被擋下。合法路徑不受影響：狀態為 pending（含預設值）的新增照常放行、作者改自己的帖子內容照常放行、只改 read_at 的標已讀照常放行、service_role（管理流程）不受限。
+- 生效範圍：V0.2 A01／A06。
+- 狀態：生效中。
+
+## D015：離線顯示公共行程快取及過期提示，私人資料絕不進入快取
+
+- 確認日期：2026-12-02
+- 內容：重用現有 Service Worker，實作公共活動資料快取及離線提示：(a) 離線時顯示「你目前離線，顯示快取行程」及上次成功抓到 `data/events.json` 的快取時間（本地時間，存於 localStorage `chasing-events-cached-at`）；(b) 快取超過 1 小時顯示「資料可能過期」；(c) 離線且無快取時顯示「離線且無快取行程，請連線後再試」；(d) 恢復網路（`online` 事件）及回到前景（`visibilitychange`）時重新抓取 `events.json` 並更新畫面與快取時間；(e) Service Worker 快取只含公開資源，私人訊息、Auth 憑證及其他帳號敏感資料絕不納入公共快取，登出／切換帳號後私人資料須隔離。快取版本由 `chasing-v2` 升為 `chasing-v3`。
+- 理由：CHASING 是追星出行工具，使用者常在地鐵、場館等網路不穩的地方查看行程，離線仍能看到上次行程比白屏有用；但快取時間必須誠實顯示，超過 1 小時要提醒可能過期，避免使用者按舊時間白跑；私人資料一旦進了共享快取就可能在登出或換帳號後外洩，必須在 SW 層顯式排除，不能只靠「跨域擋掉」。
+- 生效範圍：V0.2 A04／PWA（`sw.js`、`index.html` 離線提示橫條與 `loadSharedEvents`）。
+- 狀態：生效中。
+
+### 不採用的做法
+
+- **HTML 內嵌活動快照**：不採用。快照會讓首屏變大、且與每小時更新的 `events.json` 容易不一致；從未訪問過網站的使用者仍無法完全離線首次載入，此缺口明確不承諾修復（見 TEST_PLAN.md T-OFF-04 備註）。
+- **快取私人資料以求離線可用**：不採用。私人訊息、Auth 憑證、帳號敏感資料永遠不寫入 Service Worker 快取；SW 以同源檢查＋顯式關鍵字／路徑／`Authorization` 標頭三道防線排除。
+
+### 實作要點（供驗收對照）
+
+- `sw.js`：`CACHE_NAME` 為 `chasing-v3`（舊版 `chasing-v2` 由 activate 事件按 `chasing-v\d+` 規則清除）；`events.json` 維持 network-first＋快取 fallback；新增私人請求顯式排除（路徑或查詢字串含 `supabase`／`auth`／`token`／`password`／`session`／`private`、`/api/` 開頭、或帶 `Authorization` 標頭、或非 GET，一律不攔截、不快取）。
+- `index.html`：頂部新增 `#offlineBar` 離線提示橫條（品牌色 `#567ACE`，深色主題共用變數）；`loadSharedEvents` 成功時寫入 `chasing-events-cached-at`；`updateOfflineBar()` 按連線狀態顯示／隱藏；`online` 事件觸發重新抓取並提示「已恢复连线，行程已更新」；`visibilitychange` 回到前景時（且曾離開過）重新抓取；離線且無任何行程時行程列表顯示離線空狀態；`resetDatabase()` 同步清除 `chasing-events-cached-at`。
+- 已知限制：站內現無登出流程與 Supabase 連線（A02 未做），登出後的完整隔離驗證仍待 T-V02-09；真實瀏覽器內的 SW 註冊與快取待部署到 HTTPS 環境後驗證（`file://` 無法註冊 SW，本機 HTTP 被 Chrome 157 Local Network Access 檢查擋下）。
+
+
+## D016：採用 Resend Free 作為 Supabase Auth 的 SMTP 寄件服務
+
+- 確認日期：2026-12-02
+- 內容：CHASING 的 Supabase Auth 郵件（註冊驗證信、重設密碼信、magic link、邀請信）經自訂 SMTP 由 Resend Free 方案寄出；Supabase Dashboard → Authentication → Email → SMTP Settings，Host `smtp.resend.com`、Port `465`、Username `resend`、Password 為僅具 Sending access 權限的 Resend API key（`re_…`），寄件人為已驗證網域上的地址（階段一測試期間暫用 `onboarding@resend.dev`，僅寄給 Resend 帳號本人）。不購買網域、不開通付費服務；私密金鑰只由使用者本人在自己的電腦與 Supabase／Resend 後台操作，絕不經聊天、GitHub 或前端傳遞。
+- 理由：Supabase 預設郵件服務只寄給專案 Team 成員、限 2 封／小時、無 SLA，官方明言不可作生產用途；Resend Free 為 $0／月、每月 3,000 封、每日 100 封、最多 3 個驗證網域，超額只停發不扣費，額度足夠開發與小規模試用，且 Resend 官方與 Supabase 官方文件皆確認此接法適用。
+- 生效範圍：V0.2 帳號系統（A02）與郵件發送（A05）。
+- 狀態：生效中。
