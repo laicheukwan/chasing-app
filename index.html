@@ -66,7 +66,8 @@ input,select,textarea{font-family:inherit}
 .sidebar::-webkit-scrollbar{width:4px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px}
-.brand-mark{height:28px;width:auto;flex-shrink:0}
+.wordmark{font-style:italic;font-weight:900;letter-spacing:.02em;color:var(--accent);line-height:1;white-space:nowrap;user-select:none}
+.brand-mark{height:28px;font-size:23px;display:flex;align-items:center;flex-shrink:0}
 .brand-name{font-size:19px;font-weight:800;letter-spacing:.5px;color:#fff}
 .brand-sub{font-size:10.5px;color:rgba(255,255,255,.42);letter-spacing:.3px;margin-top:1px}
 
@@ -151,7 +152,7 @@ input,select,textarea{font-family:inherit}
   filter:blur(4px);
 }
 .hero-inner{position:relative;z-index:1;max-width:560px}
-.hero-logo{height:46px;width:auto;display:block}
+.hero-logo{height:46px;font-size:38px;display:flex;align-items:center}
 .hero-tag{font-size:15px;font-weight:700;letter-spacing:.03em;margin-top:14px;color:var(--text)}
 .profile-hero .avatar{cursor:pointer}
 .nickname-input{font-size:20px;font-weight:800;color:var(--text);background:transparent;border:none;outline:none;width:100%;padding:0}
@@ -909,7 +910,7 @@ input,select,textarea{font-family:inherit}
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <img class="brand-mark" src="logo.png" alt="CHASING" style="width:auto;height:28px">
+      <span class="brand-mark wordmark">CHASING</span>
     </div>
 
     <div class="bot-hint">自动抓取公开行程 · 已同步 <span id="syncCount">0</span> 次</div>
@@ -988,7 +989,7 @@ input,select,textarea{font-family:inherit}
       <section class="page active" id="page-discover">
         <div class="hero">
           <div class="hero-inner">
-            <img class="hero-logo" src="logo.png" alt="CHASING">
+            <div class="hero-logo wordmark">CHASING</div>
             <p class="hero-tag">Chase your star, go beyond</p>
           </div>
         </div>
@@ -1709,6 +1710,8 @@ function toast(msg){
   box.appendChild(el);
   setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(10px)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(),300); }, 2600);
 }
+/* 出错时直接告诉用户，而不是悄悄没反应 */
+window.addEventListener('error', function(e){ if(e && e.message){ toast('页面出了点问题，刷新试试'); } });
 function openModal(id, silent){
   document.getElementById(id).classList.add('show');
   if(document.body.style.overflow !== 'hidden') document.body.dataset.prevOverflow = document.body.style.overflow || '';
