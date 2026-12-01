@@ -44,4 +44,4 @@
 ## 最近有效的 commit
 
 - main：ebedf6a（2026-12-01T16:00:37Z，清除演示數據）。
-- v0.2-accounts-sync：cbb6d55（2026-12-01T17:36:24Z，A01 migration 0006；分支 head）。
+- v0.2-accounts-sync 最新工作提交：cbb6d55（2026-12-01T17:36:24Z，A01 migration 0006）；其後文件類更新見 commit 記錄，分支 head 以 GitHub 為準。
