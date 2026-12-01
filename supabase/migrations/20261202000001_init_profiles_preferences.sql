@@ -99,8 +99,18 @@ create trigger trg_user_preferences_updated_at
 
 alter table public.user_preferences enable row level security;
 
-create policy "preferences 只能讀寫自己的列"
-  on public.user_preferences for all
+-- 只能讀寫自己的列；不開放 DELETE（S7）——刪列後 handle_new_user 不會重建，
+-- 偏好設定會永久遺失，故分拆為 select／insert／update 三條政策。
+create policy "preferences 只能讀自己的列"
+  on public.user_preferences for select
+  using (auth.uid() = user_id);
+
+create policy "preferences 只能新增自己的列"
+  on public.user_preferences for insert
+  with check (auth.uid() = user_id);
+
+create policy "preferences 只能改自己的列"
+  on public.user_preferences for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
