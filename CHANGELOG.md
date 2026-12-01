@@ -1,0 +1,131 @@
+# CHANGELOG.md — CHASING 版本變更紀錄
+
+> 日期與 commit 號以 git 紀錄為準（UTC 日期）。
+> 禁止將規劃中的功能記錄為已完成。
+
+## V0.2 — 帳號與雲端同步（進行中，未發布）
+
+- 分支：v0.2-accounts-sync（自 main ebedf6a 開出）。
+- 進行中：專案文件制度建立（AGENTS.md、PRODUCT.md、ARCHITECTURE.md、DECISIONS.md、TODO_LIST.md、CHANGELOG.md、TEST_PLAN.md、HANDOFF.md）；A06 安全修復（舉報遞迴、假核實移除、XSS 跳脫）；Supabase migration 檔案。
+- 待填：A01–A05 實作與驗收結果。
+
+## V0.1 — 靜態站 + PWA + 自動抓取（已上線）
+
+### 2026-12-01 — ebedf6a
+
+- 清除演示數據：種子帖子／交易／對話／評價清空，頻道計數歸零，投票假百分比去掉；升數據版本至 2026-12-02-launch-clean。
+- 涉及檔案：index.html。
+
+### 2026-12-01 — f92c361
+
+- 刪掉頂欄麵包屑裡的「我的追星空間」，只留當前頁名；頁面內「追星」字樣清零。
+- 涉及檔案：index.html。
+
+### 2026-12-01 — 12ef989
+
+- 分享標題與 manifest 名稱改為 CHASING；頁面標題 `<title>CHASING</title>`。
+- 涉及檔案：index.html、manifest.webmanifest。
+
+### 2026-12-01 — ba2187d
+
+- logo 改文字版：hero 與側欄 CHASING 用品牌藍斜體粗字渲染，解決白字圖片在淺色底上的毛邊；加全局報錯提示，出錯時提示刷新。
+- 涉及檔案：index.html。
+
+### 2026-12-01 — a6212f0
+
+- PUBG 更新：補 12 月 2 日聽歌會時間（18:50–19:20 北京時間），新增 12 月 11 日伊斯坦布爾 PUBG UNITED 開幕式。
+- 涉及檔案：data/curated-events.json（146→147 條）。
+
+### 2026-11-30 — 8349668
+
+- 日曆跟隨藝人篩選：藝人篩選改多選共享狀態，列表與日曆共用；日曆頁加藝人多選 chips。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — 9e592f4
+
+- 去掉頂欄重複的「+」發布按鈕，保留 FanHub 頁內的發布入口。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — 99f2176
+
+- FanHub：頻道官方頁改各團真實頁面（IVE→Berriz，其餘→Weverse 藝人頁）；補發布表單打開函數與類型切換（openPostModal、onPostKindChange），頻道加「發布情報」；升演示數據版本。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — 0803ebf
+
+- 「互助」改名 FanHub；周邊價格與預算改人民幣（¥）。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — 52a72b0
+
+- 地區篩選框改名：全球 · 全部範圍 → 全部地區。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — effc581
+
+- 網站內容調整（10 項）：標語換 logo、統計塊去掉、免費徽章去掉、頭像暱稱可改、簡化外觀、爬蟲按鈕改下拉刷新、隱藏 AI 同步、粉絲團與互助改 Fans In、提示卡移到底、頻道卡片改名。
+- 涉及檔案：index.html。
+
+### 2026-11-30 — b4432bb
+
+- 修正 7 個早一天的日期（KGMA、NOL、5 場簽售會；Berriz 全日程 KST 換算）。
+- 涉及檔案：data/curated-events.json。
+
+### 2026-11-30 — 4b935be
+
+- Berriz 日曆接入自動抓取（第 7 個來源，KST 日期換算）。
+- 涉及檔案：scripts/fetch-events.mjs。
+
+### 2026-11-30 — 918d5d6
+
+- Berriz 公告接入自動抓取（第 6 個來源）。
+- 涉及檔案：scripts/fetch-events.mjs。
+
+### 2026-11-30 — 705bd0b
+
+- 新增 ASEA 2027 首輪投票行程（Liz 最佳 Solo、IVE 最佳女團，12 月 13 日 22:59 CST 截止）。
+- 涉及檔案：data/curated-events.json（145→146 條）。
+
+### 2026-11-29 — cebf7bf
+
+- Berriz 補錄 Batch 2：行程由 74 條增至 145 條（巡演、打歌、發售、頒獎等歷史檔）。
+- 涉及檔案：data/curated-events.json。
+
+### 2026-11-29 — a285711
+
+- Berriz 補錄 Batch 1：新增 33 場簽售會＋出道五周年直播等 35 條；刪除錯誤的 AAA Day 1（元英不主持）條目。
+- 涉及檔案：data/curated-events.json（40→74 條）。
+
+### 2026-11-28 — e448f09、928b771
+
+- 新增行程日期範圍篩選；新增簽售會與活動類型篩選。
+- 涉及檔案：index.html。
+
+### 2026-11-28 — 2751db2
+
+- 補齊 13 場打歌舞台的固定播出時間與公開廳場館名。
+- 涉及檔案：data/curated-events.json。
+
+### 2026-11-28 — d641a0d
+
+- 補錄 2026 年 IVE 全部行程 30 條（發售／打歌／演唱會／頒獎／快閃／展覽）。
+- 涉及檔案：data/curated-events.json。
+
+### 2026-11-28 — 45a6dd7
+
+- 簽售會單獨打標籤，自動識別承辦平台記到 platform 欄位。
+- 涉及檔案：scripts/fetch-events.mjs。
+
+### 2026-11-28 — 4c24d89
+
+- 新增 IVE x MINIVE 香港快閃店 2026-12-04～12-20（人工核實）。
+- 涉及檔案：data/curated-events.json。
+
+### 2026-11-28 — e3ddbeb、960b3ad
+
+- 合併 2026-11-27 發布包與應用程式；部署合併版（logo #567ACE、PWA、共享行程）。
+- 涉及檔案：index.html、manifest.webmanifest、sw.js、.github/workflows/update-events.yml。
+
+### 2026-11-26 — c438e50
+
+- 首次上傳專案檔案。
