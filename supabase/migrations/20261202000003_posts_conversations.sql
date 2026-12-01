@@ -31,6 +31,9 @@ create table if not exists public.posts (
 
 create index if not exists idx_posts_author_id on public.posts (author_id);
 create index if not exists idx_posts_status on public.posts (status);
+-- 已發布帖子公開列表常用查詢（依建立時間倒序）
+create index if not exists idx_posts_published_created on public.posts (created_at desc)
+  where status = 'published' and deleted_at is null;
 
 create trigger trg_posts_updated_at
   before update on public.posts
@@ -106,6 +109,8 @@ create table if not exists public.conversations (
 );
 
 create index if not exists idx_conversations_post_id on public.conversations (post_id);
+create index if not exists idx_conversations_initiator_id on public.conversations (initiator_id);
+create index if not exists idx_conversations_owner_id on public.conversations (owner_id);
 
 -- 未關閉對話每組（帖子、申請人）唯一；已關閉的可再申請
 create unique index if not exists uq_conversations_open
@@ -118,12 +123,18 @@ create trigger trg_conversations_updated_at
 
 -- 對話狀態守衛：pending → accepted / declined 只有帖子作者（owner）可以；
 -- 已非 pending 後只允許改為 closed；關鍵欄位不可轉移。
+-- 新增一律進 pending，不得自行寫入 accepted 或偽造聯絡方式揭露時間（M1）。
 create or replace function public.guard_conversation_status()
 returns trigger
 language plpgsql
 as $$
 begin
   if current_user = 'service_role' then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    new.status := 'pending';
+    new.contact_revealed_at := null;
     return new;
   end if;
   if old.status = 'pending'
@@ -144,7 +155,7 @@ end;
 $$;
 
 create trigger trg_conversations_guard_status
-  before update on public.conversations
+  before insert or update on public.conversations
   for each row execute function public.guard_conversation_status();
 
 alter table public.conversations enable row level security;
@@ -183,7 +194,9 @@ create table if not exists public.messages (
 
 create index if not exists idx_messages_conversation_id on public.messages (conversation_id, created_at);
 
--- 每人每會話最多 10 條：伺服器端計數，超過即拒絕寫入
+-- 每人每會話最多 10 條：伺服器端計數，超過即拒絕寫入。
+-- 並行保護（S1）：同一（會話、發送人）先取交易級建議鎖，避免兩個並行寫入
+-- 同時看到 9 條而雙雙放行；鎖在交易結束時自動釋放。
 create or replace function public.guard_message_limit()
 returns trigger
 language plpgsql
@@ -191,6 +204,7 @@ as $$
 declare
   msg_count integer;
 begin
+  perform pg_advisory_xact_lock(20261202, hashtext(new.conversation_id::text || ':' || new.sender_id::text));
   select count(*) into msg_count
   from public.messages
   where conversation_id = new.conversation_id
@@ -248,3 +262,27 @@ create policy "messages 只有對話雙方可標已讀"
         and (c.initiator_id = auth.uid() or c.owner_id = auth.uid())
     )
   );
+
+-- 訊息內容保護（M2）：update 政策只驗參與者身份、不驗欄位，須由觸發器補上——
+-- 非 service_role 只能改 read_at，conversation_id／sender_id／body／
+-- client_msg_id／created_at 一律強制還原為舊值（防竄改他人訊息、冒充發送人、跨會話搬移）。
+create or replace function public.protect_message_fields()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user = 'service_role' then
+    return new;
+  end if;
+  new.conversation_id := old.conversation_id;
+  new.sender_id := old.sender_id;
+  new.body := old.body;
+  new.client_msg_id := old.client_msg_id;
+  new.created_at := old.created_at;
+  return new;
+end;
+$$;
+
+create trigger trg_messages_protect_fields
+  before update on public.messages
+  for each row execute function public.protect_message_fields();
