@@ -27,6 +27,9 @@ create table if not exists public.claim_codes (
 );
 
 create index if not exists idx_claim_codes_post_id on public.claim_codes (post_id);
+create index if not exists idx_claim_codes_claimer_id on public.claim_codes (claimer_id);
+-- 領取碼雜湊唯一（S12）：同一碼不應發給兩人
+create unique index if not exists uq_claim_codes_code_hash on public.claim_codes (code_hash);
 
 create trigger trg_claim_codes_updated_at
   before update on public.claim_codes
@@ -123,6 +126,7 @@ create table if not exists public.reports (
 );
 
 create index if not exists idx_reports_status on public.reports (status, created_at);
+create index if not exists idx_reports_reporter_id on public.reports (reporter_id);
 
 create trigger trg_reports_updated_at
   before update on public.reports
