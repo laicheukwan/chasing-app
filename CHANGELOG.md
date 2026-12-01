@@ -11,7 +11,15 @@
 - 涉及檔案：index.html。
 - 2026-12-02 — 168ff24～cbb6d55：A01 migration 0001–0006 建立（profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log，全部啟用 RLS；頭像 Storage bucket）。僅寫檔未執行，待 Supabase 專案建立後套用。
 - 涉及檔案：supabase/migrations/。
-- 待填：A01 套用與驗收、A02–A05 實作與驗收結果。
+- 2026-12-02 — 5470673、e268bdf、d0f891c、1227011：A01 migration 審查修復（審查報告見工作區 review-migrations.md）：0001 user_preferences 政策拆分、禁 DELETE（S7）；0003 對話 INSERT 守衛強制 pending（M1）、訊息欄位保護觸發器（M2）、訊息上限加並行建議鎖（S1）、補索引（S3）；0004 領取碼雜湊唯一索引（S12）與查詢索引（S3）；0006 頭像 bucket 補 512 KB 上限與圖片格式限制（S8）。修復前本機實測 M1／M2／S1／S7 皆為真漏洞，修復後重測全數通過。
+- 涉及檔案：supabase/migrations/20261202000001、0003、0004、0006。
+- 2026-12-02 — 02ee751：A01 新增 migration 0007 顯式授權（chasing-dev 專案「自動授予 API 權限：關閉」，0001–0006 無 GRANT，API 角色會被 42501 拒絕；0007 補 schema 用量、表級授權、序列、函數執行權與預設授權）。
+- 涉及檔案：supabase/migrations/20261202000007_api_grants.sql。
+- 2026-12-02 — 7902e70：A06 舉報彈窗標籤修正為「舉報只受理、不自動扣分」，與移除假核實的行為一致；check-handlers 43／43、node --check 兩區塊通過。
+- 涉及檔案：index.html。
+- 2026-12-02 — 4f7b270、8f80ac7、d473586、5463862：文件更新——AGENTS.md（公開金鑰可進前端配置、私密金鑰不經聊天傳遞、遠端套用須使用者確認）；ARCHITECTURE.md（A01 審查結論、0007 授權相容性、遠端 migration 套用指引、首次離線缺口）；TODO_LIST.md（A01／A02／A06 狀態、S0／S2 前置決策、延後決策項）；TEST_PLAN.md（T-A06-01／02／04 改 PASS、T-A01-01／T-A01-02 本機驗證結果、T-V02 阻斷原因更新）。
+- 涉及檔案：AGENTS.md、ARCHITECTURE.md、TODO_LIST.md、TEST_PLAN.md。
+- 待填：CHANGELOG.md、HANDOFF.md 本輪記錄（本輪最後兩個文件更新）；A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）
 
