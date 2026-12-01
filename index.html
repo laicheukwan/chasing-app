@@ -1471,115 +1471,31 @@ window.ChasingDatabase = {
     { id:'s9',  name:'ITZY',       initials:'IZ',  color:'#56a8f5', category:'Kpop', region:'韩国', bio:'JYP 娱乐 · 行程公告',              fanclub:'MIDZY',      ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.mubeat.tv/' },
     { id:'s10', name:'LE SSERAFIM',initials:'LS',  color:'#ef7c8e', category:'Kpop', region:'韩国', bio:'SOURCE MUSIC · Weverse 公告',      fanclub:'FEARNOT',    ticket_url:'https://www.globalinterpark.com/',  vote_url:'https://www.idolchamp.co.kr/' }
   ],
-  events: [
-    { id:'e1', star:'aespa', title:'aespa LIVE TOUR — SYNK : PARALLEL LINE', date:'2026-12-03', time:'18:00 · KST', location:'KSPO DOME', scope:'韩国', city:'首尔', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'已公布首尔场次，实名制入场，需携带护照原件核验。',
-      address:'首尔特别市松坡区奥林匹克路 424', route:['地铁 5/9 号线「奥林匹克公园站」3 号出口，步行 8 分钟','自驾可停 KSPO DOME 东侧停车场，散场拥堵建议改乘地铁','场馆南门为实名核验通道，提前 90 分钟开放'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.idolchamp.co.kr/',
-      guide:{ checklist:['护照原件及复印件','电子票二维码（截图无效，需实时加载）','手灯（尺寸合规）'], security:['场馆不设现场售票','警惕「代抢服务」索要账号密码'] } },
-
-    { id:'e2', star:'IVE', title:'IVE THE 1ST WORLD TOUR — SEOUL ENCORE', date:'2026-11-21', time:'19:00 · KST', location:'高尺天空巨蛋 Gocheok Sky Dome', scope:'韩国', city:'首尔', category:'Kpop', tags:['演唱会','已官宣','实名制'],
-      desc:'Interpark 全球站开卖，全站实名制，票券不可转让。',
-      address:'首尔特别市九老区京仁路 430', route:['地铁 1 号线「九一站」2 号出口，步行 5 分钟','球场外广场设有周边售卖区','散场后可步行至九一站或乘接驳巴士至首尔站'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.mubeat.tv/',
-      guide:{ checklist:['护照 / 外国人登录证原件','入场前 2 小时开放安检'], security:['不购买任何二手转让票','谨防要求私下汇款的票商'] } },
-
-    { id:'e3', star:'BLACKPINK', title:'BLACKPINK WORLD TOUR [DEADLINE] — LOS ANGELES', date:'2027-01-16', time:'20:00 · PST', location:'SoFi Stadium', scope:'全球', city:'洛杉矶', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'北美场次由 Ticketmaster 开卖，需注册 Verified Fan 才可进入排队。',
-      address:'1001 Stadium Dr, Inglewood, CA 90301, USA', route:['LAX 机场乘车约 25 分钟，建议预留 60 分钟','Metro K Line「Downtown Inglewood」站步行 15 分钟','场馆停车场需提前购买，现场不设临时停车'],
-      ticket_url:'https://www.ticketmaster.com/', vote_url:'https://www.mubeat.tv/',
-      guide:{ checklist:['护照 + 有效美签/ESTA','Verified Fan 邀请码','实体信用卡（现场周边多为无现金）'], security:['不要相信「内部预留票」','场外兜售票多为无效票'] } },
-
-    { id:'e4', star:'TWICE', title:'TWICE WORLD TOUR — TOKYO DOME', date:'2026-10-08', time:'18:30 · JST', location:'东京巨蛋 Tokyo Dome', scope:'亚洲', city:'东京', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'日本场次通过 Ticket Pia / e+ 抽选，ONCE JAPAN 会员优先。',
-      address:'东京都文京区后乐 1-3-61', route:['JR 中央线「水道桥站」东口步行 3 分钟','地铁三田线「水道桥站」A2 出口最近','散场后水道桥站极度拥堵，可步行至后乐园站分流'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.mubeat.tv/',
-      guide:{ checklist:['ONCE JAPAN 会员凭证','护照原件','日币现金（周边摊位）'], security:['抽选名额不可转让','警惕高价代抽代抢'] } },
-
-    { id:'e5', star:'SEVENTEEN', title:'SEVENTEEN WORLD TOUR — BANGKOK', date:'2026-09-19', time:'18:00 · ICT', location:'Impact Arena Muang Thong Thani', scope:'亚洲', city:'曼谷', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'东南亚场次公告，需在 Weverse 完成会员验证后购票。',
-      address:'Pak Kret District, Nonthaburi 11120, Thailand', route:['MRT 粉线「Muang Thong Thani」站步行 10 分钟','素万那普机场乘车约 45 分钟','场馆与市区之间建议预留 60 分钟车程'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.idolchamp.co.kr/',
-      guide:{ checklist:['Weverse 会员凭证','护照原件','雨具（雨季）'], security:['会员资格不可转让','现场不设临时售票窗口'] } },
-
-    { id:'e6', star:'NewJeans', title:'NewJeans FAN MEETING — INCHEON', date:'2026-12-20', time:'17:00 · KST', location:'Inspire Arena', scope:'韩国', city:'仁川', category:'Kpop', tags:['粉丝见面会','已官宣'],
-      desc:'仁川 Inspire Arena 粉丝见面会，会员优先购票，全场对号入座。',
-      address:'仁川广域市中区机场文化路 127', route:['仁川机场 1 号航站楼乘免费接驳车约 15 分钟','地铁机场铁路「仁川机场货物厅站」转乘接驳巴士','演出当日接驳车运行至散场后 60 分钟'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.mubeat.tv/',
-      guide:{ checklist:['护照原件','会员 QR 码','手灯'], security:['不接收任何「代排」服务','谨防假冒会员门票'] } },
-
-    { id:'e7', star:'Stray Kids', title:'Stray Kids WORLD TOUR — SINGAPORE', date:'2027-02-06', time:'19:00 · SGT', location:'National Stadium · 新加坡', scope:'全球', city:'新加坡', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'新加坡国家体育场场次，Ticketmaster SG 开卖，全场实名。',
-      address:'1 Stadium Dr, Singapore 397629', route:['地铁环线「Stadium」站 A 出口步行 5 分钟','樟宜机场乘车约 20 分钟','散场后人流管制，建议预留 30 分钟离场'],
-      ticket_url:'https://www.ticketmaster.sg/', vote_url:'https://www.idolchamp.co.kr/',
-      guide:{ checklist:['护照原件','电子票实时加载','轻便雨具'], security:['场外「加价票」多为无效票','不要向陌生人提供证件照片'] } },
-
-    { id:'e8', star:'(G)I-DLE', title:'(G)I-DLE WORLD TOUR — KUALA LUMPUR', date:'2026-11-07', time:'20:00 · MYT', location:'Axiata Arena', scope:'亚洲', city:'吉隆坡', category:'Kpop', tags:['演唱会','已官宣'],
-      desc:'马来西亚场次公告，NEVERLAND 会员优先购票。',
-      address:'Bukit Jalil, 57000 Kuala Lumpur, Malaysia', route:['LRT 大城堡线「Bukit Jalil」站步行 12 分钟','KLIA 机场乘车约 45 分钟','体育馆外设有接驳车至市区'],
-      ticket_url:'https://www.globalinterpark.com/', vote_url:'https://www.mubeat.tv/',
-      guide:{ checklist:['护照原件','会员凭证','现金（现场部分摊位）'], security:['勿向陌生人转账购票','留意假周边与假票'] } }
-  ],
+  events: [],
   votes: [
-    { id:'v1', star:'IVE',       name:'Mubeat 全球人气投票',      note:'每周更新 · 应援投票入口', pct:72, url:'https://www.mubeat.tv/' },
-    { id:'v2', star:'aespa',     name:'IDOL CHAMP 应援投票',      note:'需完成会员验证后参与',       pct:58, url:'https://www.idolchamp.co.kr/' },
-    { id:'v3', star:'TWICE',     name:'Mubeat 周榜投票',          note:'ONCE 每日签到可加分',        pct:44, url:'https://www.mubeat.tv/' },
-    { id:'v4', star:'SEVENTEEN', name:'IDOL CHAMP 月度投票',      note:'CARAT 应援入口',         pct:36, url:'https://www.idolchamp.co.kr/' }
+    { id:'v1', star:'IVE',       name:'Mubeat 全球人气投票',      note:'每周更新 · 应援投票入口', url:'https://www.mubeat.tv/' },
+    { id:'v2', star:'aespa',     name:'IDOL CHAMP 应援投票',      note:'需完成会员验证后参与', url:'https://www.idolchamp.co.kr/' },
+    { id:'v3', star:'TWICE',     name:'Mubeat 周榜投票',          note:'ONCE 每日签到可加分', url:'https://www.mubeat.tv/' },
+    { id:'v4', star:'SEVENTEEN', name:'IDOL CHAMP 月度投票',      note:'CARAT 应援入口', url:'https://www.idolchamp.co.kr/' }
   ],
   fanclubs: [
-    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Berriz', members:128400, posts:312, note:'小卡互换、生日应援物料集中发布', url:'https://berriz.in/en/IVE' },
-    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:98200,  posts:207, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/aespa' },
-    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Weverse', members:243600, posts:518, note:'东京巨蛋抽选与周边转出信息',     url:'https://weverse.io/twice' },
-    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:187300, posts:466, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/seventeen' },
-    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Weverse', members:154900, posts:389, note:'海外场次接驳情报与拼场无料',     url:'https://weverse.io/straykids' },
-    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:76300,  posts:178, note:'会员验证与优先购票提醒',         url:'https://weverse.io/newjeans' }
+    { id:'f1', star:'IVE',        name:'DIVE',    platform:'Berriz', members:0, posts:0, note:'小卡互换、生日应援物料集中发布', url:'https://berriz.in/en/IVE' },
+    { id:'f2', star:'aespa',      name:'MY',      platform:'Weverse', members:0, posts:0, note:'首尔场集合点与无料发放安排',     url:'https://weverse.io/aespa' },
+    { id:'f3', star:'TWICE',      name:'ONCE',    platform:'Weverse', members:0, posts:0, note:'东京巨蛋抽选与周边转出信息',     url:'https://weverse.io/twice' },
+    { id:'f4', star:'SEVENTEEN',  name:'CARAT',   platform:'Weverse', members:0, posts:0, note:'巡演小卡互换、应援手幅定制',     url:'https://weverse.io/seventeen' },
+    { id:'f5', star:'Stray Kids', name:'STAY',    platform:'Weverse', members:0, posts:0, note:'海外场次接驳情报与拼场无料',     url:'https://weverse.io/straykids' },
+    { id:'f6', star:'NewJeans',   name:'Bunnies', platform:'Weverse', members:0, posts:0, note:'会员验证与优先购票提醒',         url:'https://weverse.io/newjeans' }
   ],
   /* 应援无料：give 赠送 / swap 互换 / want 求物 */
-  freebies: [
-    { id:'fb1', star:'IVE',        type:'swap', title:'IVE 首尔场小卡 3 张互换',      item:'2026 巡演限定小卡 ×3', where:'首尔 KSPO DOME 6 号门外', time:'D1 16:00-17:00', author:'DIVE 小柯', status:'open', joiners:12 },
-    { id:'fb2', star:'SEVENTEEN',  type:'give', title:'多余手幅免费送',              item:'「FML」应援手幅 ×20（现场派发）', where:'首尔场 B 区入口', time:'开场前 1 小时', author:'CARAT 阿鹿', status:'open', joiners:34 },
-    { id:'fb3', star:'aespa',      type:'want', title:'求一张泰籍 MY 限定贴纸',      item:'曼谷场限定贴纸',              where:'曼谷 Impact Arena 周边区', time:'D 日全天', author:'MY 阿秋', status:'open', joiners:5 },
-    { id:'fb4', star:'NewJeans',   type:'give', title:'Bunnies 生日徽章派发',        item:'手工徽章 ×30',                where:'仁川 Inspire Arena 东门', time:'16:00 起', author:'Bunnies 水水', status:'open', joiners:41 },
-    { id:'fb5', star:'TWICE',      type:'swap', title:'东京场小卡互换（换 Sana）',   item:'交换：我有 Momo / 想换 Sana',  where:'东京巨蛋 22 号门', time:'D1 开场前', author:'ONCE 小林', status:'open', joiners:9 }
-  ],
+  freebies: [],
   /* 周边转出 / 收买：sell 转出 / buy 收买 */
-  goods: [
-    { id:'gd1', star:'SEVENTEEN', deal:'sell', title:'[FML] 专辑（含小卡）全新未拆', price:520,  cond:'全新未拆', where:'首尔 · 面交优先', author:'CARAT 阿鹿', icon:'💿', status:'open' },
-    { id:'gd2', star:'IVE',       deal:'sell', title:'官方手灯 ver.2（用过两次）',   price:780,  cond:'九成新',   where:'首尔 / 仁川面交', author:'DIVE 小柯', icon:'🪄', status:'open' },
-    { id:'gd3', star:'aespa',     deal:'buy',  title:'收 aespa 应援棒 + 官方围巾',   price:900,  cond:'九成新以上', where:'首尔面交',      author:'MY 阿秋', icon:'🧣', status:'open' },
-    { id:'gd4', star:'TWICE',     deal:'sell', title:'东京场限定 T 恤（M 码）',       price:690,  cond:'全新未拆', where:'东京面交',      author:'ONCE 小林', icon:'👕', status:'open' },
-    { id:'gd5', star:'Stray Kids',deal:'buy',  title:'收 SKZOO 玩偶（Wolf Chan）',   price:1200, cond:'全新',     where:'新加坡面交',    author:'STAY 阿宏', icon:'🧸', status:'open' }
-  ],
+  goods: [],
   /* 用户与信用分（出物 / 交换的评价记录） */
-  users: {
-    '我吧':   { nick:'我吧',   credit:4.8, deals:12, likes:38, joined:'2025-11-02', avatar:'我' },
-    'CARAT 阿鹿': { nick:'CARAT 阿鹿', credit:4.9, deals:26, likes:74, joined:'2025-03-18', avatar:'C' },
-    'DIVE 小柯':  { nick:'DIVE 小柯',  credit:4.6, deals:9,  likes:21, joined:'2026-01-09', avatar:'D' },
-    'MY 阿秋':    { nick:'MY 阿秋',    credit:4.4, deals:5,  likes:12, joined:'2026-02-21', avatar:'M' },
-    'ONCE 小林':  { nick:'ONCE 小林',  credit:5.0, deals:31, likes:96, joined:'2024-12-04', avatar:'O' },
-    'STAY 阿宏':  { nick:'STAY 阿宏',  credit:4.7, deals:17, likes:44, joined:'2025-08-30', avatar:'S' }
-  },
-  reviews: [
-    { id:'rv1', from:'我吧', to:'ONCE 小林', stars:5, postTitle:'东京场限定 T 恤（M 码）', text:'面交准时，衣服和描述一致，包装也很用心。', at:'2026-06-21' },
-    { id:'rv2', from:'CARAT 阿鹿', to:'我吧', stars:5, postTitle:'[FML] 专辑（含小卡）', text:'沟通很顺，现场直接验货，推荐。',           at:'2026-06-14' },
-    { id:'rv3', from:'我吧', to:'DIVE 小柯', stars:4, postTitle:'IVE 首尔场小卡互换',     text:'小卡有点小折痕，但提前说清楚了，可以接受。', at:'2026-06-02' }
-  ],
+  users: {},
+  reviews: [],
   /* 站内联系申请（私信） */
-  threads: [
-    { id:'t1', postKind:'goods', postId:'gd1', postTitle:'[FML] 专辑（含小卡）全新未拆',
-      postAuthor:'CARAT 阿鹿', from:'我', to:'CARAT 阿鹿', status:'accepted', mine:true,
-      msg:'你好，这张 FML 专辑还在吗？想在首尔站面交。', reply:'在的，周六下午 2 点首尔站 2 号出口可以吗？',
-      createdAt:'2026-07-01T12:20:00' },
-    { id:'t2', postKind:'free', postId:'fb1', postTitle:'IVE 首尔场小卡 3 张互换',
-      postAuthor:'DIVE 小柯', from:'我', to:'DIVE 小柯', status:'pending', mine:true,
-      msg:'我有 Rei 的小卡，想换一张 Liz 的可以吗？', reply:'',
-      createdAt:'2026-07-02T09:05:00' }
-  ],
-  ugc: [
-    { id:'u1', star:'IVE',        title:'高尺天空巨蛋 B 区入口排队动线', venue:'高尺天空巨蛋 Gocheok Sky Dome', body:'B 区建议从九一站 2 号出口方向进入，人少、安检快，现场指示牌会在开场前 2 小时更新。', author:'匿名粉丝', approved:true, x:76, y:26 },
-    { id:'u2', star:'aespa',      title:'KSPO DOME 安检口最省时通道',     venue:'KSPO DOME',                    body:'南侧 3 号安检口队伍最短，开场前 90 分钟开始放行，须携带护照原件。',            author:'MY 神',    approved:true, x:38, y:44 },
-    { id:'u3', star:'Stray Kids', title:'新加坡国家体育场散场接驳点',      venue:'National Stadium · 新加坡',     body:'散场后往 Stadium 地铁站人流管制，可从西侧 6 号门步行至 Mountbatten 站分流。',   author:'STAY 阿宏', approved:true, x:62, y:62 }
-  ]
+  threads: [],
+  ugc: [],
 };
 
 const SCRAPE_POOL = [
@@ -2038,7 +1954,6 @@ function renderVotes(){
         <div><b>${v.star}</b><span>${v.name}</span></div>
       </div>
       <p>${v.note}</p>
-      <div class="bar"><i style="width:${v.pct}%"></i></div>
       <a class="btn btn-ghost" href="${v.url}" target="_blank" rel="noopener" style="width:100%">前往投票页 ↗
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
     </div>`;
@@ -2851,7 +2766,7 @@ function saveDatabase(){
     }));
   }catch(_){}
 }
-const DB_VERSION = '2026-12-01-fanhub-v2';
+const DB_VERSION = '2026-12-02-launch-clean';
 function loadDatabase(){
   try{
     if(localStorage.getItem('chasing-db-ver') !== DB_VERSION){
