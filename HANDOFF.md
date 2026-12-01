@@ -10,15 +10,16 @@
 
 ## 最近完成事項
 
-- 2026-12-02：建立專案文件制度（AGENTS.md、PRODUCT.md、ARCHITECTURE.md、DECISIONS.md、TODO_LIST.md、CHANGELOG.md、TEST_PLAN.md、HANDOFF.md），分支 v0.2-accounts-sync。
+- 2026-12-02：建立專案文件制度（AGENTS.md、PRODUCT.md、ARCHITECTURE.md、DECISIONS.md、TODO_LIST.md、CHANGELOG.md、TEST_PLAN.md、HANDOFF.md），分支 v0.2-accounts-sync（42ee65a）。
 - 2026-12-02：固化 D001–D012 產品與技術決策。
-- 2026-12-02：A06 安全修復（舉報遞迴、假核實移除、XSS 跳脫）與 Supabase migration 檔案（待填寫最新 commit）。
+- 2026-12-02：A06 安全修復（本機部分）已推分支（d5c93e2）：舉報遞迴修復、假核實移除、XSS 跳脫；邏輯測試 17／17 通過；check-handlers 43／43、node --check 通過。
+- 2026-12-02：A01 migration 0001–0006 已建檔並推分支（168ff24～cbb6d55）：14 張表＋RLS＋頭像 Storage；僅寫檔未執行。
 - 2026-12-01：清除演示數據上線（main ebedf6a）；文字版 logo、分享標題、麵包屑清理上線。
 
 ## 正在執行的任務
 
-- A01：後端基礎設施（migration 檔案已建，待 Supabase 專案建立後套用與測試）。
-- A06：安全及驗收（本機修復與邏輯測試進行中）。
+- A01：後端基礎設施（migration 檔案已建並推分支，待 Supabase 專案建立後套用、國內連線實測、RLS 越權測試）。
+- A06：安全及驗收（本機修復完成；RLS、跨設備、訪客合併測試待 Supabase 專案建立）。
 
 ## 下一步任務 ID
 
@@ -35,11 +36,12 @@
 ## 測試及啟動命令
 
 - 推 index.html 前：`python3 workspace/dev/chasing/check-handlers.py`（43 個內聯呼叫函數須全數有定義）＋ `node --check`（兩個 script 區塊）。
+- A06 邏輯測試：`node workspace/dev/chasing/v0.2/test-a06.js workspace/dev/chasing/deploy-staging/index.html`（17 項，舉報不遞迴／不扣分／跳脫正確）。
 - 推 curated-events.json 前：本地核對條數、id 唯一、日期格式；`json.dumps(..., ensure_ascii=False, indent=2)` 不加 sort_keys 重寫。
-- 本機最新前端：workspace/dev/chasing/deploy-staging/index.html（與線上 main 位元組一致，A06 修改前）。
+- 本機最新前端：workspace/dev/chasing/deploy-staging/index.html（A06 修改後版本，sha256 c973bfed…；已推分支 d5c93e2，與線上 main 不再一致）。
 - 抓取測試：`node scripts/fetch-events.mjs`（需在倉庫目錄；X／IG 無金鑰時跳過）。
 
 ## 最近有效的 commit
 
 - main：ebedf6a（2026-12-01T16:00:37Z，清除演示數據）。
-- v0.2-accounts-sync：待填寫最新 commit（文件建立與 A06 修復）。
+- v0.2-accounts-sync：cbb6d55（2026-12-01T17:36:24Z，A01 migration 0006；分支 head）。
