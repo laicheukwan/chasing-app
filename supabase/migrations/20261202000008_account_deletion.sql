@@ -222,13 +222,16 @@ begin
 
   -- (3) 對話：未關閉的先關閉（避免刪帳號後對方仍能繼續發訊息），
   -- 再把被刪帳號一方（initiator_id／owner_id）置 NULL。
+  -- 注意：此處不可加 anonymized_at is null 過濾——對話雙方可能先後刪帳號：
+  -- 若先刪的一方已把 anonymized_at 寫上，後刪的一方會被過濾掉，UUID 殘留
+  --（round4 核查探針 A 實測：先刪 E 再刪 F，F 的 owner_id 仍殘留）。
+  -- anonymized_at 用 coalesce 保留首次匿名化時間，不因第二方刪除而改寫。
   update public.conversations
   set status = 'closed',
       initiator_id = case when initiator_id = p_user_id then null else initiator_id end,
       owner_id = case when owner_id = p_user_id then null else owner_id end,
-      anonymized_at = now()
-  where (initiator_id = p_user_id or owner_id = p_user_id)
-    and anonymized_at is null;
+      anonymized_at = coalesce(anonymized_at, now())
+  where (initiator_id = p_user_id or owner_id = p_user_id);
   get diagnostics v_convs_anonymized = row_count;
 
   -- (4) 訊息：被刪帳號發送的置 NULL＋內文遮罩；對方訊息不動
@@ -262,6 +265,11 @@ begin
   set author_id = null,
       title = public.redact_pii(title),
       body = public.redact_pii(body),
+      -- venue／meet_where／meet_time 亦為作者手寫自由文字，可能含電話或郵箱
+      --（round4 核查探針 B 實測：未遮罩前 venue 殘留手機號）；同以 redact_pii 處理。
+      venue = public.redact_pii(venue),
+      meet_where = public.redact_pii(meet_where),
+      meet_time = public.redact_pii(meet_time),
       anonymized_at = now()
   where author_id = p_user_id;
   get diagnostics v_posts_anonymized = row_count;
