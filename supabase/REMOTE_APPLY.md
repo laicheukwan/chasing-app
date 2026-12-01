@@ -1,0 +1,311 @@
+# 遠端套用指引 — chasing-dev（Mac 版）
+
+> 分支：`v0.2-accounts-sync`；專案：chasing-dev（Free、新加坡區，project-ref `arzmicnoslhdjmhpfjqk`）
+> 適用對象：Kamen，在自己的觸控條 MacBook Pro 上操作
+> CLI 版本：本指引的指令語法已在本機以 Supabase CLI **3.5.0** 用 `--help` 逐條核對
+> ⚠️ **本文件是指引，不代執行**：`login`、`link`、備份、`db push --dry-run`、真正的套用，都須由你在自己的 Mac 上親自執行；access token、資料庫密碼、service_role key 是私密憑證，**絕對不要貼到聊天裡**，也不要傳給任何人
+> 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）
+
+---
+
+## 0. 開始之前：先確認兩件事
+
+1. **你已登入 Supabase Dashboard**（瀏覽器打開 https://supabase.com/dashboard ，能看到 `chasing-dev` 專案）。
+2. **電腦上有 CHASING 倉庫**：`v0.2-accounts-sync` 分支，裡面有 `supabase/migrations/` 資料夾（0001–0008 共 8 個檔案）。後面的 `link`／`db push` 都要在**這個倉庫資料夾裡**執行，CLI 才找得到 migration 檔案。
+   - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 8 個 `.sql` 檔案。
+
+> 「終端機」在哪裡：點螢幕右上角的放大鏡（Spotlight），輸入 `終端機`，按 Enter。之後每一步都是在終端機裡輸入指令、按 Enter。
+
+---
+
+## 1. 安裝 Supabase CLI（擇一，建議用 Homebrew）
+
+### 方法 A：Homebrew（建議）
+
+1. 先確認有沒有 Homebrew：在終端機輸入
+   ```bash
+   brew --version
+   ```
+   - 有看到 `Homebrew 4.x.x` 之類的版本號 → 直接做第 2 步。
+   - 顯示 `command not found: brew` → 先裝 Homebrew：到 https://brew.sh ，複製頁面上的安裝指令，貼到終端機執行（會問你的 Mac 登入密碼，輸入時畫面不會顯示字元，是正常的，輸完按 Enter）。
+2. 安裝 CLI：
+   ```bash
+   brew install supabase/tap/supabase
+   ```
+3. 驗證：
+   ```bash
+   supabase --version
+   ```
+   - 預期看到：`3.5.0`（或更新的版本號）。看到版本號就是裝好了。
+
+### 方法 B：下載單機版（不用 Homebrew 也可以）
+
+1. 瀏覽器打開 https://github.com/supabase/cli/releases ，找到最新版本，下載檔名含 `darwin-arm64`（Apple 晶片 Mac）或 `darwin-amd64`（Intel Mac）的壓縮檔。
+   - 不知道自己的 Mac 是哪種？點左上角蘋果選單 →「關於這台 Mac」→ 晶片寫 `Apple M1/M2/M3/M4` 就是 arm64，寫 `Intel` 就是 amd64。
+2. 解壓縮後會得到一個 `supabase` 檔案，把它移到 `/usr/local/bin/`（需要管理員密碼），或放在你記得住的資料夾，之後每次指令都要打完整路徑。
+3. 同樣用 `supabase --version` 驗證。
+
+---
+
+## 2. 登入：`supabase login`
+
+```bash
+supabase login
+```
+
+**會發生什麼（一步一步）：**
+
+1. 終端機顯示正在等候，瀏覽器會**自動打開一個 Supabase 登入頁面**。
+   - 如果瀏覽器沒有自動打開，終端機會印出一條網址，複製它、貼到瀏覽器打開。
+2. 在瀏覽器上用你的 Supabase 帳號登入（就是開 `chasing-dev` 的那個帳號）。
+3. 頁面會顯示一組 **access token**，並問你要不要授權 CLI 使用。點授權／確認。
+4. 回到終端機，看到類似 `Logged in successfully` 或 `You are now logged in` 就是成功了。
+
+**注意事項：**
+
+- access token 只會存在你自己的電腦上（`~/.supabase/`），**不要複製它、不要貼到聊天、不要截圖發給任何人**。
+- 如果瀏覽器打不開連結，改用不開瀏覽器的模式：
+  ```bash
+  supabase login --no-browser
+  ```
+  終端機會印出網址，你手動複製到瀏覽器打開，完成後把頁面顯示的 token 貼回終端機（只貼在終端機，不要貼到聊天）。
+- 登入一次就好，不用每次都登入。想登出：`supabase logout`。
+
+---
+
+## 3. 連結專案：`supabase link --project-ref arzmicnoslhdjmhpfjqk`
+
+1. 先用終端機進入倉庫資料夾（`v0.2-accounts-sync` 分支）：
+   ```bash
+   cd <你的倉庫資料夾路徑>
+   git status
+   ```
+   預期看到 `On branch v0.2-accounts-sync`。如果不是，先切換分支（`git checkout v0.2-accounts-sync`），或問助理。
+2. 執行：
+   ```bash
+   supabase link --project-ref arzmicnoslhdjmhpfjqk
+   ```
+3. 終端機會問你**資料庫密碼**（Database password）：
+   - 密碼在哪裡找：瀏覽器打開 Supabase Dashboard → 點 `chasing-dev` 專案 → 左邊選單 **Project Settings**（齒輪圖示）→ **Database** → 找到 **Database password** 那一欄，點顯示／複製。
+   - ⚠️ 如果你建專案時設的密碼忘記了，那一欄會有 **Reset database password**（重設），重設後用新密碼；舊密碼找不回來。
+   - 在終端機輸入密碼時畫面不會顯示字元，是正常的，輸完按 Enter。
+4. 預期看到：連結成功（類似 `Linked to project` 或沒有報錯、回到命令提示字元）。連結資訊會存在專案資料夾裡，之後在這個資料夾執行 `db dump`／`db push` 就知道是指 `chasing-dev`。
+
+**如果看到報錯**：把報錯文字原樣複製給助理，不要自己亂試其他指令。
+
+---
+
+## 4. 備份遠端資料庫：`supabase db dump`
+
+> 套用 migration 之前，**一定要先備份**。備份是唯讀操作，不會改遠端任何東西。
+
+### 4.1 用 CLI 備份（建議）
+
+在倉庫資料夾裡執行：
+
+```bash
+supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
+```
+
+- `--remote`：指遠端 `chasing-dev`（已 `link` 的專案）。**沒有 `--remote` 的話，CLI 預設是備份本機資料庫，不要打錯。**
+- `-f` 後面是備份檔要存的位置。這裡存在桌面（`~/Desktop/`），檔名帶日期，方便找。
+- 執行時可能會再問一次資料庫密碼（同第 3 步的密碼），照樣輸入即可；也可以加 `-p` 直接帶密碼，但**不要把密碼寫進聊天或截圖**。
+- 預期看到：指令跑完、回到命令提示字元，沒有報錯；桌面上出現 `chasing-dev-backup-20261202.sql`。
+
+### 4.2 備份檔怎麼驗證「非空可用」
+
+1. 看檔案大小：在終端機輸入
+   ```bash
+   ls -lh ~/Desktop/chasing-dev-backup-20261202.sql
+   ```
+   預期：不是 0 位元組（正常應為幾十 KB 以上，視資料量而定；目前專案幾乎是空庫，幾十 KB 是合理的）。
+2. 看開頭幾行：
+   ```bash
+   head -20 ~/Desktop/chasing-dev-backup-20261202.sql
+   ```
+   預期：看到 `PostgreSQL database dump` 字樣，以及 `CREATE TABLE` 等內容。
+3. 檢查裡面有沒有預期的物件：
+   ```bash
+   grep -c "CREATE TABLE" ~/Desktop/chasing-dev-backup-20261202.sql
+   grep -c "CREATE POLICY" ~/Desktop/chasing-dev-backup-20261202.sql
+   ```
+   預期：兩個數字都不是 0（套用 migration 後應有 16 張表、32 條 RLS 政策；**套用前**備份的話，數字會是 0 或很少——這是正常的，因為那時遠端還是空的）。
+4. **備份檔要留好**：不要刪除，至少保留到 migration 套用並驗證完成之後。建議再複製一份到其他位置（例如 iCloud／隨身碟）。
+
+### 4.3 也可以用 pg_dump（備用方法）
+
+如果你電腦上有裝 PostgreSQL（`psql --version` 有反應）：
+
+```bash
+pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres" -f ~/Desktop/chasing-dev-backup-20261202.sql
+```
+
+- 連線字串裡的密碼：同樣去 Dashboard → Project Settings → Database 複製（那裡有完整的連線字串可以複製，**只在你自己的終端機用，絕不經聊天傳遞**）。
+- 注意：直接用 pg_dump 連 Supabase 需走公網，國內網路可能不穩；不穩時改用 4.1 的 CLI 方法（CLI 會自己處理連線）。
+
+### 4.4 備份還原演練（已在本機驗證，2026-12-02）
+
+備份方法本身已在本機 stub 測試庫演練通過：`pg_dump` 備份 `chasing_test`（0001–0008 已套用）得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。
+
+---
+
+## 5. 預演套用：`supabase db push --remote --dry-run`
+
+> ⚠️ **這一步只是「預演」，不會真的改遠端資料庫。** 看到結果後先停下來，把輸出貼給助理，等確認後再執行真正的套用。**千萬不要自己把 `--dry-run` 拿掉直接跑。**
+
+在倉庫資料夾裡執行：
+
+```bash
+supabase db push --remote --dry-run
+```
+
+**特別注意**：`db push` 預設目標是**本機**資料庫，`--remote` 才是遠端。兩個旗標都要有，缺一不可。執行時可能再問資料庫密碼。
+
+### 預期看到（算通過）
+
+- 列出將要套用的 migration，檔名應為以下 8 個（依序）：
+  ```
+  20261202000001_init_profiles_preferences
+  20261202000002_user_collections
+  20261202000003_posts_conversations
+  20261202000004_claims_reviews_reports
+  20261202000005_notifications_audit
+  20261202000006_storage_avatars
+  20261202000007_api_grants
+  20261202000008_account_deletion
+  ```
+- 沒有 `ERROR`／`error` 字樣；最後有類似 `Dry run`／`would be applied` 的提示，表示「只是列出來、沒有真的套用」。
+
+### 看到以下情況要停下
+
+- ❌ 報錯提到 `password`／`authentication failed`：密碼錯了。重新確認 Dashboard 的資料庫密碼，不要連續試太多次。
+- ❌ 報錯提到 `migration history`／`remote migration versions`／`found X migrations` 數字不是 8：遠端 migration 歷史與本地檔案對不上。**停下，把完整輸出貼給助理。**
+- ❌ 列出的 migration 不是上面 8 個（多了、少了、或檔名不同）：**停下，把完整輸出貼給助理。**
+- ❌ 任何 `ERROR`：**停下，把完整輸出貼給助理。**
+
+### 預演通過之後
+
+- 把整段輸出複製給助理，等助理確認，再由助理給你真正的套用指令（`supabase db push --remote`，不加 `--dry-run`）。
+- 套用完成後，助理會再給你驗證步驟（檢查遠端 schema、RLS 等），到時再一起做。
+
+### 備選：Dashboard SQL Editor
+
+若 CLI 預演跑不起來，可改用 Dashboard → SQL Editor，依序貼上 `supabase/migrations/` 內 0001 至 0008 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下）。套用前同樣先備份（見第 4 節）。
+
+---
+
+## 6. 套用前唯讀核查（Dashboard SQL Editor，全部 SELECT）
+
+> 用戶原則上已批准套用，但套用前仍須先以唯讀查詢核實遠端 schema、資料量、Auth 使用者及 migration 歷史。**不以 profiles API 404 作為空資料庫的唯一證據。**
+
+### 6.1 已由公開探針證實（2026-12-02，以 publishable key 探測）
+
+- `GET /auth/v1/health`（帶 apikey）：**200**，GoTrue v2.199.0，Auth 服務正常。
+- 14 張預期表（profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log）經 Data API 逐一查詢：**全部回 404 PGRST205**（表不在 schema cache 中），無例外。
+- `GET /storage/v1/bucket`：**200，空陣列 `[]`**，沒有任何 Storage bucket，avatars bucket 不存在。
+
+**未證實、不可提前宣稱：** 上述結果只證明「Data API 看不到這些表」，不等於已證實資料庫為空（例如表可能建在別的 schema、PostgREST schema cache 未重新載入）。Auth 使用者數、migration 歷史、Storage 物件數也不是公開探針能看到的。**在得到 6.2 的管理端查詢結果之前，不宣稱資料庫已證實為空。**
+
+### 6.2 管理端查詢（Dashboard SQL Editor 執行，全部唯讀）
+
+**執行步驟（一步一步，請按順序做）：**
+
+1. 用瀏覽器打開 Supabase Dashboard，登入後，在左邊專案列表點進 **chasing-dev** 專案。
+2. 在 Dashboard **左側選單**找到並點 **SQL Editor**。
+3. 點 **New query**（新增查詢），會出現一個空白的編輯框。
+4. 把下面「一次貼上用的完整 SQL」**整段複製、貼進編輯框**。不要只貼其中一條，也不要自己改字。
+5. 點 **Run**（執行）按鈕（或按 `Cmd + Enter`）。
+6. 等畫面下方出現結果表格。每一條查詢的結果會分開顯示。
+7. 把每一條查詢的結果**截圖**，或把數字／行數抄下來，交給助理核對。
+
+**看到什麼要停下（出現以下任何一種，先停，不要繼續，不要自己再跑別的 SQL）：**
+
+- 出現紅色錯誤訊息（例如 `permission denied`、`relation does not exist` 以外的錯誤），先截圖停下。
+- 任何一張預期表顯示 **有行數（n_live_tup 不是 0）**、或 `auth.users` 計數 **不是 0**、或 `schema_migrations` 出現 **任何一筆 migration 記錄**、或 Storage 出現 **任何 bucket／物件**——先停下，把截圖交給助理，這表示遠端並非空庫，須先查明再決定下一步。
+- 要求輸入密碼、service_role key 或其他憑證的畫面：不要輸入，直接停下。
+
+**預期看到什麼（空庫時）：** Q1 回 0 列；Q2 回 0 列；Q3 回 `0`；Q4 回 0 列；Q5 的 buckets 回 0 列、objects 計數回 `0`；Q6 回 0 列。全部 0 即與公開探針一致，可證實為空庫。
+
+**一次貼上用的完整 SQL（Q1–Q6，全部 SELECT，無寫入）：**
+
+```sql
+-- Q1：public schema 下的表清單
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_type = 'BASE TABLE'
+ORDER BY table_name;
+
+-- Q2：各表大概行數（pg_stat_user_tables）
+SELECT schemaname, relname AS table_name, n_live_tup AS approx_rows
+FROM pg_stat_user_tables
+WHERE schemaname = 'public'
+ORDER BY relname;
+
+-- Q3：Auth 使用者計數
+SELECT count(*) AS auth_users_count
+FROM auth.users;
+
+-- Q4：migration 歷史
+SELECT version, name
+FROM supabase_migrations.schema_migrations
+ORDER BY version;
+
+-- Q5：Storage buckets 與物件計數
+SELECT id, name, public
+FROM storage.buckets
+ORDER BY id;
+
+SELECT count(*) AS storage_objects_count
+FROM storage.objects;
+
+-- Q6（輔助）：確認 public schema 下是否還有其他物件（檢視／序列等，僅供核對）
+SELECT table_name, table_type
+FROM information_schema.tables
+WHERE table_schema = 'public'
+ORDER BY table_name;
+```
+
+**逐條說明：**
+
+| 查詢 | 用途 | 預期回傳（空庫時） |
+|---|---|---|
+| Q1 `information_schema.tables` | 列出 public schema 下所有實體表，核實 14 張預期表是否真的不存在 | **0 列** |
+| Q2 `pg_stat_user_tables`（`n_live_tup`） | 各表大概行數，核實即使表存在、裡面是否真的沒有資料 | **0 列** |
+| Q3 `select count(*) from auth.users` | Auth 註冊使用者總數 | **1 列，值為 `0`** |
+| Q4 `supabase_migrations.schema_migrations` | 已套用的 migration 歷史，核實 0001–0008 是否已套用 | **0 列** |
+| Q5 `storage.buckets`＋`storage.objects` 計數 | Storage bucket 與物件數 | buckets **0 列**；objects **值為 `0`** |
+| Q6（輔助）`information_schema.tables` | 補充核對 public schema 下是否還有檢視或其他物件 | **0 列** |
+
+**注意事項：**
+
+- Q2 的 `n_live_tup` 是統計估算值，不是精確計數；用來判斷「有／沒有資料」已足夠。
+- Q4 若報 `relation "supabase_migrations.schema_migrations" does not exist`，請截圖停下——這本身也是一條資訊（表示該專案尚未建立 migration 記錄表），不要自行改寫查詢。
+- 若 Q3 報 `permission denied for schema auth`：這是權限問題，不是空庫證據，請截圖停下，改由助理另行確認查詢方式。
+- 本查詢包**不含任何寫入**：執行後遠端專案狀態不變，可重複執行核對。
+
+---
+
+## 7. 套用後驗證清單（批准後執行，本輪不執行）
+
+見 HANDOFF.md「遠端套用後驗證清單」：核對 14 張表、索引、函數、觸發器及 RLS；驗證 avatars bucket、512 KB 限制及圖片格式限制；以匿名角色及兩個獨立普通測試帳號進行越權讀寫測試；驗證私人資料隔離、訊息欄位保護及並行訊息上限；以真實 Auth、Data API、Storage 驗證 stub 無法覆蓋的行為；更新 T-V02-01 至 T-V02-13 的實際狀態。不得因 migration 套用成功而將未執行測試標記為 PASS。
+
+---
+
+## 指令速查表
+
+| 步驟 | 指令 |
+|---|---|
+| 查版本 | `supabase --version` |
+| 登入 | `supabase login` |
+| 連結專案 | `supabase link --project-ref arzmicnoslhdjmhpfjqk` |
+| 備份遠端 | `supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql` |
+| 預演套用 | `supabase db push --remote --dry-run` |
+| 真正套用（須等助理確認後才跑） | `supabase db push --remote` |
+| 登出 | `supabase logout` |
+
+## 憑證安全提醒（再說一次）
+
+- access token、資料庫密碼、service_role key：只留在你自己的電腦，只在終端機／Dashboard 裡輸入，**絕不貼到聊天、不截圖、不經任何通訊軟體傳送**。
+- 唯一可以公開的是 **publishable key**（anon key），那是公開金鑰。
+- 任何一步卡住：把終端機的完整報錯文字複製給助理，不要自己亂試。
