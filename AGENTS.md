@@ -43,9 +43,12 @@
 ## 安全限制及授權邊界
 
 - 前端禁止出現明文密碼、service_role 金鑰、SMTP 憑證；service_role 只放伺服器環境變數。
+- anon key（Supabase publishable key，`sb_publishable_…` 格式）是公開金鑰，**可以**進前端公開配置；公開配置放獨立 config.js（或 cloud.js 頂部常數），GMAPS_KEY 也遷入該檔，不要散在 index.html。
+- 私密金鑰（service_role key、資料庫密碼、SMTP 密碼）絕不經聊天傳遞、不進倉庫、不寫進任何文件；只留在使用者自己的電腦與 Supabase 後台。
 - 不將真實個人資料、測試帳號密碼或金鑰提交至 GitHub。
 - 涉及費用、外部帳號、私密金鑰、正式資料、重大架構變更、公開部署時，先取得授權。
 - 不擅自購買付費服務，不建立 Supabase 專案（由使用者本人建立）。
+- 遠端 migration 套用前，須由使用者看過套用指引（見 ARCHITECTURE.md／HANDOFF.md）並確認；只給指引、不直接對遠端專案套用。
 
 ## 任務完成後的文件更新
 
