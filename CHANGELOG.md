@@ -6,8 +6,12 @@
 ## V0.2 — 帳號與雲端同步（進行中，未發布）
 
 - 分支：v0.2-accounts-sync（自 main ebedf6a 開出）。
-- 進行中：專案文件制度建立（AGENTS.md、PRODUCT.md、ARCHITECTURE.md、DECISIONS.md、TODO_LIST.md、CHANGELOG.md、TEST_PLAN.md、HANDOFF.md）；A06 安全修復（舉報遞迴、假核實移除、XSS 跳脫）；Supabase migration 檔案。
-- 待填：A01–A05 實作與驗收結果。
+- 2026-12-02 — 42ee65a：專案文件制度建立（AGENTS.md、PRODUCT.md、ARCHITECTURE.md、DECISIONS.md、TODO_LIST.md、CHANGELOG.md、TEST_PLAN.md、HANDOFF.md）；固化 D001–D012 決策。
+- 2026-12-02 — d5c93e2：A06 安全修復（本機部分）：修復 openReportModal 無限遞迴；移除假核實自動扣分與假評價，舉報改記本機 chasing-reports-pending 待辦（過渡做法，待後端 reports 表接手）；新增 escapeHtml／safeUrl，覆蓋 33 處 innerHTML。邏輯測試 17／17 通過，check-handlers 43／43，node --check 通過。
+- 涉及檔案：index.html。
+- 2026-12-02 — 168ff24～cbb6d55：A01 migration 0001–0006 建立（profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log，全部啟用 RLS；頭像 Storage bucket）。僅寫檔未執行，待 Supabase 專案建立後套用。
+- 涉及檔案：supabase/migrations/。
+- 待填：A01 套用與驗收、A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）
 
