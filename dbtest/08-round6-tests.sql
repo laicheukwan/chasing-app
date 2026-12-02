@@ -475,12 +475,21 @@ begin
     insert into public.test_results values ('R-82','FAIL','帖子遮罩標記缺失或 NULL 被改寫：meet_time='||coalesce(mt, 'NULL'));
     return;
   end if;
-  -- 評價：B 評 A（C5 已關閉，B 尚未評價），內文含手機
+  -- 評價：B 評 A（新對話 0040：B 對 0034 帖向 A 申請→A 接受→B 關閉，B 尚未評價），內文含手機
+  --（2026-12-02 階段 B 合併更新：舊版在 C5（declined→closed、從未接受）上評價，
+  -- F-09 收緊後該評價被拒；改為測試內新建接受→關閉的對話再評價）
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+  insert into public.conversations (id, post_id, initiator_id, owner_id)
+  values ('bbbbbbbb-0040-4000-8000-000000000040', 'aaaaaaaa-0034-4000-8000-000000000034',
+          '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111');
+  perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
+  update public.conversations set status = 'accepted' where id = 'bbbbbbbb-0040-4000-8000-000000000040';
+  perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+  update public.conversations set status = 'closed' where id = 'bbbbbbbb-0040-4000-8000-000000000040';
   insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
-  values ('bbbbbbbb-0005-4000-8000-000000000005', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5, '我的電話 0987654321');
+  values ('bbbbbbbb-0040-4000-8000-000000000040', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5, '我的電話 0987654321');
   select body into rb from public.reviews
-  where conversation_id = 'bbbbbbbb-0005-4000-8000-000000000005' and reviewer_id = '22222222-2222-2222-2222-222222222222';
+  where conversation_id = 'bbbbbbbb-0040-4000-8000-000000000040' and reviewer_id = '22222222-2222-2222-2222-222222222222';
   if rb like '%0987654321%' then
     insert into public.test_results values ('R-82','FAIL','評價聯絡方式未遮罩：'||coalesce(rb, 'NULL'));
   elsif rb like '%[已移除的聯絡方式]%' then
@@ -594,25 +603,34 @@ end $$;
 do $$
 declare v_views int; v_defs text; v_bad text := '';
 begin
-  -- public schema 應無任何視圖（0001–0008 未建視圖）
+  -- public schema 應無任何視圖（0001–0012 未建視圖）
   select count(*) into v_views from pg_views where schemaname = 'public';
   if v_views <> 0 then v_bad := v_bad || 'public 有視圖 ' || v_views || ' 個；'; end if;
-  -- SECURITY DEFINER 函數應恰好是核准的 4 個（新舊皆列出）
+  -- SECURITY DEFINER 函數應恰好是核准的 16 個（2026-12-02 階段 B 合併更新：
+  -- 以最終 0001–0012 全量重建實測為準；舊版 4 個只適用於 0001–0008 範圍）
   select string_agg(p.proname, ',' order by p.proname) into v_defs
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef;
-  if v_defs <> 'anonymize_user,guard_message_limit,handle_new_user,mask_contact_on_write' then
+  if v_defs <> 'advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanup_audit_logs,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mask_contact_on_write,start_deletion_job' then
     v_bad := v_bad || 'SECURITY DEFINER 函數清單不符：' || coalesce(v_defs, 'NULL') || '；';
   end if;
   -- 守衛觸發器函數不得為 SECURITY DEFINER（避免越權寫入）
+  -- 注意：三個每日上限守衛（guard_post_daily_limit／guard_conversation_daily_limit／
+  -- guard_report_daily_limit）與 guard_message_limit、log_retention_exception_change、
+  -- cleanup_audit_logs、backfill_favorite_snapshots 依設計即為 SECURITY DEFINER，
+  -- 故不在此檢查清單內（見上方核准清單）。
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
              where n.nspname = 'public' and p.prosecdef
                and p.proname in ('guard_post_status','guard_conversation_status','guard_report_fields',
-                                 'protect_profile_server_fields','protect_notification_fields','protect_message_fields')) then
+                                 'protect_profile_server_fields','protect_notification_fields','protect_message_fields',
+                                 'guard_avatar_path','protect_favorite_snapshot','force_favorite_snapshot_defaults',
+                                 'maintain_retention_exception_updated','guard_retention_exception_renewal',
+                                 'warn_incomplete_retention_exception','has_valid_retention_exception',
+                                 'check_audit_hmac_key','guard_audit_log_no_contact','guard_deletion_in_progress')) then
     v_bad := v_bad || '守衛函數不應為 SECURITY DEFINER；';
   end if;
   if v_bad = '' then
-    insert into public.test_results values ('R-85','PASS','無 public 視圖；SECURITY DEFINER 函數恰為核准的 4 個（handle_new_user／anonymize_user／guard_message_limit／mask_contact_on_write），守衛函數皆非 SECURITY DEFINER');
+    insert into public.test_results values ('R-85','PASS','無 public 視圖；SECURITY DEFINER 函數恰為核准的 16 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／cleanup_audit_logs／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mask_contact_on_write／start_deletion_job），守衛函數皆非 SECURITY DEFINER');
   else
     insert into public.test_results values ('R-85','FAIL',v_bad);
   end if;

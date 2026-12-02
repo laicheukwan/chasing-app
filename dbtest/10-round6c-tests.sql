@@ -279,8 +279,10 @@ end $$;
 -- ---------- R-102（F-25）：正常不帶 created_at 的 INSERT 九張表皆不受影響 ----------
 -- 對話用 C 對 P5（已發布、作者 A；C 在 P5 的舊對話 0032 已關閉，故可再申請）；
 -- 注意：B 在 P5 的舊對話 C8 仍為 declined（未關閉），不可再用 B 申請。
--- 評價用 C 評 A（0032 已關閉，C 為 initiator、A 為 owner，C 尚未在 0032 評價；
+-- 評價用 C 評 A（0094 為本測試內新建對話：C 申請→A 接受→C 關閉，C 尚未在 0094 評價；
 -- R-101 用的是同一對話的 A 評 C，reviewer 不同、不衝突）。
+--（2026-12-02 階段 B 合併更新：舊版在 0032（R-84 建立、從未接受）上評價，
+-- F-09 收緊後該評價被拒；改為接受→關閉本測試的 0094 對話再評價）
 \c chasing_test tester
 do $$
 declare bad text := '';
@@ -300,6 +302,11 @@ begin
   insert into public.conversations (id, post_id, initiator_id, owner_id)
   values ('bbbbbbbb-0094-4000-8000-000000000094', 'aaaaaaaa-0005-4000-8000-000000000005',
           '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111');
+  -- 接受→關閉 0094（F-09：評價須 was_accepted；R-84 的 0032 從未接受，不可用）
+  perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
+  update public.conversations set status = 'accepted' where id = 'bbbbbbbb-0094-4000-8000-000000000094';
+  perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
+  update public.conversations set status = 'closed' where id = 'bbbbbbbb-0094-4000-8000-000000000094';
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   insert into public.messages (conversation_id, sender_id, body, client_msg_id)
   values ('bbbbbbbb-0001-4000-8000-000000000001', '11111111-1111-1111-1111-111111111111', 'R102 正常訊息', 'm-r102-a1');
@@ -307,7 +314,7 @@ begin
   values ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'test', 'R102 正常舉報');
   perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
   insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
-  values ('bbbbbbbb-0032-4000-8000-000000000032', '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 5, 'R102 正常評價');
+  values ('bbbbbbbb-0094-4000-8000-000000000094', '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 5, 'R102 正常評價');
   -- 九處皆須為 now() 前後容許誤差內（預設值路徑，與覆寫結果一致）
   -- 注意：驗證查詢前須把 app.current_user 切回 A——行皆屬 A 所有（follows／
   -- favorites／user_events／fanclubs／posts／messages／reports），以 C 身份
@@ -321,7 +328,7 @@ begin
   select created_at into v6 from public.conversations where id = 'bbbbbbbb-0094-4000-8000-000000000094';
   select created_at into v7 from public.messages where client_msg_id = 'm-r102-a1';
   select created_at into v8 from public.reports where detail = 'R102 正常舉報';
-  select created_at into v9 from public.reviews where conversation_id = 'bbbbbbbb-0032-4000-8000-000000000032' and reviewer_id = '33333333-3333-3333-3333-333333333333';
+  select created_at into v9 from public.reviews where conversation_id = 'bbbbbbbb-0094-4000-8000-000000000094' and reviewer_id = '33333333-3333-3333-3333-333333333333';
   if v1 is null or not (v1 > t0 - interval '10 minutes' and v1 < t0 + interval '1 minute') then bad := bad || 'follows='||coalesce(v1::text, 'NULL')||'；'; end if;
   if v2 is null or not (v2 > t0 - interval '10 minutes' and v2 < t0 + interval '1 minute') then bad := bad || 'favorites='||coalesce(v2::text, 'NULL')||'；'; end if;
   if v3 is null or not (v3 > t0 - interval '10 minutes' and v3 < t0 + interval '1 minute') then bad := bad || 'user_events='||coalesce(v3::text, 'NULL')||'；'; end if;
