@@ -122,8 +122,12 @@ create trigger trg_user_fanclubs_protect_created_at
 -- INSERT 分支強制覆寫為 now()（非明確拒絕；created_at 是伺服器端產生的
 -- 中繼資料，客戶端本不應提供；覆寫是標準伺服器端正規化），只對非
 -- service_role 覆寫，service_role 豁免。共用 force_created_at_now（0001）。
--- profiles／user_preferences／notifications／audit_log／claim_codes 無
--- 使用者 INSERT 路徑，不在本修復範圍。
+-- profiles／notifications／audit_log／claim_codes 無
+-- 使用者 INSERT 路徑（無 INSERT 政策），不在本修復範圍。
+-- 更正（B06／N-06，P3）：user_preferences 實有使用者 INSERT 政策
+-- （0001「preferences 只能新增自己的列」），先前將其列入「無使用者
+-- INSERT 路徑」是錯誤的；其覆寫觸發器 trg_user_preferences_force_created_at
+-- 已補在 0001（共用 force_created_at_now，F-25 同一修法）。
 -- ------------------------------------------------------------
 create trigger trg_user_follows_force_created_at
   before insert on public.user_follows

@@ -115,6 +115,52 @@ create trigger trg_posts_force_created_at
   before insert on public.posts
   for each row execute function public.force_created_at_now();
 
+-- F-14（資料庫層緩解，V0.2）：posts 每人每日最多建立 35 條（防洗版）。
+-- 仿 guard_message_limit() 模式（下方 messages 段）：交易級建議鎖＋按日計數；
+-- 完整的滑動視窗頻率限制、IP 層限流、行為分析仍屬 V0.3（Edge Function／
+-- API 閘道層），本上限只是緩解，不是完整速率限制。
+-- SECURITY DEFINER：計數須以函數擁有者身份執行，不受呼叫者 SELECT 權限影響
+--（與 guard_message_limit 同理）；search_path 鎖定。
+-- 注意：SECURITY DEFINER 函數內的 current_user 是函數擁有者（非呼叫者），
+-- 故 service_role 豁免須用 session_user 判斷（實測確認）。
+-- service_role 不受限（管理流程／夾具／匿名化）；postgres 經 SQL Editor 操作
+-- 亦受限（與既有守衛只放行 service_role 的設計一致）。
+-- 上限數字（B07 修復 D2，2026-12-02 親手量測）：對照庫（無 F-14 上限）跑完
+-- 基線套件 03–15（16 號檔前）後量測，方法為 created_at >= date_trunc('day', now())
+-- 按 author_id 分組計數取最大值；實測最大值為 A 的 22 則（前 5 名：A 22、B 1，
+-- 其餘為 0；審查員實測亦為 22，交叉核對一致）。
+-- 公式：量測最大值 × 1.5、取整至 5 的倍數——22 × 1.5 = 33，取整至 5 的倍數為 35。
+-- 舊值 25（B07 初版，量測依據有誤）僅比基線最大值多 3，餘裕不足；新值 35
+-- 比基線最大值多 13（約 59% 餘裕）。最終數字仍待產品確認。
+-- 「日」以資料庫時區的日為準（Supabase 為 UTC 日，非 KST 日）。
+create or replace function public.guard_post_daily_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer;
+begin
+  if session_user = 'service_role' then
+    return new;
+  end if;
+  perform pg_advisory_xact_lock(20261214, hashtext(new.author_id::text));
+  select count(*) into v_count
+  from public.posts
+  where author_id = new.author_id
+    and created_at >= date_trunc('day', now());
+  if v_count >= 35 then
+    raise exception '每人每日最多建立 35 則帖子';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_posts_guard_daily_limit
+  before insert on public.posts
+  for each row execute function public.guard_post_daily_limit();
+
 alter table public.posts enable row level security;
 
 -- 所有人可讀已發布且未刪除的帖子；作者可讀自己的任何狀態帖子
@@ -151,6 +197,11 @@ create table if not exists public.conversations (
   owner_id uuid not null references auth.users (id) on delete restrict,
   status text not null default 'pending'
     check (status in ('pending', 'accepted', 'declined', 'closed')),
+  -- F-09：是否曾被接受過（衍生欄位）。status 只是當前狀態，pending→closed
+  --（申請人撤回／帖主關閉）與 declined→closed 的對話同樣是 closed，
+  -- 無法區分是否曾經 accepted；reviews 政策須憑本欄位判斷評價資格。
+  -- 只由 guard_conversation_status 在合法接受時置 true，使用者不得自行改動。
+  was_accepted boolean not null default false,
   contact_revealed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -191,6 +242,11 @@ begin
     if new.contact_revealed_at is not null then
       raise exception '不允許自行設定聯絡方式揭露時間';
     end if;
+    -- F-09：was_accepted 是衍生欄位，新增時只能是預設 false；
+    -- 自帶 true 即明確拒絕（防偽造「曾被接受」的資格再評價）。
+    if new.was_accepted is distinct from false then
+      raise exception '不允許自行設定對話接受狀態';
+    end if;
     -- F-02：聯絡申請只能向帖子作者、針對已發布帖子提出；帖子未發布、
     -- 已軟刪或作者已刪帳號（author_id 為 NULL）時一律拒絕。
     -- 注意：此查詢受 posts 的 RLS 限制——未發布帖子對申請人不可見，
@@ -213,6 +269,15 @@ begin
     and new.status <> old.status
     and new.status <> 'closed' then
     raise exception '對話狀態不允許此變更';
+  end if;
+  -- F-09：was_accepted 為衍生欄位——合法 pending→accepted 時由觸發器置 true
+  --（本次接受本身已由上方帖主身份檢查把關，置 true 不是靜默還原非法寫入）；
+  -- 其餘任何與舊值不同的改動（例如 declined→closed 時自帶 true 偽造資格、
+  -- 直接把已接受改回 false 洗白）一律明確拒絕。
+  if old.status = 'pending' and new.status = 'accepted' then
+    new.was_accepted := true;
+  elsif new.was_accepted is distinct from old.was_accepted then
+    raise exception '不允許自行設定對話接受狀態';
   end if;
   -- M1/S11 補漏（第 5 輪審查 F-01，P0）：UPDATE 亦不得改動 contact_revealed_at；
   -- 揭露時間只能由管理流程（service_role）寫入，函數開頭已對 service_role 提前放行，
@@ -244,6 +309,49 @@ create trigger trg_conversations_guard_status
 create trigger trg_conversations_force_created_at
   before insert on public.conversations
   for each row execute function public.force_created_at_now();
+
+-- F-14（資料庫層緩解，V0.2）：對話每人每日最多新增 15 條（防跨多帖子向同一
+-- 受害者各開一條對話、各發 10 條訊息，繞過單會話上限的騷擾向量）。
+-- 模式與 guard_post_daily_limit 相同（advisory-lock＋按日計數、SECURITY DEFINER、
+-- session_user 豁免 service_role）。
+-- 上限數字（B07 修復 D2，2026-12-02 親手量測）：對照庫（無 F-14 上限）跑完
+-- 基線套件 03–15（16 號檔前）後量測，方法為 created_at >= date_trunc('day', now())
+-- 按 initiator_id 分組計數取最大值；實測最大值為 B 的 10 條（C 為 7 條；
+-- 審查員實測亦為 B 10／C 7，交叉核對一致）。
+-- 公式：量測最大值 × 1.5、取整至 5 的倍數——10 × 1.5 = 15。
+-- 舊值 10（B07 初版，量測依據有誤）恰等於基線最大嘗試量、零餘裕；新值 15
+-- 比基線最大值多 5（50% 餘裕）。最終數字仍待產品確認。
+-- 注意：triage 另建議的「每 (initiator, owner) 對每日 1 條」本輪未實作——
+-- 現有基線夾具與測試（02b 的 C1–C5、03 的 C6／C8、10 的 R-99）單日即有
+-- 同一對（B→A）多條合法對話，1 條上限會直接擋掉基線；須產品確認並重設
+-- 夾具／測試後再以追蹤 migration 實作，見成果文件。
+create or replace function public.guard_conversation_daily_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer;
+begin
+  if session_user = 'service_role' then
+    return new;
+  end if;
+  perform pg_advisory_xact_lock(20261214, hashtext(new.initiator_id::text));
+  select count(*) into v_count
+  from public.conversations
+  where initiator_id = new.initiator_id
+    and created_at >= date_trunc('day', now());
+  if v_count >= 15 then
+    raise exception '每人每日最多建立 15 條對話';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_conversations_guard_daily_limit
+  before insert on public.conversations
+  for each row execute function public.guard_conversation_daily_limit();
 
 alter table public.conversations enable row level security;
 

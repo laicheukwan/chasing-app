@@ -20,10 +20,14 @@ $$;
 
 -- 共用：判斷呼叫者是否為管理員。
 -- 管理員身份放在 Auth 的 app_metadata（使用者自己改不到），不放 user_metadata。
+-- F-18（T-REV-06(3) 待辦）：加 search_path 鎖定，避免搜尋路徑劫持
+--（同檔案其他 SECURITY DEFINER 函數已有此模式；本函數雖非 SECURITY DEFINER，
+-- 鎖定 search_path 仍是縱深防禦——auth.jwt() 以 schema 全名呼叫，不受影響）。
 create or replace function public.is_admin()
 returns boolean
 language sql
 stable
+set search_path = public
 as $$
   select coalesce((auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean, false);
 $$;
@@ -73,6 +77,60 @@ $$;
 create trigger trg_profiles_protect_server_fields
   before update on public.profiles
   for each row execute function public.protect_profile_server_fields();
+
+-- F-10：頭像路徑守衛——avatar_path 只能是自己的 avatars 資料夾
+--（`avatars/<自己的 user_id>/%`），拒絕他人頭像路徑與任意外部 URL。
+-- 原因：冒充他人頭像造成身份混淆；外部 URL 若被前端以 <img> 渲染，可作追蹤像素
+--（profiles select 政策為公開可讀，影響面是全站訪客）。0006 的 Storage 政策
+-- 只管檔案上傳，不管本欄位值，故須由本觸發器補上。
+-- CHECK constraint 不可用，因 auth.uid() 非 immutable。
+-- NULL（未設頭像）與自己路徑放行；service_role 豁免（管理流程／匿名化）。
+-- D5（B07 修復，2026-12-02）：補三項邊界缺口——
+-- （a）空檔名：模式改為 `avatars/<uid>/_%`（LIKE 的 `_` 恰配一字元），
+--   `avatars/<uid>/`（斜線後無檔名）不再通過；
+-- （b）路徑遍歷字串：`..` 作為路徑段出現（`/../`、結尾 `/..`、開頭 `../`）
+--   即拒絕。Storage key 雖為字面字串、不會真的遍歷，但拒絕可避免日後有
+--   按路徑解析的程式誤判／繞過；檔名內含 `..`（如 `a..b.jpg`）非路徑段，不擋；
+-- （c）長度上限 1024 字元：Storage 物件 key（S3）上限為 1024 位元組，
+--   合法頭像路徑為 `avatars/`＋36 字元 UUID＋`/`＋檔名，遠低於此值，
+--   1024 留有充分餘裕，同時封死以超長字串佔用欄位／繞過前端長度檢查的濫用；
+-- （d）auth.uid() 為 NULL 時拒絕：無 JWT（如 postgres 經 SQL Editor）即無法
+--   證明寫入者身份，不得寫入任何頭像路徑。service_role 豁免以 session_user
+--   判斷（不用 current_user：本函數目前非 SECURITY DEFINER 時兩者相同，
+--   但 session_user 恆為真實呼叫者，日後若改為 SECURITY DEFINER 也不會誤判；
+--   與 F-14 三守衛的豁免口徑一致）。註冊時 handle_new_user 以 NULL 寫入
+--   profiles，在 auth.uid() 檢查前即放行，不受影響；匿名化走 service_role，
+--   亦不受影響。
+create or replace function public.guard_avatar_path()
+returns trigger
+language plpgsql
+as $$
+begin
+  if session_user = 'service_role' then
+    return new;
+  end if;
+  if new.avatar_path is null then
+    return new;
+  end if;
+  if auth.uid() is null then
+    raise exception '未登入時不允許設定頭像路徑';
+  end if;
+  if char_length(new.avatar_path) > 1024 then
+    raise exception '頭像路徑過長（上限 1024 字元）';
+  end if;
+  if new.avatar_path not like 'avatars/' || auth.uid()::text || '/_%'
+    or new.avatar_path like '%/../%'
+    or new.avatar_path like '%/..'
+    or new.avatar_path like '../%' then
+    raise exception '頭像路徑必須位於自己的 avatars 資料夾';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_profiles_guard_avatar_path
+  before insert or update on public.profiles
+  for each row execute function public.guard_avatar_path();
 
 -- 共用：created_at 守衛（F-05／N-01）——沒有專屬欄位守衛的表
 --（user_preferences、0002 的四張集合表）共用本函數：非 service_role
@@ -164,6 +222,16 @@ create policy "preferences 只能改自己的列"
 create trigger trg_user_preferences_protect_created_at
   before update on public.user_preferences
   for each row execute function public.protect_created_at();
+
+-- B06（N-06，P3）：user_preferences 實有使用者 INSERT 政策（上方「preferences
+-- 只能新增自己的列」），先前 0002 註解稱其「無使用者 INSERT 路徑」說法錯誤；
+-- 未掛覆寫觸發器時，使用者 INSERT 自帶 created_at（過去或未來日期）可偽造
+-- 建立時間（F-25 同一向量，P1）。比照 0002 四張集合表，掛共用
+-- force_created_at_now（非 service_role 的 INSERT 一律覆寫為 now()，
+-- service_role 豁免）；0002 的錯誤註解同步修正。
+create trigger trg_user_preferences_force_created_at
+  before insert on public.user_preferences
+  for each row execute function public.force_created_at_now();
 
 -- ------------------------------------------------------------
 -- 註冊觸發器：Auth 註冊成功時自動建立 profiles 與 user_preferences

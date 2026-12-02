@@ -89,6 +89,9 @@ create policy "reviews 公開可讀"
   using (true);
 
 -- 只能為自己參與且已完成（closed）的對話新增評價，且評價對象須是對方
+-- F-09：須曾被接受過（c.was_accepted）。只驗 status='closed' 不夠——
+-- pending→closed（申請人撤回／帖主關閉）與 declined→closed 的對話
+-- 同樣是 closed，卻無任何實際交易；不加此條件即可留公開假評價。
 create policy "reviews 只能評價自己已完成的對話"
   on public.reviews for insert
   with check (
@@ -97,6 +100,7 @@ create policy "reviews 只能評價自己已完成的對話"
       select 1 from public.conversations c
       where c.id = conversation_id
         and c.status = 'closed'
+        and c.was_accepted
         and (
           (c.initiator_id = auth.uid() and c.owner_id = reviewee_id)
           or (c.owner_id = auth.uid() and c.initiator_id = reviewee_id)
@@ -193,6 +197,43 @@ create trigger trg_reports_guard_fields
 create trigger trg_reports_force_created_at
   before insert on public.reports
   for each row execute function public.force_created_at_now();
+
+-- F-14（資料庫層緩解，V0.2）：舉報每人每日最多建立 10 則（防塞爆舉報佇列）。
+-- 模式與 guard_post_daily_limit 相同（advisory-lock＋按日計數、SECURITY DEFINER、
+-- session_user 豁免 service_role）。
+-- 上限數字（B07 修復 D2，2026-12-02 親手量測）：對照庫（無 F-14 上限）跑完
+-- 基線套件 03–15（16 號檔前）後量測，方法為 created_at >= date_trunc('day', now())
+-- 按 reporter_id 分組計數取最大值；實測最大值為 A 的 4 則（審查員實測亦為 4，
+-- 交叉核對一致）。公式：量測最大值 × 1.5、取整至 5 的倍數——4 × 1.5 = 6，
+-- 取整至 5 的倍數為 10，與 triage 建議初值 10 一致，故數字維持 10 不變
+--（比基線最大值多 6，150% 餘裕）。最終數字仍待產品確認。
+create or replace function public.guard_report_daily_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer;
+begin
+  if session_user = 'service_role' then
+    return new;
+  end if;
+  perform pg_advisory_xact_lock(20261214, hashtext(new.reporter_id::text));
+  select count(*) into v_count
+  from public.reports
+  where reporter_id = new.reporter_id
+    and created_at >= date_trunc('day', now());
+  if v_count >= 10 then
+    raise exception '每人每日最多建立 10 則舉報';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_reports_guard_daily_limit
+  before insert on public.reports
+  for each row execute function public.guard_report_daily_limit();
 
 alter table public.reports enable row level security;
 
