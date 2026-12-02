@@ -33,8 +33,10 @@
 - 涉及檔案：supabase/migrations/20261202000008_account_deletion.sql。
 - 2026-12-02 — 95696b6：新增遠端套用指引 supabase/REMOTE_APPLY.md（Mac 版 CLI 步驟：安裝、登入、link、備份、db push --dry-run；唯讀管理端查詢包 Q1–Q6；憑證安全提醒）。使用者 Mac 的 CLI v3.5.0 已安裝並登入，從 link 開始。
 - 涉及檔案：supabase/REMOTE_APPLY.md。
-- 2026-12-02 — 文件更新（本輪最後一個提交）：第四批文件更新——HANDOFF.md（前置核實狀態、合併策略、main head c8bc2b1、dry-run 下一步）；TEST_PLAN.md（T-S0-01 核查修正、T-OFF 真實 SW 驗證、新增 T-A01-03 dry-run、stub 環境差異）；ARCHITECTURE.md（anonymize 核查結論、合併策略、首訪競態、預檢更新）；ROLLBACK.md（範圍改 0001–0008、備份演練結果）；TODO_LIST.md（A01／A06 狀態、6 項 anonymize 設計限制列為開放項）；CHANGELOG.md（本輪記錄）。
-- 涉及檔案：HANDOFF.md、TEST_PLAN.md、ARCHITECTURE.md、ROLLBACK.md、TODO_LIST.md、CHANGELOG.md。
+- 2026-12-02 — d9b543d：ROLLBACK.md 已知不一致修正（第五批）：執行順序補 0008（原表只到 0007）、CLI 改為方法一（建議）、Dashboard SQL Editor 改為備選；觸發器 18→17、函數 9→11、修 4.1 查詢的 OR 優先順序 bug 並補 anonymize_user／redact_pii；4.2 補情況 F（0008）；6.2 函數刪除補 anonymize_user／redact_pii、修 is_admin(uuid)→is_admin()、migration 歷史補 0008；§7 S0 行改為已定案（D013）；方法 A 的 Session pooler（port 6543）改為直連 5432 為主、Session pooler 5432 為備援，補 sslmode 與編碼提醒；方法 B 改以 `--remote` 為建議寫法，修正「db dump 須 Docker」的錯誤說法。
+- 涉及檔案：ROLLBACK.md。
+- 2026-12-02 — 夜間任務（文件已備妥，待使用者醒後批准推送；本輪僅 d9b543d 已上分支，其餘文件在雲端工作區待推送）：REMOTE_APPLY.md（密碼來源更正、pg_dump 17 要求、雲端攔截實測、第二組密碼重試、雲端只能驗證）＋ROLLBACK.md 補充（雲端只能驗證、備份須在 Mac 執行、pg_dump 17 要求）；HANDOFF.md／TODO_LIST.md／TEST_PLAN.md／ARCHITECTURE.md 夜間批次更新（雲端攔截實測、第二組密碼、T-CLOUD-05、T-A01-03／T-BKP-01 阻斷更新、本地 PG16 消失）；AGENTS.md 新增 GitHub-first 永久開發規則；DECISIONS.md 新增帳號匿名化六項設計限制推薦方案 S0-L1～L6（待使用者批准）；新增 A02-EDGE-FUNCTION.md（delete-account Edge Function 需求、錯誤碼、T-V02 前置條件、整合缺口、驗收流程）；新增 dbtest/08-remote-acceptance.sql（遠端驗收腳本草稿，第 1 部分唯讀、第 2 部分雙帳號 curl 範本）；新增 MAC-CLEANUP-PLAN.md（Mac 本機文件安全清理方案，僅方案、不執行刪除）。第 5 輪 migration 安全審查（0001–0008 全檔 1,290 行，見 TEST_PLAN.md T-REV-01～20；委派審查員完整報告 22:39 送達）。**更正：先前自查結論「P0 缺陷 0 項」是錯的——審查員報告指出 1 項 P0、7 項 P1、12 項 P2、4 項待驗證。P0 為 F-01（M1／S11 修復不完整，contact_revealed_at 可經 UPDATE 偽造），已就地修正於 0003（新 blob SHA `ca5d8e55…7688`），重跑測試 BLOCKED（本地測試庫已消失，待環境重建後補 R-65 及相關回歸）；P1 七項（F-02～F-08）皆附確切修復 SQL 記入 TEST_PLAN.md，其中 F-04 涉及產品決策、F-08 涉及架構定案，其餘待測試環境重建後同批修復並重跑測試；P2 十二項記錄待辦；V-01～V-04 待驗證（F-15／V-01／V-03 已列入 REMOTE_APPLY.md 套用後唯讀核查清單）。ROLLBACK.md 兩處不準確亦已修正（F-16）。物件計數全數一致。
+- 涉及檔案：supabase/REMOTE_APPLY.md、ROLLBACK.md、HANDOFF.md、TODO_LIST.md、TEST_PLAN.md、ARCHITECTURE.md、AGENTS.md、DECISIONS.md、A02-EDGE-FUNCTION.md、dbtest/08-remote-acceptance.sql、MAC-CLEANUP-PLAN.md、CHANGELOG.md（本檔）。
 - 待填：A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）

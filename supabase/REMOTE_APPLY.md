@@ -5,6 +5,8 @@
 > CLI 版本：本指引的指令語法已在本機以 Supabase CLI **3.5.0** 用 `--help` 逐條核對
 > ⚠️ **本文件是指引，不代執行**：`login`、`link`、備份、`db push --dry-run`、真正的套用，都須由你在自己的 Mac 上親自執行；access token、資料庫密碼、service_role key 是私密憑證，**絕對不要貼到聊天裡**，也不要傳給任何人
 > 狀態（2026-12-02）：CLI 已安裝（v3.5.0）並已登入（用戶 Mac），第 1–2 步已完成，**從第 3 步 link 開始**；第 1–2 節留作參考
+> 2026-12-02 第五批補充：Mac 的 link 因資料庫密碼驗證失敗而卡住（診斷見第 3 步補充說明）；雲端 VM 有 CLI 3.5.0 與剛裝好的 psql／pg_dump 16.15，但出口政策擋下直連 Postgres TCP，且雲端無合規的密碼輸入途徑，因此 link／備份／dry-run 仍須由你在自己的 Mac 終端機親自輸入密碼執行。密碼問題解決前，備份與 dry-run 都停在阻斷狀態。
+> 2026-12-02 06:29 主對話實測補充（決定性）：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。**結論：第二組密碼從未到達驗證階段（連線在認證前就斷了），不能說它對或錯；雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是你的 Mac（已登入 CLI、直連 Postgres 正常）。Mac 密碼失敗最可能的根因：你在 Mac 上用的是重置前的第一組密碼，而現行密碼是第二組——請用第二組密碼重試第 3–5 步。**禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
 > 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）
 
 ---
@@ -88,13 +90,22 @@ supabase login
    ```bash
    supabase link --project-ref arzmicnoslhdjmhpfjqk
    ```
-3. 終端機會問你**資料庫密碼**（Database password）：
-   - 密碼在哪裡找：瀏覽器打開 Supabase Dashboard → 點 `chasing-dev` 專案 → 左邊選單 **Project Settings**（齒輪圖示）→ **Database** → 找到 **Database password** 那一欄，點顯示／複製。
-   - ⚠️ 如果你建專案時設的密碼忘記了，那一欄會有 **Reset database password**（重設），重設後用新密碼；舊密碼找不回來。
+3. 終端機會問你**資料庫密碼**（Database password；link 的前提是已登入，密碼用來驗證連線）：
+   - 密碼是哪一個：建專案時你自己設的那組資料庫密碼（不是 Supabase 帳號密碼，也不是 anon／service_role key）。
+   - ⚠️ **Dashboard 在建專案後不會顯示資料庫密碼**，沒有「點顯示／複製」這回事；舊版指引這句是錯的，已更正。密碼只能是你當時設好自己記下的那組。
+   - ⚠️ 如果真的忘記了，Database 設定頁有 **Reset database password**（重設）可用，但重設後舊密碼立即失效；且本輪指令是不重設密碼——是否重設由你另外決定，不要在本輪流程中順手按下去。
    - 在終端機輸入密碼時畫面不會顯示字元，是正常的，輸完按 Enter。
 4. 預期看到：連結成功（類似 `Linked to project` 或沒有報錯、回到命令提示字元）。連結資訊會存在專案資料夾裡，之後在這個資料夾執行 `db dump`／`db push` 就知道是指 `chasing-dev`。
 
-**如果看到報錯**：把報錯文字原樣複製給助理，不要自己亂試其他指令。
+**如果 link 報密碼／認證錯誤，先停下，不要連續重試**（多次失敗可能觸發 IP 封禁，報錯會從認證失敗變成連線被拒）。把完整報錯文字原樣交給助理，並確認以下幾點（都不用給出密碼本身）：
+- 當時是在 `link`、CLI `db dump`／`db push`、還是手動 `psql`／`pg_dump` 失敗？
+- 完整錯誤訊息原文（例如 `password authentication failed`、`Tenant or user not found`、`Connection refused`、`ENOTFOUND`，還是其他？）
+- 密碼是否含有 `@ : / ? # % & + =` 或空格這類特殊字元？只需答「有／無」——若走連線字串且未做 URL 百分比編碼，症狀正是密碼錯誤（看起來像密碼錯、實際密碼是對的），這是目前頭號嫌疑。
+- 輸入的密碼是從哪裡來的？（建專案時自己設的原始密碼、Dashboard 複製的、還是別處抄的？是否可能與另一專案或 anon／service_role key 混淆？）
+- 建專案後是否曾按過 Reset database password？（按過的話原始密碼已失效。）
+- 若走手動 `psql`／`pg_dump`：`psql --version` 顯示的版本是多少？
+
+**目前已知 Mac 的密碼驗證尚未通過，link 這步是本輪的阻斷點。最可能的根因（2026-12-02 06:29 主對話實測後判斷）：你在 Mac 上用的是重置前的第一組密碼，而現行密碼是第二組——請用第二組（現行）密碼重試第 3–5 步；第一組密碼已失效，用它再試只會繼續報密碼錯誤。**
 
 ---
 
@@ -112,7 +123,8 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
 
 - `--remote`：指遠端 `chasing-dev`（已 `link` 的專案）。**沒有 `--remote` 的話，CLI 預設是備份本機資料庫，不要打錯。**
 - `-f` 後面是備份檔要存的位置。這裡存在桌面（`~/Desktop/`），檔名帶日期，方便找。
-- 執行時可能會再問一次資料庫密碼（同第 3 步的密碼），照樣輸入即可；也可以加 `-p` 直接帶密碼，但**不要把密碼寫進聊天或截圖**。
+- 執行時可能會再問一次資料庫密碼（同第 3 步的密碼），讓它互動提示輸入即可。**不要用 `-p` 把密碼寫進指令**（會留在終端機歷史紀錄與處理程序清單裡）；密碼只在互動提示時輸入，**絕不寫進聊天或截圖**。
+- ⚠️ **pg_dump 版本要求**：`supabase db dump --remote` 底層呼叫系統的 pg_dump；遠端是 PostgreSQL 17.12，系統 pg_dump 必須是 17.x（16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認；若是 16.x，Mac 上用 Homebrew 升級：`brew install postgresql@17`。`db push` 不需要 pg_dump，不受此限制。
 - 預期看到：指令跑完、回到命令提示字元，沒有報錯；桌面上出現 `chasing-dev-backup-20261202.sql`。
 
 ### 4.2 備份檔怎麼驗證「非空可用」
@@ -132,7 +144,7 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE TABLE" ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE POLICY" ~/Desktop/chasing-dev-backup-20261202.sql
    ```
-   預期：兩個數字都不是 0（套用 migration 後應有 16 張表、32 條 RLS 政策；**套用前**備份的話，數字會是 0 或很少——這是正常的，因為那時遠端還是空的）。
+   預期（分兩種情況，不要混淆）：**套用前**備份（本輪就是這種情況，遠端還是空庫），兩個數字都應是 0 或接近 0，這是正常的；**套用後**再備份，數字應為 `CREATE TABLE` 約 16 條（14 張 public 表＋storage.buckets、storage.objects）、`CREATE POLICY` 32 條（28 public＋4 storage）。
 4. **備份檔要留好**：不要刪除，至少保留到 migration 套用並驗證完成之後。建議再複製一份到其他位置（例如 iCloud／隨身碟）。
 
 ### 4.3 也可以用 pg_dump（備用方法）
@@ -140,11 +152,13 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
 如果你電腦上有裝 PostgreSQL（`psql --version` 有反應）：
 
 ```bash
-pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres" -f ~/Desktop/chasing-dev-backup-20261202.sql
+pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres?sslmode=require" -f ~/Desktop/chasing-dev-backup-20261202.sql
 ```
 
-- 連線字串裡的密碼：同樣去 Dashboard → Project Settings → Database 複製（那裡有完整的連線字串可以複製，**只在你自己的終端機用，絕不經聊天傳遞**）。
-- 注意：直接用 pg_dump 連 Supabase 需走公網，國內網路可能不穩；不穩時改用 4.1 的 CLI 方法（CLI 會自己處理連線）。
+- 連線字串裡的密碼：用建專案時自己設的那組（Dashboard 建專案後不會顯示密碼，見第 3 步）。**只在你自己的終端機用，絕不經聊天傳遞**。
+- ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。
+- 注意：直連在 Free plan 是 IPv6-only；IPv4-only 網路會連不上（`ENOTFOUND`／超時），那是網路問題、不是密碼錯誤；不穩時改用 4.1 的 CLI 方法（CLI 會自己處理連線）。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x 才能備份（pg_dump 只能備份同版本或更舊的伺服器，16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認；若是 16.x，Mac 上用 Homebrew 升級：`brew install postgresql@17`（裝好後用 `/opt/homebrew/opt/postgresql@17/bin/pg_dump`，或把該路徑放進 PATH）。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
 
 ### 4.4 備份還原演練（已在本機驗證，2026-12-02）
 
@@ -177,7 +191,8 @@ supabase db push --remote --dry-run
   20261202000007_api_grants
   20261202000008_account_deletion
   ```
-- 沒有 `ERROR`／`error` 字樣；最後有類似 `Dry run`／`would be applied` 的提示，表示「只是列出來、沒有真的套用」。
+- 沒有 `ERROR`／`error` 字樣；輸出列出將套用的 migration 且未實際執行（實際結尾措辭以 CLI 顯示為準；`--help` 原文為「Print the migrations that would be applied, but don't actually apply them」，不要只認字眼）。
+- 注意：dry-run 雖不寫入，但仍須連遠端讀取 `supabase_migrations.schema_migrations` 來比對哪些 migration 待套用；它需要先 `link` 成功，link 卡住時 dry-run 也跑不起來。
 
 ### 看到以下情況要停下
 
@@ -194,6 +209,18 @@ supabase db push --remote --dry-run
 ### 備選：Dashboard SQL Editor
 
 若 CLI 預演跑不起來，可改用 Dashboard → SQL Editor，依序貼上 `supabase/migrations/` 內 0001 至 0008 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下）。套用前同樣先備份（見第 4 節）。
+
+### 雲端路徑為什麼走不通（2026-12-02 核實，補充說明）
+
+- 雲端 VM 有 Supabase CLI 3.5.0，psql／pg_dump 16.15 亦已用 apt 裝好（`/usr/bin/psql`、`/usr/bin/pg_dump`；VM 更換後重裝約需 10 分鐘，因 apt 出口頻寬很慢，不可假設工具還在）。
+- 但有兩個阻斷，使備份與 dry-run 目前無法在雲端執行：
+  1. **無合規的密碼輸入途徑**：Secure Vault 的值無法讀回；API key／OAuth 流程不接受用戶名＋密碼。因此資料庫密碼無法合規地交給雲端 shell。
+  2. **VM 出口政策擋下直連 Postgres TCP**：5432（databases）與 6543（other_tcp）皆為 Deny；`psql`／`pg_dump`／`supabase db push|dump --remote` 的連線會在交握前被擋掉。經 HTTP CONNECT 隧道可通（真實 TLS 有效），但 psql／CLI 原生不支援 CONNECT 代理，須另架本機 TCP 轉發（如 socat／proxytunnel），或改在你的 Mac 上執行，或將設定改為允許。
+- 因此 link／備份／dry-run 仍須由你在自己的 Mac 終端機親自輸入密碼執行；雲端只做不需密碼的前置工作（文件、核對、預演清單）。
+- **主對話實測（2026-12-02 06:29，決定性）**：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。第二組密碼從未到達驗證階段（連線在認證前就斷了），不能說它對或錯；即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線，雲端依然無法執行遠端備份與真正 dry-run。**禁止繞過攔截（隧道、降級 TLS 皆不准）。**
+- **雲端獨立複驗（2026-12-02 06:31，無憑證）**：openssl s_client 兩端皆 `wrong version number`（無憑證、只讀 5 位元組）；TCP 5432／6543 皆可連通（攔截在 TLS 層，不在 TCP 層）；curl api.supabase.com 回 401；無憑證 pg_dump（stdin 已關閉）同樣報 `received invalid response to SSL negotiation: m`、未產生備份檔——證實失敗發生在認證前，與密碼無關。Auth 健康 200（GoTrue v2.199.0）、profiles 探針仍回 404 PGRST205，遠端仍為空庫、migration 未套用，Q1–Q6 結果仍然有效。雲端 pg_dump 為 16.15，遠端 PostgreSQL 17.12——即使連線通了，pg_dump 16 也會因版本不匹配而拒絕備份 PG 17 伺服器（第二重阻斷）。
+- 更正一項舊說法：先前稱「雲端 TCP 連通 OK、pooler TLS Verify return code 0」是假象——當時是被出口代理攔截後回的政策拒絕文字，沒有憑證時 `Verify return code: 0` 是空洞的，從未連上 Supabase。經 CONNECT 隧道重驗後兩端真實 TLS 皆有效（TLS 1.3，憑證 SAN 與主機相符；Supabase 用私有 CA，系統預設 CA 商店驗證會失敗，屬預期，與 `sslmode=require` 的要求一致；要做 `verify-full` 須從 Dashboard 下載根憑證）。
+- 連線參數更正：**6543 是 Transaction 模式 pooler，不是 Session pooler**；Session 模式 pooler 是同主機的 5432。migration／pg_dump 應走直連 5432（或 Session pooler 5432），不要走 6543。
 
 ---
 
@@ -292,6 +319,12 @@ ORDER BY table_name;
 ## 7. 套用後驗證清單（批准後執行，本輪不執行）
 
 見 HANDOFF.md「遠端套用後驗證清單」：核對 14 張表、索引、函數、觸發器及 RLS；驗證 avatars bucket、512 KB 限制及圖片格式限制；以匿名角色及兩個獨立普通測試帳號進行越權讀寫測試；驗證私人資料隔離、訊息欄位保護及並行訊息上限；以真實 Auth、Data API、Storage 驗證 stub 無法覆蓋的行為；更新 T-V02-01 至 T-V02-13 的實際狀態。不得因 migration 套用成功而將未執行測試標記為 PASS。
+
+**第 5 輪審查新增的套用後唯讀核查（F-15、V-01、V-03，Dashboard SQL Editor 執行）：**
+
+- **F-15 bucket 設定核查**：`select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars';` 預期 `public=true`、`file_size_limit=524288`、`allowed_mime_types={image/jpeg,image/png,image/webp}`。不符時（0006 的 `ON CONFLICT DO NOTHING` 會靜默沿用已存在的不同設定）：`update storage.buckets set public = true, file_size_limit = 524288, allowed_mime_types = array['image/jpeg','image/png','image/webp'] where id = 'avatars';`
+- **V-01 storage.buckets 政策核查**（決定 F-07 是否實際可利用）：`select policyname, cmd, roles from pg_policies where schemaname='storage' and tablename='buckets';` 若存在 authenticated 的 INSERT 政策，F-07 即為實際可利用；若無，F-07 降為縱深防禦。
+- **V-03 預設授權核查**：`select * from pg_default_acl;` 確認 defaclrole 為 postgres 且覆蓋 public／storage（0007 的 `alter default privileges` 未寫 `FOR ROLE`，只對執行該語句的角色新建的物件生效）。
 
 ---
 

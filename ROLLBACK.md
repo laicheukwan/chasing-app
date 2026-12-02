@@ -41,6 +41,8 @@
 
 #### 方法 A：`pg_dump` 經直連／連接池（建議，免裝 Docker）
 
+**本方法須在使用者自己的 Mac 上執行。**雲端 VM 的 Postgres 連線被出口網路攔截（直連 5432 與 pooler 6543 皆收到非 TLS 回應，pg_dump 報 `received invalid response to SSL negotiation`），雲端無法備份；禁止繞過攔截（隧道、降級 TLS 皆不准）。
+
 連線字串在 Dashboard → Project Settings → Database → Connection string 取得，**密碼只在使用者自己的電腦輸入，不要貼到聊天或 GitHub**：
 
 ```bash
@@ -56,10 +58,13 @@ pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-s
 - `-F c` 為自訂格式，恢復用 `pg_restore -d`；或用 `-F p` 出純 SQL，恢復用 `psql -f`。
 - ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。連線字串一律加 `?sslmode=require`，不要退回明文。
 - ⚠️ **不要走 port 6543**：6543 是 Transaction 模式 pooler，不支援 prepared statements 與 session 狀態，migration／pg_dump 不要用它。Session 模式 pooler 是同主機的 5432（見上）。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x（16.x 備份 17 會被拒）。Mac 上先跑 `pg_dump --version` 確認；若是 16.x，用 Homebrew 升級：`brew install postgresql@17`。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
 - 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。
 - 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。
 
 #### 方法 B：Supabase CLI dump（須先完成 CLI 登入／link，見 `supabase/REMOTE_APPLY.md`）
+
+**本方法同樣須在使用者自己的 Mac 上執行**（Mac 的 CLI 已登入、直連 Postgres 正常；雲端 CLI 未登入，`link` 會先報 `Access token not provided`，且 CLI 的 db 指令仍需走被攔截的 Postgres 連線）。
 
 ```bash
 # 建議寫法（與 REMOTE_APPLY.md 第 4.1 節一致）
@@ -100,10 +105,10 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 | 4 | 0004 `claims_reviews_reports` | 依賴 `posts`、`conversations` |
 | 5 | 0005 `notifications_audit` | 依賴 `profiles` 等 |
 | 6 | 0006 `storage_avatars` | 建立 bucket 與 storage 政策 |
-| 7 | 0007 `api_grants` | 授權須在建表完成後：它對 0001–0006 建好的表授權；先跑 0007 會因表不存在而報錯 |
+| 7 | 0007 `api_grants` | 授權須在建表完成後：它對 0001–0006 建好的表授權；先跑亦不會報錯（零表時授權零個物件、不報錯），但 0001–0006 的表將只靠預設授權覆蓋、無法立即驗證，故仍須最後執行 |
 | 8 | 0008 `account_deletion` | 帳號刪除匿名化（`anonymize_user`、`redact_pii`、保留表外鍵放寬可空）；須最後執行，因它依賴 0001–0006 的表與 0007 的授權模型 |
 
-執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦）：
+執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦；**雲端 VM 只能做驗證與文件工作，不能執行備份／dry-run／套用**——出口網路攔截 Postgres 連線、雲端 CLI 未登入、且無合規密碼輸入途徑）：
 
 - **方法一（建議）：Supabase CLI**——`supabase link --project-ref arzmicnoslhdjmhpfjqk`（會要求輸入資料庫密碼，只在自己電腦輸入）→ 先 `supabase db push --remote --dry-run` 預檢 → 確認後 `supabase db push --remote`。CLI 會自動按版本順序執行，並把已套用的版本寫入 `supabase_migrations.schema_migrations`。詳細步驟見 `supabase/REMOTE_APPLY.md`。
 - **方法二（備選）：Dashboard SQL Editor**——登入 Dashboard → chasing-dev → 左側 SQL Editor → New query → 依序貼上每個檔案的完整內容、每檔 Run 一次；每檔顯示 Success 才跑下一檔。注意：用此方法執行時 CLI 的 migration 歷史表不會寫入（見 4.1 第 5 條）。
@@ -243,7 +248,6 @@ drop trigger if exists trg_notifications_protect_fields on public.notifications;
 drop trigger if exists trg_profiles_protect_server_fields on public.profiles;
 drop trigger if exists trg_profiles_updated_at on public.profiles;
 drop trigger if exists trg_user_preferences_updated_at on public.user_preferences;
-drop trigger if exists trg_user_follows_updated_at on public.user_follows;
 drop trigger if exists trg_user_favorites_updated_at on public.user_favorites;
 drop trigger if exists trg_user_events_updated_at on public.user_events;
 -- 其餘 updated_at 觸發器（fanclubs、reviews、reports、notifications、conversations、posts、claim_codes）同理逐一刪除；

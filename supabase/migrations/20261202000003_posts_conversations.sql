@@ -162,6 +162,12 @@ begin
     and new.status <> 'closed' then
     raise exception '對話狀態不允許此變更';
   end if;
+  -- M1/S11 補漏（第 5 輪審查 F-01，P0）：UPDATE 亦不得改動 contact_revealed_at；
+  -- 揭露時間只能由管理流程（service_role）寫入，函數開頭已對 service_role 提前放行，
+  -- 故此處只擋一般使用者。INSERT 分支早已擋下自行寫入，UPDATE 分支先前漏了。
+  if new.contact_revealed_at is distinct from old.contact_revealed_at then
+    raise exception '不允許修改此欄位';
+  end if;
   -- S2：改動關鍵欄位時明確拒絕，不再靜默還原為舊值。
   if new.post_id is distinct from old.post_id
     or new.initiator_id is distinct from old.initiator_id
