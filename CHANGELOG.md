@@ -39,6 +39,8 @@
 - 涉及檔案：supabase/REMOTE_APPLY.md、ROLLBACK.md、HANDOFF.md、TODO_LIST.md、TEST_PLAN.md、ARCHITECTURE.md、AGENTS.md、DECISIONS.md、A02-EDGE-FUNCTION.md、dbtest/08-remote-acceptance.sql、MAC-CLEANUP-PLAN.md、CHANGELOG.md（本檔）。
 - 2026-12-02 — V02-SEC-06 決策批准：使用者正式批准十項決策（S0-L1～S0-L6 帳號匿名化設計限制、F-04 已發布帖子改後重審、F-08 聯絡方式遮罩架構、F-17 收藏活動快照、F-19 受邀內測獨立 invites 表），狀態 APPROVED；三層品質控制制度寫入 AGENTS.md。階段 A（F-04、F-08 入口封閉）修復進行中，階段 B 及 V0.3 項目未實作；只記錄已批准的事實，未實作項目不記為已完成。
 - 涉及檔案：DECISIONS.md、PRODUCT.md、ARCHITECTURE.md、AGENTS.md、HANDOFF.md、TODO_LIST.md、ROLLBACK.md、supabase/REMOTE_APPLY.md、TEST_PLAN.md。
+- 2026-12-02 — 2f3e12b7：V02-SEC-06 階段 A 完成：十項正式決策全部標記 APPROVED（DECISIONS.md）；測試環境重建為 PostgreSQL 17.12（TEST-ENV-README.md、dbtest/rebuild-pg17.sh）；F-01（P0）＋F-02～F-08（P1）全部修復並重跑驗證，第二輪 F-21–F-24／N-01／N-02、第三輪 F-25（P1，INSERT 自帶 created_at 可偽造）修復並經獨立審查驗證結案；完整基線 126／126 PASS（RLS 54、授權 9、S0 9、S2 15、第 6 輪 R 15／G 5、第二輪 R 5／G 2、第三輪 R 12，並行 C3 通過），獨立安全審查結論：通過；唯一新發現 N-06（P3）登記待辦（TEST_PLAN.md T-REV-21）。物件計數：表 14、政策 32、觸發器 35、函數 15、索引 18、外鍵 25。
+- 涉及檔案：DECISIONS.md、TEST_PLAN.md、TODO_LIST.md、HANDOFF.md、ROLLBACK.md、supabase/migrations/0001–0005／0007／0008、supabase/REMOTE_APPLY.md、dbtest/08-round6-tests.sql、09-round6b-tests.sql、10-round6c-tests.sql、round6-results.md、round6c-results.md、round6-final.log、round6b-final.log、round6c-final.log、rebuild-pg17.sh、TEST-ENV-README.md、STAGE-B-PREP.md、dbtest/stage-b/（階段 B 草稿 6 份，未執行）。
 - 待填：A02–A05 實作與驗收結果。
 
 ## V0.1 — 靜態站 + PWA + 自動抓取（已上線）
