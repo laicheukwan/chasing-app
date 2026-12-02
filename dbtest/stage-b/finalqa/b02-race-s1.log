@@ -1,0 +1,22 @@
+BEGIN
+  set_config  
+--------------
+ service_role
+(1 row)
+
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+                                                                                   start_deletion_job                                                                                    
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"job_id": "79685522-5791-4d09-9a18-374b29587f85", "status": "started", "resumed": false, "user_id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", "attempts": 1, "already_completed": false}
+(1 row)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+COMMIT

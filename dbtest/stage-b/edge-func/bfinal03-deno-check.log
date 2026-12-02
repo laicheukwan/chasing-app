@@ -1,0 +1,10 @@
+=== B-FINAL-03 deno check ===
+date: 2026-12-02T18:48:34Z
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+---
+deno check exit: 0
+note: Deno 只在 TTY 顯示 "Check supabase/functions/delete-account/index.ts" 進度行；
+首次執行（TTY）已顯示該行且 exit 0；本次為已快取的重跑，非 TTY 下無進度行，
+exit 0 且無任何型別錯誤輸出，即為 PASS。另見 bfinal03-test.log（35 passed / 0 failed）。

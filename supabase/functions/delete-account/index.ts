@@ -477,11 +477,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return errorResponse("SESSION_REVOKE_FAILED", 500);
     }
     // 驗證（僅供記錄，不作為失敗條件，理由見上方註解）。
-    const { error: stillValid } = await userClient.auth.getUser(token);
-    if (!stillValid) {
-      console.log("delete-account: old token invalidated", jobId);
-    } else {
+    // 注意：getUser 成功＝舊 token 仍可驗證（未失效），失敗＝已失效；
+    // 兩分支的日誌訊息不得寫反（B-FINAL-03 修復：舊版寫反）。
+    const { error: getUserError } = await userClient.auth.getUser(token);
+    if (!getUserError) {
       console.log("delete-account: old token still verifies until expiry; DB guard blocks writes", jobId);
+    } else {
+      console.log("delete-account: old token invalidated", jobId);
     }
     const adv = await advance(jobId, "started", "sessions_revoked", "sessions", "done");
     if (!adv.ok) return advanceErrorResponse(adv);

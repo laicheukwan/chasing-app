@@ -1,0 +1,506 @@
+== 探針：13 單獨跑全新庫 chasing_test_finalqa13（不跑 11／12）
+== 開始：2026-12-02 18:47:52 UTC
+== 13 檔 SHA：ee3cf18ac01e471be5cfd6a0c44bf28583ffb9cc
+NOTICE:  database "chasing_test_finalqa13" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+== 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+== 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+== 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+== 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+== 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+== 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+== 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+== 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_test_finalqa13" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_test_finalqa13" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 5
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+INSERT 0 1
+== 只跑 13-b02-tests.sql（service_role）
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+INSERT 0 8
+INSERT 0 0
+INSERT 0 7
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/stage-b/finalqa/probe13-run/13-b02-tests.sql:69: NOTICE:  table "test_b02_jobs" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+INSERT 0 1
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "tester".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "tester".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "tester".
+DO
+You are now connected to database "chasing_test_finalqa13" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                                                                              detail                                                                                                                              
+---------+--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ B02-01  | PASS   | 再驗證過期／缺失／未來時間皆以 REAUTH_REQUIRED 拒絕（閾值 10 分鐘）
+ B02-02  | PASS   | 建立任務成功：status=started，attempts=1，job_id=9cc30892
+ B02-03  | PASS   | 非法轉換／狀態衝突／階段不一致皆被拒，任務仍停在 started
+ B02-04  | PASS   | 狀態機完整推進：started→sessions_revoked→anonymized→auth_deleted→avatar_cleaned→completed，四階段皆 done、時間戳齊全、頭像快照 2 條
+ B02-05  | PASS   | 同一冪等鍵重放回 completed、不建新任務（E 的任務仍為 1 筆）
+ B02-06  | PASS   | 刪除進行中：F 的收藏／關注／改 profiles／發帖／發起對話皆被明確拒絕，他人 A 寫入不受影響，錯誤訊息無結構資訊
+ B02-06b | PASS   | service_role 豁免：刪除進行中仍可寫入（anonymize／管理流程不受守衛擋）
+ B02-07  | PASS   | 不同冪等鍵的並行刪除請求以 DELETION_IN_PROGRESS 拒絕
+ B02-09  | PASS   | 失敗→同一鍵重試恢復（attempts=2）→頭像失敗轉 avatar_pending_manual→手動清理完成：他人／快照外路徑被拒，錯誤假名被拒，正確路徑＋假名完成且補 avatar_manual_cleanup 稽核 1 筆（目標為假名、無原始 UUID），錯誤碼保留
+ B02-10  | PASS   | 重試有界：同一鍵第 3 次重試以 MAX_ATTEMPTS_EXCEEDED 拒絕（上限 3）；新鍵可開新任務；頭像 avatar_attempts=3 超限以 AVATAR_MAX_ATTEMPTS_EXCEEDED 拒絕
+ B02-11  | PASS   | 頭像路徑驗證：自己路徑通過，他人前綴／絕對／遍歷／巢狀／空檔名皆拒；伺服器端派生只回自己 2 條；孤兒前綴可發現、可清理；非 service_role 查路徑被拒
+ B02-12  | PASS   | F-12 本地模擬：無金鑰 anonymize 以金鑰守衛拒絕（fail-closed）；撤銷前寫入的帖子經 anonymize 處理、無殘留參照；account_deleted 稽核以假名呈現（無原始 UUID）；重複 anonymize 以「找不到使用者檔案」拒絕（冪等信號）；任務經 auth_deleted→avatar_cleaned→completed
+ B02-12b | PASS   | 殘留 JWT 寫入被 DB 守衛擋下：i2 任務在 sessions_revoked 時，收藏與訊息寫入皆被拒（session 撤銷後的第二道防線）
+ B02-13  | PASS   | Auth 刪除不受任務列阻擋（無外鍵）；刪 Auth 後 H 的 completed 任務列仍留存供稽核
+ B02-14  | PASS   | 普通使用者讀刪除任務表為 0 列；查他人刪除狀態回 false（不洩漏）；tester 呼叫 start_deletion_job 以 42501 拒絕
+ B02-15  | PASS   | advance 任務不存在回 JOB_NOT_FOUND，使用者不符回 USER_MISMATCH
+ B02-16  | PASS   | failed 終態任務不得再以 advance 推進（STATUS_CONFLICT）；只能以同一鍵 start 恢復或以新鍵開新任務
+ B02-17  | PASS   | F-R1 DB 層前提：J 失敗→同一鍵重試恢復為 auth_deleted（attempts=2），頭像快照 1 條仍在任務列且可被 service_role 讀取，重試後可推進至 completed；K 無頭像對照：空快照恢復後仍為空陣列
+ B02-18  | PASS   | advance 三種失敗回三種互異錯誤碼（STATUS_CONFLICT／INVALID_TRANSITION／INVALID_STAGE），任務仍停在 started；TS 層可依此區分 409 與 500
+ B02-19  | PASS   | validate_avatar_path 拒絕檔名 .／..／...，正常檔名 avatar.jpg／a.／.hidden 仍通過（修復範圍精確、無過度拒絕）
+ B02-20  | PASS   | validate_avatar_path 拒絕反斜線檔名（chr(92) 實測）、允許含 % 檔名（中段／結尾皆通過），與 TS 版一致；advance 層反斜線快照回 INVALID_AVATAR_PATH、% 快照寫入成功
+ B02-21  | PASS   | avatar_pending_manual → failed 後 manual_required 保留，同一鍵重試恢復為 avatar_pending_manual（attempts=2、快照 1 條仍在），可推進至 completed 且階段保持 manual_required；start CASE 的 avatar 分支經 RPC 可到達
+(22 rows)
+
+== 跑 b02-race.sh（B02-08 並行）
+DELETE 0
+INSERT 0 1
+B02-08: PASS — 雙會話並行競態：會話 1 建任務成功（started），會話 2 被建議鎖序列化後以 DELETION_IN_PROGRESS 拒絕；S 的任務僅 1 筆
+== B02 統計（chasing_test_finalqa13）
+B02: 23 PASS / 0 FAIL / 共 23 項
+== FAIL 清單
+== 結束：2026-12-02 18:47:56 UTC，完整日誌：/home/hatch/workspace/dev/chasing/v0.2/dbtest/stage-b/finalqa/probe-standalone-13.log

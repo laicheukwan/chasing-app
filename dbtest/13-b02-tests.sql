@@ -7,6 +7,9 @@
 -- 測試帳號：E=55555555… F=66666666… G=77777777… H=88888888…
 --   I=12121212… J=13131313… K=14141414… L=15151515…
 --   （本檔自建自用，不動 A／B／C 既有夾具）。
+-- B-FINAL-01 夾具隔離（2026-12-03）：前置明確 upsert E–L 的 profiles 列
+--   （見下方），不依賴其他套件建立或刪除的資料；孤兒前綴改用
+--   b3b3b3b3-…（全庫 grep 確認無任何套件用作測試帳號，見下方）。
 -- 每項測試一個 DO 區塊，結果寫入 public.test_results（PASS／FAIL＋說明）。
 -- 注意：Edge Function 的 TypeScript 與真實 Auth／Storage 行為不在
 -- 本檔覆蓋範圍，一律標 REMOTE TEST REQUIRED（見 b02-results.md）。
@@ -30,6 +33,23 @@ insert into auth.users (id, email) values
   ('15151515-1515-1515-1515-151515151515', 'l@test.local')
 on conflict (id) do nothing;
 
+-- B-FINAL-01 夾具隔離：12 號套件（B01-13e）會對 F 呼叫 anonymize_user，
+-- 硬刪 F 的 profiles 列；本檔前置若只 INSERT auth.users（on conflict
+-- do nothing），handle_new_user 不會為已存在的 F 重建 profiles，
+-- B02-06 的 UPDATE profiles 便命中 0 列、不觸發刪除守衛而誤判 FAIL。
+-- 故此處明確 upsert E–L 的 profiles 列（與 12 號檔同模式），
+-- 使本套件不依賴其他套件建立或刪除的資料；已存在的列保持原值。
+insert into public.profiles (user_id, nickname) values
+  ('55555555-5555-5555-5555-555555555555', 'E測試'),
+  ('66666666-6666-6666-6666-666666666666', 'F測試'),
+  ('77777777-7777-7777-7777-777777777777', 'G測試'),
+  ('88888888-8888-8888-8888-888888888888', 'H測試'),
+  ('12121212-1212-1212-1212-121212121212', 'I測試'),
+  ('13131313-1313-1313-1313-131313131313', 'J測試'),
+  ('14141414-1414-1414-1414-141414141414', 'K測試'),
+  ('15151515-1515-1515-1515-151515151515', 'L測試')
+on conflict (user_id) do nothing;
+
 -- 頭像 Storage 列（供路徑驗證與快照測試）
 insert into storage.objects (bucket_id, name, owner) values
   ('avatars', '55555555-5555-5555-5555-555555555555/avatar.jpg', '55555555-5555-5555-5555-555555555555'),
@@ -38,8 +58,11 @@ insert into storage.objects (bucket_id, name, owner) values
   ('avatars', '77777777-7777-7777-7777-777777777777/avatar.jpg', '77777777-7777-7777-7777-777777777777'),
   ('avatars', '88888888-8888-8888-8888-888888888888/avatar.jpg', '88888888-8888-8888-8888-888888888888'),
   ('avatars', '13131313-1313-1313-1313-131313131313/avatar.jpg', '13131313-1313-1313-1313-131313131313'),
-  -- 孤兒檔案：無對應 auth.users 列（供 B02-11 孤兒前綴測試）
-  ('avatars', '99999999-9999-9999-9999-999999999999/avatar.jpg', '99999999-9999-9999-9999-999999999999')
+  -- 孤兒檔案：無對應 auth.users 列（供 B02-11 孤兒前綴測試）。
+  -- B-FINAL-01：舊前綴 99999999-… 是 11 號套件的使用者 K，
+  -- 11 跑完後該前綴不再是孤兒，致 B02-11 FAIL；改用 b3b3b3b3-…
+  --（全庫 grep 確認無任何套件用作測試帳號或物件前綴）。
+  ('avatars', 'b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3/avatar.jpg', 'b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3')
 on conflict do nothing;
 
 -- 測試用任務 id 暫存表（跨 DO 區塊傳遞 job_id）
@@ -466,13 +489,13 @@ begin
   end if;
   -- 孤兒前綴可被發現
   select array_agg(x order by x) into orphans from public.list_orphan_avatar_prefixes() as x;
-  if orphans is null or not ('99999999-9999-9999-9999-999999999999' = any (orphans)) then
+  if orphans is null or not ('b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3' = any (orphans)) then
     insert into public.test_results values ('B02-11','FAIL','孤兒前綴未被列出：'||coalesce(array_to_string(orphans, ','), 'NULL')); return;
   end if;
   -- 清理孤兒列後再次查詢應不再列出
-  delete from storage.objects where bucket_id = 'avatars' and name like '99999999-9999-9999-9999-999999999999/%';
+  delete from storage.objects where bucket_id = 'avatars' and name like 'b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3/%';
   select array_agg(x order by x) into orphans from public.list_orphan_avatar_prefixes() as x;
-  if orphans is not null and ('99999999-9999-9999-9999-999999999999' = any (orphans)) then
+  if orphans is not null and ('b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3' = any (orphans)) then
     insert into public.test_results values ('B02-11','FAIL','孤兒清理後仍被列出'); return;
   end if;
   -- 非 service_role 查詢頭像路徑應被拒（函數內守衛）

@@ -1,0 +1,7 @@
+  set_config  
+--------------
+ service_role
+(1 row)
+
+ERROR:  DELETION_IN_PROGRESS：帳號刪除進行中，請稍候
+CONTEXT:  PL/pgSQL function start_deletion_job(uuid,text,timestamp with time zone,integer) line 82 at RAISE

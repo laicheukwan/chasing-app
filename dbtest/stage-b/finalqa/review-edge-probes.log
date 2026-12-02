@@ -1,0 +1,29 @@
+[0m[32mCheck[0m dbtest/stage-b/finalqa/review-edge-probes.test.ts
+Listening on http://127.0.0.1:36449/
+[0m[38;5;245mrunning 6 tests from ./dbtest/stage-b/finalqa/review-edge-probes.test.ts[0m
+review：缺 SERVICE_ROLE_KEY 時回 500，且未呼叫 start_deletion_job ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing server configuration
+[0m[38;5;245m----- output end -----[0m
+review：缺 SERVICE_ROLE_KEY 時回 500，且未呼叫 start_deletion_job ... [0m[32mok[0m [0m[38;5;245m(34ms)[0m
+review：缺 AUDIT_HMAC_KEY 時回 500，且未呼叫 start_deletion_job ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing or invalid AUDIT_HMAC_KEY
+[0m[38;5;245m----- output end -----[0m
+review：缺 AUDIT_HMAC_KEY 時回 500，且未呼叫 start_deletion_job ... [0m[32mok[0m [0m[38;5;245m(810µs)[0m
+review：缺 PUBLISHABLE_KEY（且無 ANON 後備）時回 500，且未呼叫 start_deletion_job ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing publishable key
+[0m[38;5;245m----- output end -----[0m
+review：缺 PUBLISHABLE_KEY（且無 ANON 後備）時回 500，且未呼叫 start_deletion_job ... [0m[32mok[0m [0m[38;5;245m(758µs)[0m
+review：body 偽造 avatar_paths／user_id 被忽略，Storage 只刪伺服器端派生路徑 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-review-1 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-review-1
+[0m[38;5;245m----- output end -----[0m
+review：body 偽造 avatar_paths／user_id 被忽略，Storage 只刪伺服器端派生路徑 ... [0m[32mok[0m [0m[38;5;245m(44ms)[0m
+review：validateAvatarPath 拒絕額外遍歷／越權／畸形路徑 ... [0m[32mok[0m [0m[38;5;245m(565µs)[0m
+review：validateAvatarPath 接受本人合法單段檔名 ... [0m[32mok[0m [0m[38;5;245m(148µs)[0m
+
+[0m[32mok[0m | 6 passed | 0 failed [0m[38;5;245m(100ms)[0m
+
