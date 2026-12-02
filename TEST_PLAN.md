@@ -217,13 +217,15 @@
 ## 階段 B 測試編號與已知限制（2026-12-02，V02-SEC-06 階段 B）
 
 > 本節為階段 B 合併新增。測試皆於本機 PostgreSQL 17.12、隔離庫 `chasing_test_final` 執行（`dbtest/stage-b/final-rebuild.sh`，證據 `dbtest/stage-b/final-rebuild.log`）。最終完整回歸：test_results 305 PASS／2 FAIL／307（基線 126／126；新套件 11：43／43、12：39／39、13：21／23、14：29／29、15：19／19、16：28／28；並行 S1、B02-08、B04-PAR-01／02、B07-PAR-01 全數 PASS）。2 項 FAIL 為既有跨套件順序問題（見下方），與階段 B 無關。
+>
+> 2026-12-03 Final QA（V02-SEC-06 B-FINAL-01～06）：B02-06／B02-11 已修復（見下方「既有問題」更新），完整回歸 **307／307 PASS**（三輪：標準、重複、反序 13→12→11；基線 126／126；證據 `dbtest/stage-b/finalqa/`，見 `finalqa-results.md`）；獨立審查結論 PASS、無缺陷（`dbtest/stage-b/finalqa/review-finalqa-bfinal04.md`，審查員親手重跑 307／307 標準＋反序、13 單獨 23／23、`deno check` exit 0、edge-func 35／35、自寫探針 6／6）。測試計數：基線 126／整合 307／edge-func 35／`deno check` PASS。Edge Function 僅 1 處日誌修復（F-BFINAL03-01，P3；`supabase/functions/delete-account/index.ts`）。新決策卡 D-FINALQA-01（P3，測試設計限制）見下方，**待用戶確認**。
 
 ### 新測試編號對照
 
 | 測試編號 | 任務 | 對應測試檔／測試列 | 結果 |
 |---|---|---|---|
 | T-B01-01～T-B01-10 | B01（S0-L3 假名化） | `dbtest/12-b01-tests.sql` B01-01～B01-14（39 列）：T-B01-01 假名穩定一致＋格式＋獨立 HMAC-SHA256 驗算；T-B01-02 不同金鑰假名不同；T-B01-03 不同版本假名不同；T-B01-04 假名無法逆推（非 md5／sha256 無金鑰雜湊、非 UUID 格式）；T-B01-05 刪除後原始 UUID 連結移除、假名保留、非 user 目標不動；T-B01-06／06b／06c 一般用戶／anon／authenticated 讀 audit_log 為空；T-B01-07／07b 管理員／service_role 可讀；T-B01-08／08b／08c 含聯絡方式寫入被拒、正常寫入放行；T-B01-09／09b／09c 回填 helper（冪等、非 user 目標不動）；T-B01-10 金鑰版本登記與校驗 | 39／39 PASS |
-| T-B02-01～T-B02-18 | B02＋B03（S0-L4／S0-L5 刪除流程） | `dbtest/13-b02-tests.sql` B02-01～B02-16＋B02-06b／B02-12b（23 列；B02-08 為雙會話並行競態）：刪除狀態機轉換、冪等重放、刪除期間寫入被拒、並行刪除請求只成功一次、頭像路徑驗證（偽造他人路徑被拒、任意路徑被拒）、重試次數有界、F-12 競態情境（本地可驗部分）、管理員手動清理、RLS／RPC 權限 | 21／23 PASS（B02-06、B02-11 FAIL，見下方既有問題） |
+| T-B02-01～T-B02-18 | B02＋B03（S0-L4／S0-L5 刪除流程） | `dbtest/13-b02-tests.sql` B02-01～B02-16＋B02-06b／B02-12b（23 列；B02-08 為雙會話並行競態）：刪除狀態機轉換、冪等重放、刪除期間寫入被拒、並行刪除請求只成功一次、頭像路徑驗證（偽造他人路徑被拒、任意路徑被拒）、重試次數有界、F-12 競態情境（本地可驗部分）、管理員手動清理、RLS／RPC 權限 | **23／23 PASS**（B-FINAL-01 修復後，完整回歸三輪皆 307／307；修復前 21／23，B02-06、B02-11 FAIL，見下方既有問題） |
 | B04-01～B04-29＋B04-PAR-01／02 | B04（S0-L6 90 天保留） | `dbtest/14-b04-tests.sql` B04-01～B04-29；`dbtest/stage-b/b04-concurrency.sh` B04-PAR-01／02 | 29／29＋2／2 PASS |
 | B05-01～B05-19＋B05-S0 | B05（F-17 快照） | `dbtest/15-b05-tests.sql` B05-01～B05-19；B05-S0 為手動目標核對（等效覆蓋現由 06 套件 9／9 提供） | 19／19 PASS |
 | B07-01～B07-28＋B07-PAR-01 | B07（F-09／F-10／F-14／F-18） | `dbtest/16-b07-tests.sql` 28 項；`dbtest/16-b07-concurrency.sh` B07-PAR-01 | 28／28＋1／1 PASS |
@@ -242,13 +244,20 @@
 - **F-14「每日」定義**：以資料庫時區日（UTC，非 KST）計，為已知限制；每對（發起人，擁有者）每日 1 條對話未實作。
 - **D2 使用者須知（F-23）**：8 位 5／6／9 開頭數字（如訂單號 `91234567`、會員號 `61234567`）會被當作香港電話遮罩；迴避方式：以空格／橫線分段或改放非公開私訊。
 
-### 既有問題：B02-06／B02-11（與階段 B 無關，跨套件順序問題）
+### 既有問題：B02-06／B02-11（已於 Final QA 修復，B-FINAL-01，2026-12-03）
 
-最終完整回歸 2 項 FAIL 皆為跨套件執行順序造成的假失敗，實測查證如下，不得據此改實作：
+最終完整回歸 2 項 FAIL 皆為跨套件執行順序造成的假失敗，實測查證如下，不得據此改實作。**修復（B-FINAL-01，只改 `dbtest/13-b02-tests.sql` 一檔，SHA `14145c66…` → `ee3cf18ac01e471be5cfd6a0c44bf28583ffb9cc`）：前置明確 upsert E–L 的 profiles 列（`insert … on conflict (user_id) do nothing`，與 12 號檔同模式）；孤兒前綴改用 `b3b3b3b3-b3b3-b3b3-b3b3-b3b3b3b3b3b3`（全庫 grep 確認無任何套件用作測試帳號或物件前綴），夾具 INSERT、B02-11 的發現／清理／再查三處一併改；檔頭註解登記隔離說明。安全斷言與攻擊覆蓋率未動（B02-06 五項守衛拒絕＋他人不受影響＋錯誤訊息無結構資訊；B02-11 路徑驗證＋派生＋孤兒發現／清理＋非 service_role 拒絕，皆原樣保留）。修復後完整回歸三輪皆 307／307 PASS（標準、重複、反序 13→12→11），13 單獨跑全新庫 B02 23／23 PASS；獨立審查親手重跑亦 307／307（標準＋反序）及 23／23，確認無削弱。證據：`dbtest/stage-b/finalqa/finalqa-results.md` §1 及 `review-finalqa-bfinal04.md` §2.1–2.2。**
 
 - **B02-06「刪除進行中改 profiles 竟成功」**：`12-b01-tests.sql` L589／608 對使用者 F（`66666666-…`）呼叫 `anonymize_user`，硬刪 F 的 profiles 列；`13-b02-tests.sql` 前置只 INSERT auth.users（on conflict do nothing），未重建 profiles 列。B02-06 時 profiles UPDATE 命中 0 列、不觸發觸發器、不拋錯，遂判 FAIL。守衛觸發器 `trg_profiles_guard_deletion` 存在，同測試的 favorites／follows 檢查亦正確被擋。單獨重跑 13 套件時 B02-06 PASS（見 `fix2-b02-results.md`）。
 - **B02-11「孤兒前綴未被列出：NULL」**：`11-f23-tests.sql` 在 auth.users 建立使用者 K（`99999999-…`），故 13 的 `99999999-…` 頭像前綴不再是孤兒。單獨重跑 13 套件時 B02-11 PASS。
 - 根因：各套件共用同一測試庫、夾具互相污染；測試帳號 UUID 跨套件重用。後續須以測試帳號 UUID 登記（見下方）避免重用，或以隔離庫分套件執行。
+
+### 已知限制（Final QA 新增）：決策卡 D-FINALQA-01（P3，測試設計限制，**待用戶確認**，2026-12-03）
+
+- **問題**：16 號套件的 B07-09b 依賴 10 號套件建立的對話 `bbbbbbbb-0096`（accepted→closed、A 已評 B）。基線後置順序（新套件先、基線後）下，16 先跑時該對話尚不存在，評價 INSERT 以 RLS 拒絕而 FAIL。審查員已驗證屬實（16 號檔第 78 行註解自承用「R-99 的 0096 對話」，測試本體只做 INSERT、不自建對話；10 號檔第 181–189 行建立該對話；基線後置重跑親自重現此 FAIL）。
+- **影響範圍**：僅非支援順序（基線後置）。支援順序（基線先，標準及反序 13→12→11）三輪皆 307／307，不影響驗收。基線後置探針結果為 301／307，6 項 FAIL 為**基線套件 5 項**（R-27、R-35、R-48、G-01、R-88）＋**16 號套件 1 項**（B07-09b），皆為「基線須先跑」的既有限制（`finalqa-results.md` §2.4 舊版「6 項 FAIL 全在基線套件」用詞不精確，B-FINAL-06 已更正；審查員觀察項，見 `review-finalqa-bfinal04.md` §5）。
+- **審查員建議（選項 A）**：接受「基線先」為必要執行順序（`final-rebuild.sh` 已載明），不改 16；選項 B（後續另立任務，讓 16 自建 accepted→closed 對話夾具，須複製 10 的完整狀態：已發布帖子、發起人 B、帖主 A、accepted→closed、A 已評 B）留作日後測試硬化任務，非本輪驗收阻擋項。
+- **狀態：待用戶確認。** 本記錄為如實記載限制＋審查員建議，**未經用戶批准**，不得寫成已批准。最終由用戶定案。
 
 ### 測試帳號 UUID 登記（B07 修復者建議：各線測試帳號 UUID 不得重用）
 
@@ -264,3 +273,5 @@
 ### REMOTE TEST REQUIRED（階段 B 彙總，皆 NOT RUN）
 
 遠端 migration 套用 0001–0012；回填執行（B01 金鑰／版本一致回填、B05 套用後手動一次回填）；Vault／Secrets 金鑰存放；A02 delete-account Edge Function 端到端（T-V02-03、T-S0-02，含 F-12 重試）；`deno check`（`delete-account/index.ts`）；真實 JWT／Data API 檢查；F-15 bucket 檢查；F-18 管理員流程端到端；T-V02-06 完整驗收（須 A03）；快照狀態更新（每小時抓取流程，A03）；F-14 真實環境並行抽查；Resend 階段一真實郵件（BLOCKED）；T-A06 瀏覽器測試 NOT RUN（前端未改）；rereview2-b04 遠端項目 a–d（0011 含 F-RV-06 鎖定邏輯核對、admin JWT 經 Data API 指定未來 `created_at` 應成功但被覆寫為 `now()`、`review_due_at` 逾 now()＋365 天被拒、UPDATE `created_at` 明確被拒、Data API 角色無法停用／刪除 `retention_exceptions` 觸發器之確認）。
+
+> 2026-12-03 Final QA 補充（清單本身未刪減）：`deno check`（Deno 2.9.8）本機已 PASS、edge-func mock 測試 35／35 PASS，但 mock 不能代替真實驗收——delete-account 另有 7 項 REMOTE TEST REQUIRED（T-V02-03／T-S0-02 端到端、再驗證信號實測、F-12 重試、真實 Storage、真實並行、Resend／SMTP 與 audit_log 真實寫入、部署前 CLI 驗證），見 `dbtest/stage-b/edge-func/README.md`，皆 NOT RUN。

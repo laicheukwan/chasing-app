@@ -64,25 +64,27 @@ pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-s
 - `-F c` 為自訂格式，恢復用 `pg_restore -d`；或用 `-F p` 出純 SQL，恢復用 `psql -f`。
 - ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。連線字串一律加 `?sslmode=require`，不要退回明文。
 - ⚠️ **不要走 port 6543**：6543 是 Transaction 模式 pooler，不支援 prepared statements 與 session 狀態，migration／pg_dump 不要用它。Session 模式 pooler 是同主機的 5432（見上）。
-- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x（16.x 備份 17 會被拒）。Mac 上先跑 `pg_dump --version` 確認；若是 16.x，須另行取得 PostgreSQL 17 客戶端（使用者 Mac 已有自行編譯的 17.12 原生客戶端；**不得將 Homebrew 或 Docker 作為必須的前置條件**）。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
-- 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。
-- 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 須至少是 17（17.x 或更新；16.x 備份 17 會被拒，報 `aborting because of server version mismatch`）。Mac 上先跑 `pg_dump --version` 確認；若是 16.x，須另行取得 PostgreSQL 17 客戶端（使用者 Mac 已有自行編譯的 17.12 原生客戶端；**不得將 Homebrew 或 Docker 作為必須的前置條件**）。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
+- 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。**此法只適用 `-F c` 自訂格式備份**；CLI 產生的純 SQL 檔（方法 B）不能用 `pg_restore -l`，改用 grep／head＋`psql -f` 試還原到本機空庫（見 REMOTE_APPLY.md 第 4.2 節第 4 步）。
+- 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。⚠️ 原生 `pg_dump` 備的是整庫，含 `auth`／`storage` 等平台 schema；整庫還原（`-c`）會動到這些平台 schema，只能在情況 E 且使用者明確確認時執行，還原後以第 5 節核對 public 物件，平台 schema 的權限／角色報錯須逐條核對、不可直接忽略。能以前向修復解決的，絕對不要走整庫還原。
 
 #### 方法 B：Supabase CLI dump（須先完成 CLI 登入／link，見 `supabase/REMOTE_APPLY.md`）
 
 **本方法同樣須在使用者自己的 Mac 上執行**（Mac 的 CLI 已登入、直連 Postgres 正常；雲端 CLI 未登入，`link` 會先報 `Access token not provided`，且 CLI 的 db 指令仍需走被攔截的 Postgres 連線）。
 
 ```bash
-# 建議寫法（與 REMOTE_APPLY.md 第 4.1 節一致）
-supabase db dump --remote -f chasing-dev-YYYYMMDD-HHMM-before-migration.sql
+# 建議寫法（與 REMOTE_APPLY.md 第 4.1 節一致；三檔：角色／結構／資料）
+supabase db dump --remote -f chasing-dev-YYYYMMDD-HHMM-roles.sql --role-only
+supabase db dump --remote -f chasing-dev-YYYYMMDD-HHMM-schema.sql
+supabase db dump --remote -f chasing-dev-YYYYMMDD-HHMM-data.sql --data-only --use-copy
 
-# 備選：以連線字串指定資料庫（--db-url 方式）
-supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
-supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --data-only
-supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+# 備選：以連線字串指定資料庫（--remote=<url> 方式；舊寫法 --db-url 在 CLI v3 已棄用、v4 移除）
+supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql
+supabase db dump --remote="$SUPABASE_DB_URL" -f data.sql --data-only --use-copy
+supabase db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only
 ```
 
-注意：`supabase db dump --remote` 不需要 Docker（只有 `supabase start` 本機開發環境才需要 Docker）。連線字串同樣只放環境變數，不要寫進會提交的檔案；`--db-url` 方式亦然。
+注意：`supabase db dump --remote` **是否需要 Docker 尚待確認**（B-FINAL-05，2026-12-03）：CLI 官方參考文件寫 `db dump` 是「Runs `pg_dump` in a container」，與本文件舊版「不需要 Docker」的說法衝突，而使用者 Mac 沒有 Docker。先跑 `supabase db dump --remote --dry-run` 探針（印出實際要執行的 pg_dump 指令）再決定；若需 Docker，方法 B 在 Mac 上走不通，改用方法 A 的原生 pg_dump。預設 dump 只有 schema、不含資料與自訂角色，且排除 `auth`／`storage` 等平台 schema——單一檔案不是整庫備份，須用上面三檔寫法補齊。連線字串同樣只放環境變數，不要寫進會提交的檔案；`--remote=<url>` 方式亦然。CLI 備份是純 SQL 檔，驗證改用 grep／head（`CREATE TABLE` 套用後預期 18 條、`CREATE POLICY` 30 條；storage 的 4 條政策不在 schema 檔內）＋`psql -f` 試還原到本機空庫，**不可用 `pg_restore -l`**（只適用 `-F c` 檔）。還原順序：roles → schema → data。
 
 #### 備份還原演練（2026-12-02，已在本機驗證）
 

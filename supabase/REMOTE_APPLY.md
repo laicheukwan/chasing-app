@@ -131,7 +131,7 @@ supabase login
 
 > 套用 migration 之前，**一定要先備份**。備份是唯讀操作，不會改遠端任何東西。
 
-### 4.1 用 CLI 備份（建議）
+### 4.1 用 CLI 備份（建議，但先跑一次探針——見下方 ⚠️）
 
 在倉庫資料夾裡執行：
 
@@ -142,8 +142,25 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
 - `--remote`：指遠端 `chasing-dev`（已 `link` 的專案）。**沒有 `--remote` 的話，CLI 預設是備份本機資料庫，不要打錯。**
 - `-f` 後面是備份檔要存的位置。這裡存在桌面（`~/Desktop/`），檔名帶日期，方便找。
 - 執行時可能會再問一次資料庫密碼（同第 3 步的密碼），讓它互動提示輸入即可。**不要用 `-p` 把密碼寫進指令**（會留在終端機歷史紀錄與處理程序清單裡）；密碼只在互動提示時輸入，**絕不寫進聊天或截圖**。
-- ⚠️ **pg_dump 版本要求**：`supabase db dump --remote` 底層呼叫系統的 pg_dump；遠端是 PostgreSQL 17.12，系統 pg_dump 必須是 17.x（16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。`db push` 不需要 pg_dump，不受此限制。
+- ⚠️ **預設備份只有 schema，沒有資料、沒有自訂角色**：依 CLI 官方參考文件，`db dump` 預設不含任何資料與自訂角色，且排除 Supabase 平台管理的 schema（`auth`、`storage` 及擴充功能建立的 schema）。單一檔案只備到 public 等自有 schema 的結構；**不是整庫備份**。要覆蓋資料與角色，須另跑兩個檔案（見下方三檔寫法）。
+- ⚠️ **Docker／pg_dump 來源待確認（B-FINAL-05，2026-12-03）**：CLI 官方參考文件寫 `db dump` 是「Runs `pg_dump` in a container」（在容器裡跑 pg_dump）；本指引舊版寫「底層呼叫系統的 pg_dump」、ROLLBACK.md 寫「不需要 Docker」，兩者與官方文件說法衝突，而你的 Mac 沒有 Docker。**真正備份前，先跑一次唯讀探針**（不寫入遠端、不產生備份檔）：
+  ```bash
+  supabase db dump --remote --dry-run
+  ```
+  它會印出實際要執行的 pg_dump 指令（官方說明：Prints the pg_dump script that would be executed）。看輸出、連同是否報錯，一併貼給助理判斷：若它呼叫系統 pg_dump，下面的版本檢查適用；若它要求 Docker，4.1 在你的 Mac 上走不通，改以 4.3 的原生 pg_dump 為主要備份方法，**不要自行安裝 Docker**。
+- ⚠️ **pg_dump 版本要求（只在走系統 pg_dump 時適用）**：遠端是 PostgreSQL 17.12，系統 pg_dump 須至少是 17（17.x 或更新；舊於 17 會被拒，報 `aborting because of server version mismatch`）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。`db push` 不需要 pg_dump，不受此限制。
 - 預期看到：指令跑完、回到命令提示字元，沒有報錯；桌面上出現 `chasing-dev-backup-20261202.sql`。
+
+**三檔寫法（建議，覆蓋角色＋結構＋資料）：**
+
+```bash
+supabase db dump --remote -f ~/Desktop/chasing-dev-roles-20261202.sql --role-only
+supabase db dump --remote -f ~/Desktop/chasing-dev-schema-20261202.sql
+supabase db dump --remote -f ~/Desktop/chasing-dev-data-20261202.sql --data-only --use-copy
+```
+
+- `--role-only` 只備角色；預設（schema 檔）只備結構；`--data-only --use-copy` 只備資料（資料檔會含 `auth`／`storage` 的列，含密碼雜湊，視同憑證保管、絕不進倉庫、不外傳）。
+- 還原順序：roles → schema → data（見 ROLLBACK.md 第 1.2 節方法 B）。
 
 ### 4.2 備份檔怎麼驗證「非空可用」
 
@@ -162,8 +179,15 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE TABLE" ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE POLICY" ~/Desktop/chasing-dev-backup-20261202.sql
    ```
-   預期（分兩種情況，不要混淆）：**套用前**備份（本輪就是這種情況，遠端還是空庫），兩個數字都應是 0 或接近 0，這是正常的；**套用後**再備份，數字應為 `CREATE TABLE` 約 20 條（18 張 public 表＋storage.buckets、storage.objects）、`CREATE POLICY` 34 條（30 public＋4 storage）。
-4. **備份檔要留好**：不要刪除，至少保留到 migration 套用並驗證完成之後。建議再複製一份到其他位置（例如 iCloud／隨身碟）。
+   預期（分兩種情況，不要混淆）：**套用前**備份（本輪就是這種情況，遠端還是空庫），兩個數字都應是 0 或接近 0，這是正常的；**套用後**再備份，預設的 schema 檔應為 `CREATE TABLE` **18 條**（18 張 public 表）、`CREATE POLICY` **30 條**（30 條 public 政策）。⚠️ 舊版此處寫「約 20 條／34 條」是錯的：預設 dump 排除 `storage` schema，`storage.buckets`／`storage.objects` 表與其 4 條政策不會出現在 schema 檔裡；要核對 storage 與資料，須看 `--data-only` 的資料檔（或直接以第 6.3 節的唯讀查詢核對）。另外以 `grep -c supabase_migrations` 單獨確認 migration 歷史表是否在備份內（CLI 排除清單未列它，預期應有；若無，仍以 Q4 查詢為準）。
+4. **試還原（本輪套用前至少做一次）**：CLI 備份是純 SQL 檔（不是 `-F c` 自訂格式），`pg_restore --list` 對它無效。正確做法是在本機新建一個空庫試還原，再比對物件數：
+   ```bash
+   createdb chasing_restore_test
+   psql -d chasing_restore_test --single-transaction --set ON_ERROR_STOP=1 -f ~/Desktop/chasing-dev-backup-20261202.sql
+   psql -d chasing_restore_test -c "select count(*) from pg_tables where schemaname = 'public';"
+   ```
+   預期：套用前備份還原後 public 表為 0；套用後備份還原後為 18。試還原用的空庫試完即可刪除（`dropdb chasing_restore_test`）。若本機沒有 PostgreSQL 伺服器（只有客戶端），此步先跳過、告知助理，至少完成上面 1–3 步的檢查。
+5. **備份檔要留好**：不要刪除，至少保留到 migration 套用並驗證完成之後。建議再複製一份到其他位置（例如 iCloud／隨身碟）。
 
 ### 4.3 也可以用 pg_dump（備用方法）
 
@@ -173,10 +197,13 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
 pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabase.co:5432/postgres?sslmode=require" -f ~/Desktop/chasing-dev-backup-20261202.sql
 ```
 
-- 連線字串裡的密碼：用建專案時自己設的那組（Dashboard 建專案後不會顯示密碼，見第 3 步）。**只在你自己的終端機用，絕不經聊天傳遞**。
+- 連線字串裡的密碼：用建專案時自己設的那組（Dashboard 建專案後不會顯示密碼，見第 3 步）。**只在你自己的終端機用，絕不經聊天傳遞**。更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入（不寫密碼時 pg_dump 會自己問）。
 - ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。
 - 注意：直連在 Free plan 是 IPv6-only；IPv4-only 網路會連不上（`ENOTFOUND`／超時），那是網路問題、不是密碼錯誤；不穩時改用 4.1 的 CLI 方法（CLI 會自己處理連線）。
-- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x 才能備份（pg_dump 只能備份同版本或更舊的伺服器，16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
+- 連線字串以 **Dashboard → Connect 顯示的為準，不要手拼主機名**。下面主機名僅供核對：直連 `db.arzmicnoslhdjmhpfjqk.supabase.co:5432`（用戶 `postgres`）；Session pooler `aws-0-ap-southeast-1.pooler.supabase.com:5432`（用戶 `postgres.arzmicnoslhdjmhpfjqk`，新加坡區 `ap-southeast-1`）。
+- TLS：連線字串一律加 `?sslmode=require`，不要退回明文。`sslmode=require` 只加密、不驗證伺服器憑證；要完整驗證，須從 Dashboard 下載專案 CA 憑證（Project Settings → Database → SSL Configuration → Download certificate），再用 `?sslmode=verify-full&sslrootcert=<憑證路徑>`。不做 `verify-full` 也可以備份，但須知道 `require` 不防中間人。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 須至少是 17（17.x 或更新；16.x 備份 17 會被拒，報 `aborting because of server version mismatch`）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
+- 備份範圍：原生 `pg_dump`（不加 `--exclude-schema`）會備全部 schema，含 `auth`／`storage`／`supabase_migrations`（migration 歷史表在內）與資料；不含叢集角色（角色須另用 `pg_dumpall --roles-only` 或 4.1 的 `--role-only` 檔補）。還原到本機空庫試還原時，平台角色（如 `supabase_admin`、`authenticator`）不存在會報錯，屬預期雜訊，以 public 表 18 張與行數為準核對。
 
 ### 4.4 備份還原演練（已在本機驗證，2026-12-02；0001–0008 範圍的歷史紀錄）
 
@@ -215,6 +242,9 @@ supabase db push --remote --dry-run
   ```
 - 沒有 `ERROR`／`error` 字樣；輸出列出將套用的 migration 且未實際執行（實際結尾措辭以 CLI 顯示為準；`--help` 原文為「Print the migrations that would be applied, but don't actually apply them」，不要只認字眼）。
 - 注意：dry-run 雖不寫入，但仍須連遠端讀取 `supabase_migrations.schema_migrations` 來比對哪些 migration 待套用；它需要先 `link` 成功，link 卡住時 dry-run 也跑不起來。
+- dry-run 的輸出除了 migration，也可能列出自訂角色（`supabase/roles.sql`）與 seed 檔——本專案本地副本沒有這兩個設定，預期只列 12 個 migration；若出現角色／seed 項目，先停下核對，不要視為正常。
+- dry-run 的限制：它只比對 migration 歷史、列出待套用者，**不執行 SQL，因此 migration 內的語法錯誤不會在 dry-run 暴露**，只能在真正套用時才會報錯；dry-run 通過不等於套用一定成功。
+- 真正套用時（`supabase db push --remote`，須等批准後才跑）：CLI 會先列出要做的事（migration、自訂角色、seed 檔、Vault 密鑰）並**問一次確認，預設為 No**；只有明確回答 yes 才會執行。
 
 ### 看到以下情況要停下
 
@@ -227,6 +257,14 @@ supabase db push --remote --dry-run
 
 - 把整段輸出複製給助理，等助理確認，再由助理給你真正的套用指令（`supabase db push --remote`，不加 `--dry-run`）。
 - 套用完成後，助理會再給你驗證步驟（檢查遠端 schema、RLS 等），到時再一起做。
+
+### 正式部署前停止點（dry-run 後停下，逐項打勾才放行）
+
+- [ ] 備份已完成：roles／schema／data 三檔（或 4.3 的 `-F c` 整庫檔）皆已產生、非空、grep 數字符合第 4.2 節預期，且已複製一份離開 Supabase 平台（第二份拷貝）。
+- [ ] Q1–Q6 唯讀核查結果已交助理，確認遠端為空庫（見第 6 節）。
+- [ ] dry-run 輸出列出 12 個 migration（檔名與第 5 節清單一致）、無 `ERROR`、無角色／seed 項目。
+- [ ] **未執行真正套用**：`supabase db push --remote`（不加 `--dry-run`）必須等助理確認 dry-run、且使用者正式批准後才跑；批准前不要跑、不要加 `--yes`。
+- [ ] 批准後執行真正套用時，留意 CLI 的一次確認提示（預設 No），確認目標是 `chasing-dev`（`arzmicnoslhdjmhpfjqk`）才回答 yes。
 
 ### 備選：Dashboard SQL Editor
 
@@ -332,7 +370,36 @@ ORDER BY table_name;
 **注意事項：**
 
 - Q2 的 `n_live_tup` 是統計估算值，不是精確計數；用來判斷「有／沒有資料」已足夠。
-- Q4 若報 `relation "supabase_migrations.schema_migrations" does not exist`，請截圖停下——這本身也是一條資訊（表示該專案尚未建立 migration 記錄表），不要自行改寫查詢。
+- Q4 若報 `relation "supabase_migrations.schema_migrations" does not exist`，請截圖停下——這本身也是一條資訊（表示該專案尚未建立 migration 記錄表），不要自行改寫查詢。補充：新專案在首次 `db push` 前本來就沒有這張表（CLI 首次套用時才建立），所以這個報錯與「零 migration 已套用」是一致的；仍先停下回報，由助理確認後再繼續，不要自行認定沒問題。
+
+### 6.3 套用後 Q1–Q6 預期結果（0001–0012 套用完成後，同一組查詢重跑一次）
+
+> 預期值與階段 B 最終全量重建實測一致（PostgreSQL 17.12，見 `dbtest/stage-b/final-object-counts.txt` 及 TEST_PLAN.md T-REV-22；舊輪次的 4／5／8／9／15 等數字全部作廢，不得照抄）。
+
+| 查詢 | 套用後預期 |
+|---|---|
+| Q1 | **18 列**：account_deletion_jobs、audit_hmac_key_registry、audit_log、claim_codes、conversations、messages、notifications、posts、profiles、reports、retention_cleanup_runs、retention_exceptions、reviews、user_events、user_fanclubs、user_favorites、user_follows、user_preferences |
+| Q2 | **18 列**，每列 `approx_rows` 皆為 `0`（剛套用、尚無資料；`n_live_tup` 為估算值，0 即表示無資料） |
+| Q3 | **1 列，值為 `0`**（尚無 Auth 使用者） |
+| Q4 | **12 列**，版本依序 `20261202000001`～`20261202000012`，名稱依序 init_profiles_preferences、user_collections、posts_conversations、claims_reviews_reports、notifications_audit、storage_avatars、api_grants、account_deletion、audit_pseudonym、account_deletion_jobs、log_retention、favorite_snapshots |
+| Q5 | buckets **1 列**（`avatars`，`public=true`）；objects 計數 **`0`** |
+| Q6 | **18 列**，皆為 `BASE TABLE`（public 下無檢視） |
+
+**套用後物件總數交叉核對（Dashboard SQL Editor，唯讀；與 ROLLBACK.md 第 5.1 節一致）：**
+
+```sql
+select count(*) from pg_policies where schemaname = 'public';              -- 預期 30
+select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'; -- 預期 4
+select count(distinct trigger_name) from information_schema.triggers where trigger_schema = 'public'; -- 預期 60
+select count(*) from information_schema.triggers where trigger_schema = 'public';       -- 預期 85
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'; -- 預期 40
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef; -- 預期 16
+select count(*) from pg_indexes where schemaname = 'public';               -- 預期 49
+select count(*) from information_schema.table_constraints where constraint_type = 'FOREIGN KEY' and table_schema = 'public'; -- 預期 29
+select count(*) from pg_tables where schemaname = 'public' and rowsecurity; -- 預期 18（RLS 全開）
+```
+
+任一數字不符，先停下、把結果交給助理，不要標記為通過。補充：新專案在首次 `db push` 前本來就沒有這張表（CLI 首次套用時才建立），所以這個報錯與「零 migration 已套用」是一致的；仍先停下回報，由助理確認後再繼續，不要自行認定沒問題。
 - 若 Q3 報 `permission denied for schema auth`：這是權限問題，不是空庫證據，請截圖停下，改由助理另行確認查詢方式。
 - 本查詢包**不含任何寫入**：執行後遠端專案狀態不變，可重複執行核對。
 
@@ -359,6 +426,8 @@ ORDER BY table_name;
 
 ## 8. 套用後回填步驟（套用完成後執行，service_role）
 
+> 8.1（B01）與 8.2（B05）互不依賴，順序可換；下面按編號先後列出。
+
 ### 8.1 回填 audit_log 假名（0009 套用後一次性執行）
 
 > **金鑰與版本必須與刪除一致，否則同一帳號分裂為兩個假名。資料庫會強制檢查，違規即拒絕執行。**
@@ -376,6 +445,7 @@ ORDER BY table_name;
    select public.backfill_audit_pseudonyms('<金鑰>', <版本>);
    ```
    回傳 `{"actor_rows": N, "target_rows": M, "key_version": <版本>}`。重跑應為 `0／0`（冪等）。
+   ⚠️ 以 Dashboard SQL Editor 執行時，金鑰會以明文出現在該次查詢語句中（Dashboard 查詢歷史可見）；執行後不要截圖該查詢、不要把語句貼到聊天。若已有 Edge Function 可走，優先走 Edge Function。
 4. 若執行被拒：
    - `HMAC 金鑰與版本不符：版本 vN 已登記為另一把金鑰`——你用的金鑰不是該版本登記的金鑰。請改用刪除時同一把金鑰重試；**絕對不要**換一把金鑰硬執行，否則同一帳號分裂為兩個假名。
    - `回填金鑰版本須與 audit_log 既有假名版本一致：當前版本為 vN`——請以 vN 的金鑰重試。
@@ -392,6 +462,8 @@ ORDER BY table_name;
 
 ### 8.2 回填收藏快照（0012 套用後手動觸發一次）
 
+> **首次套用時預期為 no-op**：套用前遠端為空庫、尚無任何收藏，`filled` 應為 0、`errors` 應為 0；仍可執行一次驗證函數可用。真正的回填發生在已有收藏之後（0012 加欄後、舊收藏的快照欄為空時），屆時再以當時的收藏數核對。傳入的 JSON 為**當前活動目錄**（來源：網站的 events.json／curated-events.json 當前內容；欄位：title／star／date／time／location／city／address／ticket_url／tags）。
+
 1. 套用 0012 後，以 service_role 執行一次 `backfill_favorite_snapshots(jsonb)`，傳入當前活動 JSON（來源欄位：title／star／date／time／location／city／address／ticket_url／tags）。只授權 service_role，普通使用者不得呼叫。
 2. 回傳含 filled／errors 計數；title 缺失／空白者計入 errors、不計 filled、不寫入。核對 filled＋errors 數與現有收藏數一致。
 3. 重跑安全：已有值的快照欄位不覆蓋（欄位粒度、首次為準）；`snapshot_taken_at` 回填時改寫為收藏列的 `created_at`。
@@ -405,9 +477,10 @@ ORDER BY table_name;
 | 查版本 | `supabase --version` |
 | 登入 | `supabase login` |
 | 連結專案 | `supabase link --project-ref arzmicnoslhdjmhpfjqk` |
+| 備份遠端（先跑探針，見第 4.1 節） | `supabase db dump --remote --dry-run`（探針，看 pg_dump 怎麼跑） |
 | 備份遠端 | `supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql` |
 | 預演套用 | `supabase db push --remote --dry-run` |
-| 真正套用（須等助理確認後才跑） | `supabase db push --remote` |
+| 真正套用（須等助理確認＋使用者正式批准後才跑；會再問一次確認，預設 No） | `supabase db push --remote` |
 | 登出 | `supabase logout` |
 
 ## 憑證安全提醒（再說一次）

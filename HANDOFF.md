@@ -6,7 +6,7 @@
 
 - 當前版本：V0.2 帳號與雲端同步（開發中，未發布）。
 - 當前分支：v0.2-accounts-sync（自 main ebedf6a 開出；絕對不要碰 main、不要合併）。
-- 線上版本：main c8bc2b1（2026-12-02 02:43，每小時自動抓取工作流程提交；ebedf6a 的直接子提交，非人工改動）；線上行程 147 條人工＋148 條共享（含 1 條自動抓取）。
+- 線上版本：main c9a49c72（2026-12-03，每小時自動抓取工作流程提交；c8bc2b1 之後的例行推進，非人工改動）；線上行程 147 條人工＋148 條共享（含 1 條自動抓取）。
 
 ## 開發專案（chasing-dev，已建）
 
@@ -31,6 +31,7 @@
 - 2026-12-02：V02-SEC-06 階段 A 完成（分支 head 2f3e12b7，Wave 2 推送 39 個檔案）：十項正式決策全部寫入 DECISIONS.md 並標記 APPROVED；測試環境重建為 PostgreSQL 17.12（見 TEST-ENV-README.md、dbtest/rebuild-pg17.sh）；F-01（P0）＋F-02～F-08（P1）全部修復並重跑驗證，第二輪 F-21–F-24、N-01、N-02 修復並經獨立審查驗證，第三輪 F-25（P1，INSERT 自帶 created_at 可偽造）修復並經獨立審查驗證結案；完整基線 126／126 PASS（RLS 54、授權 9、S0 9、S2 15、第 6 輪 R 15／G 5、第二輪 R 5／G 2、第三輪 R 12，並行 C3 通過），證據 dbtest/round6c-final.log；獨立安全審查結論：通過；唯一新發現 N-06（P3，user_preferences 註解不準確＋未掛覆寫觸發器，實務不可利用）登記待辦（TEST_PLAN.md T-REV-21），下批順手處理。瀏覽器測試 T-A06-01／02／04 本輪 NOT RUN（前端未改）；遠端仍為空庫，套用 0001–0008 待使用者以重設後的新密碼執行 link→備份→dry-run 後批准。
 - 2026-12-02：V02-SEC-06 階段 B 完成（合併，本機驗證；待協調員推送）：B01 假名化（migration 0009，B01-01～14 39／39 PASS）；B02＋B03 刪除狀態機（migration 0010＋delete-account Edge Function，B02-01～21 21／23 PASS，2 項為既有跨套件順序問題，單獨重跑 13 套件時皆 PASS）；B04 90 天保留（migration 0011，B04-01～29 29／29＋PAR-01／02 2／2 PASS；覆核上限 365 天）；B05 快照欄位（migration 0012，B05-01～19 19／19 PASS；snapshot_taken_at 例外）；B07 就地修 0001／0003／0004（F-09／F-10／F-14／F-18，B07 28／28＋PAR-01 PASS；F-14 上限 posts 35／reports 10／conversations 15 待產品確認）；F-23＋B06（F23-01～36＋LIM-01／02＋B06-01～05 43／43 PASS；F-23 已獲使用者批准，附五項補充要求）；R-52／R-82／R-102 測試期望更新、R-85 預期改為實測 16 個 SECURITY DEFINER。最終完整回歸 test_results 305／307 PASS（基線 126／126；證據 dbtest/stage-b/final-rebuild.log，隔離庫 chasing_test_final，PostgreSQL 17.12）。物件計數（0001–0012 全量重建實測）：表 18、政策 34（30 public＋4 storage）、觸發器 60 distinct（85 event 列）、函數 40、索引 49、外鍵 29、SECURITY DEFINER 16。遠端套用改為 0001–0012，正式套用仍待使用者批准（見下方「剩餘阻斷項」）。
 - 2026-12-02：V02-SEC-06 決策批准：使用者正式批准十項決策（S0-L1～S0-L6 帳號匿名化設計限制、F-04 已發布帖子改後重審、F-08 聯絡方式遮罩架構、F-17 收藏活動快照、F-19 受邀內測獨立 invites 表），狀態 APPROVED，分支 HEAD bbf62d0b；三層品質控制制度寫入 AGENTS.md。階段 A（F-04、F-08 入口封閉修復）進行中，階段 B（S0-L3、S0-L4、S0-L5、S0-L6、F-17）及 V0.3（F-08 完整 Edge Function、F-19 invites 表）未實作。決策內容見 DECISIONS.md。
+- 2026-12-03：V02-SEC-06 Final QA 完成（B-FINAL-01～06，測試批 6a06579e，文件批本輪推送）：B-FINAL-01 夾具隔離（只改 `dbtest/13-b02-tests.sql`：E–L profiles upsert 前置、孤兒前綴改 `b3b3b3b3-…`），B02-06／B02-11 已修復；B-FINAL-02 完整回歸三輪皆 307／307 PASS（標準、重複、反序 13→12→11；基線 126／126；13 單獨 23／23；證據 `dbtest/stage-b/finalqa/`）；B-FINAL-03 delete-account 僅 1 處日誌修復（F-BFINAL03-01，P3），`deno check` exit 0（Deno 2.9.8），edge-func mock 測試 35／35 PASS（`dbtest/stage-b/edge-func/`）；B-FINAL-04 獨立審查結論 PASS、無缺陷（審查員親手重跑 307／307 標準＋反序、13 單獨 23／23、deno check exit 0、edge-func 35／35、自寫探針 6／6；報告 `dbtest/stage-b/finalqa/review-finalqa-bfinal04.md`）；B-FINAL-05 `supabase/REMOTE_APPLY.md` 及 `branch/ROLLBACK.md` 修正（三檔備份、`--db-url` 棄用、pg_dump 至少 17、Q1–Q6 套用後預期、部署前停止點、Docker 待確認探針）；B-FINAL-06 文件更新（TEST_PLAN／HANDOFF／TODO_LIST／CHANGELOG）＋分批推送。新增決策卡 D-FINALQA-01（P3，16 號套件 B07-09b 依賴 10 號套件對話 `bbbbbbbb-0096`，僅基線後置順序 FAIL；審查員建議選項 A，**待用戶確認**，見 TEST_PLAN.md）。遠端套用 0001–0012 仍待使用者批准（見下方「剩餘阻斷項」）。
 - 2026-12-01：清除演示數據上線（main ebedf6a）；文字版 logo、分享標題、麵包屑清理上線。
 
 ## 正在執行的任務
@@ -63,6 +64,7 @@
 
 ## 下一步任務 ID
 
+- V02-SEC-06 Final QA（B-FINAL-01～06）已完成並推送（見「最近完成事項」）；下一步仍為使用者 Mac 預檢（下方第二條）＋正式套用待批准。
 - 使用者在自己的 Mac 上用重設後的新密碼（2026-12-02 18:04 已重設，先前密碼均已失效）重試 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run）→ 回報 dry-run 輸出與管理端查詢 Q1–Q6 結果 → 助理確認後給出真正套用指令 → 套用 0001–0012 至 chasing-dev → 執行上方「遠端套用後驗證清單」→ T-V02-01～13、T-S0-02 更新實際狀態。雲端不執行備份／dry-run／套用（出口攔截＋未登入＋無合規密碼輸入途徑）。
 - V02-SEC-06 階段 A：修復 F-01～F-08（F-04 改後轉 pending 重審、F-08 封閉 messages 直接存取入口），獨立審查＋回歸測試（見 TEST_PLAN.md T-REV-01～20；三層品質控制制度見 AGENTS.md）——已完成；階段 B：S0-L3 假名化、S0-L4／S0-L5（A02）、S0-L6 90 天保留機制、F-17 快照欄位、F-09／F-10／F-14／F-18、F-23／B06——已完成（最終完整回歸 305／307 PASS）；階段 C：S0-L1 完整申訴介面、S0-L2 人工覆核機制；V0.3：F-08 完整訊息 Edge Function、F-19 獨立 invites 表。
 - 批准後才開始 A02（帳號系統，含 Edge Function 串接 anonymize_user）；A02 前置決策 S0／S2 已定案（D013／D014），無需再問。
@@ -72,6 +74,7 @@
 ## 剩餘阻斷項
 
 - 遠端 migration 套用：**尚未批准**。2026-12-02 部署順序已調整：先完成階段 B 資料庫工作再整理最終 migration 清單；正式套用須使用者另行批准（先前「原則上已批准」的說法已失效，不得據此執行）。待使用者執行管理端查詢 Q1–Q6 與 dry-run 後回報，dry-run 通過且助理確認、使用者正式批准後才執行真正套用（指引見 supabase/REMOTE_APPLY.md；私密金鑰不經聊天傳遞）。
+- D-FINALQA-01（測試設計限制，2026-12-03 Final QA 新增）：**待用戶確認**。16 號套件 B07-09b 依賴 10 號套件對話 `bbbbbbbb-0096`，僅基線後置順序 FAIL；審查員建議選項 A（接受「基線先」為必要執行順序），選項 B 留作日後硬化任務。見 TEST_PLAN.md；未批准前不得寫成已批准。
 - Supabase CLI：使用者 Mac 已安裝 v3.5.0 並登入；link 尚未執行。
 - SMTP 供應商已選 Resend Free（D016）：待使用者完成註冊、建 Sending access API key、在 Supabase 填 SMTP（階段一用 onboarding@resend.dev 只寄本人）並發驗證信＋重設密碼信各一封；網域驗證為第二階段，待網域確定後再做。未完成真實郵件驗證前，A05 及 T-V02-13 維持 BLOCKED。
 - 關注藝人是否本地保存、文字版 logo 不滿意之處、競品對標 8 方向選哪幾個：待使用者決定（見 TODO_LIST.md 開放項）。
@@ -92,5 +95,5 @@
 
 ## 最近有效的 commit
 
-- main：c8bc2b1（2026-12-02 02:43，每小時自動抓取工作流程提交；ebedf6a 的直接子提交，非人工改動）。
+- main：c9a49c72（2026-12-03，每小時自動抓取工作流程提交；c8bc2b1 之後的例行推進，非人工改動）。
 - v0.2-accounts-sync 分支 head 以 GitHub 為準；第四批工作提交見 CHANGELOG.md「V0.2」章節（0008 核查修復 c13234c、REMOTE_APPLY.md 95696b6，文件更新見本輪最後一個提交）。
