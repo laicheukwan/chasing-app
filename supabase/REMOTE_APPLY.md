@@ -6,7 +6,7 @@
 > ⚠️ **本文件是指引，不代執行**：`login`、`link`、備份、`db push --dry-run`、真正的套用，都須由你在自己的 Mac 上親自執行；access token、資料庫密碼、service_role key 是私密憑證，**絕對不要貼到聊天裡**，也不要傳給任何人
 > 狀態（2026-12-02）：CLI 已安裝（v3.5.0）並已登入（用戶 Mac），第 1–2 步已完成，**從第 3 步 link 開始**；第 1–2 節留作參考
 > 2026-12-02 第五批補充：Mac 的 link 因資料庫密碼驗證失敗而卡住（診斷見第 3 步補充說明）；雲端 VM 有 CLI 3.5.0 與剛裝好的 psql／pg_dump 16.15，但出口政策擋下直連 Postgres TCP，且雲端無合規的密碼輸入途徑，因此 link／備份／dry-run 仍須由你在自己的 Mac 終端機親自輸入密碼執行。密碼問題解決前，備份與 dry-run 都停在阻斷狀態。
-> 2026-12-02 06:29 主對話實測補充（決定性）：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。**結論：第二組密碼從未到達驗證階段（連線在認證前就斷了），不能說它對或錯；雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是你的 Mac（已登入 CLI、直連 Postgres 正常）。Mac 密碼失敗最可能的根因：你在 Mac 上用的是重置前的第一組密碼，而現行密碼是第二組——請用第二組密碼重試第 3–5 步。**禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
+> 2026-12-02 06:29 主對話實測補充（決定性）：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。**結論：雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是你的 Mac（已登入 CLI、直連 Postgres 正常）。2026-12-02 18:04 你已重設資料庫密碼，先前兩組密碼均已失效；請用重設後的新密碼重試第 3–5 步。**禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
 > 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）
 
 ---
@@ -105,7 +105,7 @@ supabase login
 - 建專案後是否曾按過 Reset database password？（按過的話原始密碼已失效。）
 - 若走手動 `psql`／`pg_dump`：`psql --version` 顯示的版本是多少？
 
-**目前已知 Mac 的密碼驗證尚未通過，link 這步是本輪的阻斷點。最可能的根因（2026-12-02 06:29 主對話實測後判斷）：你在 Mac 上用的是重置前的第一組密碼，而現行密碼是第二組——請用第二組（現行）密碼重試第 3–5 步；第一組密碼已失效，用它再試只會繼續報密碼錯誤。**
+**目前已知 Mac 的密碼驗證尚未通過，link 這步是本輪的阻斷點。2026-12-02 18:04 你已重設資料庫密碼，先前兩組密碼均已失效；請用重設後的新密碼重試第 3–5 步。**
 
 ---
 
@@ -325,6 +325,7 @@ ORDER BY table_name;
 - **F-15 bucket 設定核查**：`select id, public, file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars';` 預期 `public=true`、`file_size_limit=524288`、`allowed_mime_types={image/jpeg,image/png,image/webp}`。不符時（0006 的 `ON CONFLICT DO NOTHING` 會靜默沿用已存在的不同設定）：`update storage.buckets set public = true, file_size_limit = 524288, allowed_mime_types = array['image/jpeg','image/png','image/webp'] where id = 'avatars';`
 - **V-01 storage.buckets 政策核查**（決定 F-07 是否實際可利用）：`select policyname, cmd, roles from pg_policies where schemaname='storage' and tablename='buckets';` 若存在 authenticated 的 INSERT 政策，F-07 即為實際可利用；若無，F-07 降為縱深防禦。
 - **V-03 預設授權核查**：`select * from pg_default_acl;` 確認 defaclrole 為 postgres 且覆蓋 public／storage（0007 的 `alter default privileges` 未寫 `FOR ROLE`，只對執行該語句的角色新建的物件生效）。
+- **F-08 入口封閉核查**（V02-SEC-06，2026-12-02 已批准）：authenticated 對 messages 表無直接 SELECT；以 publishable key 直接查詢 messages.body 不可得。
 
 ---
 

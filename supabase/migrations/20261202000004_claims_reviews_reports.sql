@@ -74,6 +74,13 @@ create trigger trg_reviews_updated_at
   before update on public.reviews
   for each row execute function public.set_updated_at();
 
+-- F-25（第 6 輪第三輪，P1）：reviews INSERT 自帶 created_at 可偽造——
+-- 非 service_role 的 INSERT 一律強制覆寫 created_at 為 now()
+--（共用 force_created_at_now，0001）；service_role 豁免。
+create trigger trg_reviews_force_created_at
+  before insert on public.reviews
+  for each row execute function public.force_created_at_now();
+
 alter table public.reviews enable row level security;
 
 -- 已公開評價人人可讀
@@ -131,6 +138,61 @@ create index if not exists idx_reports_reporter_id on public.reports (reporter_i
 create trigger trg_reports_updated_at
   before update on public.reports
   for each row execute function public.set_updated_at();
+
+-- 舉報欄位守衛（F-06，P1）：處理狀態與處理人員是伺服器管理欄位，
+-- 不得由舉報人自行寫入（與已修的 M1 同類缺陷）。
+-- INSERT：狀態只能是 open，不得自帶 handled_by／handled_at。
+-- UPDATE：只有 service_role 或管理員可改；管理員只得改狀態與處理資訊
+--（status／handled_by／handled_at），舉報人／目標／類型／內文／建立時間不可改。
+-- service_role 全面放行：S0 匿名化流程由 service_role 執行，須改寫
+-- reporter_id／target_user_id／handled_by／detail（見 0008），
+-- 若連 service_role 都只准改狀態與處理資訊，匿名化會被擋下；
+-- 此處以 current_user = 'service_role' 提前放行，與 0003 各守衛一致。
+create or replace function public.guard_report_fields()
+returns trigger
+language plpgsql
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if current_user = 'service_role' then
+      return new;
+    end if;
+    if new.status is distinct from 'open'
+      or new.handled_by is not null
+      or new.handled_at is not null then
+      raise exception '不允許自行設定舉報處理狀態';
+    end if;
+    return new;
+  end if;
+  if current_user = 'service_role' then
+    return new;
+  end if;
+  if public.is_admin() then
+    if new.reporter_id is distinct from old.reporter_id
+      or new.target_user_id is distinct from old.target_user_id
+      or new.target_post_id is distinct from old.target_post_id
+      or new.target_message_id is distinct from old.target_message_id
+      or new.type is distinct from old.type
+      or new.detail is distinct from old.detail
+      or new.created_at is distinct from old.created_at then
+      raise exception '不允許修改此欄位';
+    end if;
+    return new;
+  end if;
+  raise exception '只有管理員可以處理舉報';
+end;
+$$;
+
+create trigger trg_reports_guard_fields
+  before insert or update on public.reports
+  for each row execute function public.guard_report_fields();
+
+-- F-25（第 6 輪第三輪，P1）：reports INSERT 自帶 created_at 可偽造——
+-- 偽造較早日期可插隊舉報佇列。非 service_role 的 INSERT 一律強制覆寫
+-- created_at 為 now()（共用 force_created_at_now，0001）；service_role 豁免。
+create trigger trg_reports_force_created_at
+  before insert on public.reports
+  for each row execute function public.force_created_at_now();
 
 alter table public.reports enable row level security;
 

@@ -20,9 +20,9 @@
 | 0005 `notifications_audit` | `notifications`、`audit_log` | 2 表 |
 | 0006 `storage_avatars` | Storage bucket `avatars`（公開 bucket、檔案大小與 MIME 限制）＋ `storage.objects` 上 4 條政策 | 1 bucket |
 | 0007 `api_grants` | 顯式授權（因專案「自動授予 API 權限」已關閉）：schema 用量、public／storage 表權限、序列用量、函數執行權、`alter default privileges` | 授權 |
-| 0008 `account_deletion` | S0 帳號刪除匿名化：public.anonymize_user＋redact_pii（SECURITY DEFINER，只准 service_role）；7 個保留表外鍵欄位改可空、7 個保留表加 anonymized_at 標記欄；放寬 reports_has_target 約束 | 2 函數 |
+| 0008 `account_deletion` | S0 帳號刪除匿名化：public.anonymize_user＋redact_pii＋mask_contact_on_write（SECURITY DEFINER，只准 service_role）；7 個保留表外鍵欄位改可空、7 個保留表加 anonymized_at 標記欄；放寬 reports_has_target 約束 | 3 函數 |
 
-合計：**14 張 public 表、11 個函數、17 個觸發器（16 個在 public schema，1 個 on_auth_user_created 在 auth.users）、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
+合計：**14 張 public 表、15 個函數、35 個觸發器（34 個在 public schema，1 個 on_auth_user_created 在 auth.users）、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。（2026-12-02 第 6 輪第三輪後重計：函數原 11、觸發器原 17；＋guard_report_fields／mask_contact_on_write／protect_created_at／force_created_at_now 等，見 TEST_PLAN.md T-REV-03。）本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
 
 ## 1. 遠端 migration 執行前的核對及備份
 
@@ -38,6 +38,8 @@
 ### 1.2 免費方案可用的備份與恢復方法
 
 **先說限制（已核實，2026-12-02）：Supabase Free 沒有自動備份、沒有每日備份、沒有 point-in-time recovery（PITR）。** 每日備份是 Pro（$25／月，保留 7 天）起才有；PITR 是 Pro 以上的付費附加功能。Free 專案唯一的備份就是自己手動匯出的 dump；刪除專案會連同其備份一併刪除。因此每次 migration 前都必須手動備份。
+
+- **保留期限（S0-L6，2026-12-02 已批准）**：一般安全日誌保留 90 天；備份不受 90 天期限影響——備份保留依既有規則（見本節），不因 90 天期限刪除。
 
 #### 方法 A：`pg_dump` 經直連／連接池（建議，免裝 Docker）
 

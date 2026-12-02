@@ -59,8 +59,10 @@ as $$
 begin
   if current_user <> 'service_role' then
     -- S2：改動伺服器彙總欄位時明確拒絕，不再靜默還原為舊值。
+    -- F-05：created_at 亦不可改（防偽造加入時間）。
     if new.credit_score is distinct from old.credit_score
-      or new.deals_count is distinct from old.deals_count then
+      or new.deals_count is distinct from old.deals_count
+      or new.created_at is distinct from old.created_at then
       raise exception '不允許修改此欄位';
     end if;
   end if;
@@ -71,6 +73,44 @@ $$;
 create trigger trg_profiles_protect_server_fields
   before update on public.profiles
   for each row execute function public.protect_profile_server_fields();
+
+-- 共用：created_at 守衛（F-05／N-01）——沒有專屬欄位守衛的表
+--（user_preferences、0002 的四張集合表）共用本函數：非 service_role
+-- 改動 created_at 即明確拒絕（防偽造建立時間），不再靜默還原。
+-- 注意：本函數只覆蓋 UPDATE 的改動；INSERT 時自帶 created_at 由
+-- force_created_at_now（見下方，F-25）強制覆寫為 now()，不在此限。
+create or replace function public.protect_created_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user <> 'service_role' then
+    if new.created_at is distinct from old.created_at then
+      raise exception '不允許修改此欄位';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+-- 共用：INSERT 時強制以伺服器時間寫入 created_at（F-25，P1）——
+-- created_at 是伺服器端產生的中繼資料，各表皆為 default now()，客戶端
+-- 本不應提供；非 service_role 自帶 created_at（過去或未來日期）一律
+-- 覆寫為 now()，不再採信客戶端值（公開列表按 created_at desc 排序，
+-- 未來日期帖經發布後即永久置頂；其餘表亦有時序／佇列插隊風險）。
+-- service_role 豁免：夾具／管理匯入／匿名化流程保留控制權。
+-- 注意：本函數只覆蓋 INSERT；UPDATE 的改動仍由 protect_created_at 明確拒絕（F-05）。
+create or replace function public.force_created_at_now()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user <> 'service_role' then
+    new.created_at := now();
+  end if;
+  return new;
+end;
+$$;
 
 alter table public.profiles enable row level security;
 
@@ -117,6 +157,13 @@ create policy "preferences 只能改自己的列"
   on public.user_preferences for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- N-01（第 6 輪第二輪，P2）：user_preferences 的 created_at 亦不可改
+--（F-05 類別；本表先前無任何守衛，審查員另發現此處同樣可改）。
+-- 本表無專屬欄位守衛，故掛共用 protect_created_at（見上方）。
+create trigger trg_user_preferences_protect_created_at
+  before update on public.user_preferences
+  for each row execute function public.protect_created_at();
 
 -- ------------------------------------------------------------
 -- 註冊觸發器：Auth 註冊成功時自動建立 profiles 與 user_preferences

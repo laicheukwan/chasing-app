@@ -23,9 +23,24 @@ grant usage on schema storage to anon, authenticated, service_role;
 grant select on all tables in schema public to anon;
 grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
 
--- storage 表：同上（頭像公開可讀、自己的資料夾可寫，皆由 RLS 再把關）
+-- messages 直接讀取收回（F-08，D005）：V0.2 沒有任何功能經 API 讀 messages
+--（前端尚未接 Supabase，真人對話屬 V0.3），直接查表不可得；寫入
+--（不帶 RETURNING 的 INSERT）仍保留，RLS 與守衛繼續把關——但注意：
+-- UPDATE 標已讀因 PostgreSQL 要求 SELECT 權限而同被 42501 拒絕
+--（見 dbtest/round6-results.md 第二輪 F-24，已知限制，V0.3 由 Edge Function 負責）。
+-- 注意：guard_message_limit 觸發器內部會讀 messages 計數，已改為
+-- SECURITY DEFINER（見 0003），收回 SELECT 後寫入路徑不受影響。
+-- N-02（第 6 輪第二輪，縱深防禦）：anon 的 SELECT 一併收回——anon 經 RLS
+-- 查 messages 恆為 0 列，本就無洩漏，收回零功能影響（V0.2 無前端讀訊息），
+-- 防日後政策誤改開口；收回後 anon 查 messages 報 42501。
+revoke select on public.messages from authenticated;
+revoke select on public.messages from anon;
+
+-- storage 表：最小權限——只需 storage.objects 寫入（F-07）；
+-- storage.buckets 只讀，登入者不可自建 bucket 繞過 avatars 的限制。
 grant select on all tables in schema storage to anon;
-grant select, insert, update, delete on all tables in schema storage to authenticated, service_role;
+grant select, insert, update, delete on storage.objects to authenticated, service_role;
+grant select on storage.buckets to authenticated, service_role;
 
 -- 序列（目前皆為 uuid、尚無序列；先授權，後續表若用序列不需再補檔）
 grant usage, select on all sequences in schema public to anon, authenticated, service_role;
@@ -45,11 +60,7 @@ alter default privileges in schema public
   grant usage, select on sequences to anon, authenticated, service_role;
 alter default privileges in schema public
   grant execute on functions to anon, authenticated, service_role;
-alter default privileges in schema storage
-  grant select on tables to anon;
-alter default privileges in schema storage
-  grant select, insert, update, delete on tables to authenticated, service_role;
-alter default privileges in schema storage
-  grant usage, select on sequences to anon, authenticated, service_role;
-alter default privileges in schema storage
-  grant execute on functions to anon, authenticated, service_role;
+
+-- 注意（F-07）：storage 的 alter default privileges 已刪除——未來 storage
+-- 新表不自動授權，改由新增該表的 migration 顯式授權；public schema
+-- 預設授權保留（F-11 已定案的流程規範，不擅自收緊）。

@@ -93,3 +93,50 @@ create policy "fanclubs 只能讀寫自己的列"
   on public.user_fanclubs for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- ------------------------------------------------------------
+-- N-01（第 6 輪第二輪，P2）：四張集合表皆有 created_at＋使用者 for all
+-- UPDATE 政策，且先前無任何守衛——同 F-05 類別，使用者可偽造自己集合資料的
+-- created_at。比照 F-05 掛共用 protect_created_at（0001）：改動即明確拒絕；
+-- 正常關注／收藏／行程寫入不受影響；service_role 不受限。
+-- ------------------------------------------------------------
+create trigger trg_user_follows_protect_created_at
+  before update on public.user_follows
+  for each row execute function public.protect_created_at();
+
+create trigger trg_user_favorites_protect_created_at
+  before update on public.user_favorites
+  for each row execute function public.protect_created_at();
+
+create trigger trg_user_events_protect_created_at
+  before update on public.user_events
+  for each row execute function public.protect_created_at();
+
+create trigger trg_user_fanclubs_protect_created_at
+  before update on public.user_fanclubs
+  for each row execute function public.protect_created_at();
+
+-- ------------------------------------------------------------
+-- F-25（第 6 輪第三輪，P1）：四張集合表 INSERT 自帶 created_at 可偽造——
+-- 與已定 P1 的 F-05（UPDATE 偽造 created_at）同一利用向量。比照修法：
+-- INSERT 分支強制覆寫為 now()（非明確拒絕；created_at 是伺服器端產生的
+-- 中繼資料，客戶端本不應提供；覆寫是標準伺服器端正規化），只對非
+-- service_role 覆寫，service_role 豁免。共用 force_created_at_now（0001）。
+-- profiles／user_preferences／notifications／audit_log／claim_codes 無
+-- 使用者 INSERT 路徑，不在本修復範圍。
+-- ------------------------------------------------------------
+create trigger trg_user_follows_force_created_at
+  before insert on public.user_follows
+  for each row execute function public.force_created_at_now();
+
+create trigger trg_user_favorites_force_created_at
+  before insert on public.user_favorites
+  for each row execute function public.force_created_at_now();
+
+create trigger trg_user_events_force_created_at
+  before insert on public.user_events
+  for each row execute function public.force_created_at_now();
+
+create trigger trg_user_fanclubs_force_created_at
+  before insert on public.user_fanclubs
+  for each row execute function public.force_created_at_now();

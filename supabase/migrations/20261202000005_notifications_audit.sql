@@ -50,9 +50,11 @@ as $$
 begin
   if current_user <> 'service_role' then
     -- S2：改動受保護欄位時明確拒絕，不再靜默還原為舊值。
+    -- F-05：created_at 亦不可改（防偽造通知時間順序）。
     if new.user_id is distinct from old.user_id
       or new.type is distinct from old.type
-      or new.ref_id is distinct from old.ref_id then
+      or new.ref_id is distinct from old.ref_id
+      or new.created_at is distinct from old.created_at then
       raise exception '不允許修改此欄位';
     end if;
   end if;

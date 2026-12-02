@@ -1,0 +1,53 @@
+-- 02-s0-l4-avatar-cleanup.sql — S0-L4 頭像清理驗證測試草稿
+-- 狀態：DRAFT（2026-12-02，未執行）。前置：遠端 0001–0008 已套用；delete-account Edge Function 已部署（含 S0-L4 驗證＋重試）。
+-- 對象：頭像檔案刪檔成功驗證、失敗重試、誤刪他人文件拒絕。
+-- 測試帳號：專用測試郵箱建立的測試帳號 A、B（絕不用真實使用者資料）；<JWT_A>／<JWT_B> 於執行時換成測試帳號登入後取得的 access_token。
+-- 注意：Storage 檔案本體的刪／列操作經 Storage API（curl 範本）；storage.objects 資料列的檢查可用 SQL 唯讀查詢。
+-- 專案 URL：https://arzmicnoslhdjmhpfjqk.supabase.co
+-- publishable key（公開金鑰）：sb_publishable_2c4bJFdhxApyIerjejRJHA_5JKnwi2-
+-- bucket：avatars；路徑格式：avatars/<user_id>/avatar.jpg（實際檔名以測試上傳時為準）。
+
+-- ============ 案例 V-B01：刪檔成功驗證 ============
+-- 步驟：
+--  1. 測試帳號 A 上傳一張頭像（512KB 內、image/jpeg 或 png 或 webp），取得 Storage 路徑。
+--  2. 呼叫 delete-account 刪除 A 的帳號。
+--  3. 以 Storage API 列出 avatars/<USER_A_ID>/ 下物件，預期：空（刪後以 list 驗證通過）。
+-- curl 範本（列出 A 的頭像前綴；執行時把 <USER_A_ID> 換成 A 的 UUID，<SERVICE_ROLE_JWT> 換成測試用 service_role JWT——僅測試環境使用，絕不寫入檔案）：
+-- curl -s -X POST "https://arzmicnoslhdjmhpfjqk.supabase.co/storage/v1/object/list/avatars" \
+--   -H "apikey: sb_publishable_2c4bJFdhxApyIerjejRJHA_5JKnwi2-" -H "Authorization: Bearer <SERVICE_ROLE_JWT>" \
+--   -H "Content-Type: application/json" -d '{"prefix":"<USER_A_ID>/"}'
+--  4. storage.objects 資料列檢查（唯讀，Dashboard SQL Editor）：
+-- select count(*) as avatar_rows_left from storage.objects where bucket_id = 'avatars' and name like '<USER_A_ID>/%';  -- 預期 0
+
+-- ============ 案例 V-B02：刪檔失敗重試 ============
+-- 步驟：
+--  1. 測試帳號 A 上傳頭像；模擬刪檔失敗（例如測試環境暫時阻斷 Storage API，或以測試樁讓第一次刪除失敗——模擬方式由階段 B 實作時定案）。
+--  2. 呼叫 delete-account，預期：Edge Function 重試一次；仍失敗則回 AVATAR_DELETE_FAILED，前端顯示「帳號已刪除，頭像檔案將由管理員清理」。
+--  3. 預期：帳號已刪除（Auth 帳號不在），刪除狀態記為 avatar_pending_manual；audit_log 有一筆頭像清理失敗紀錄（含假名化識別碼、失敗原因、待清理路徑前綴）。
+--  4. 管理員按 A02-EDGE-FUNCTION.md §2.5 人工清理方案，在 Dashboard → Storage → avatars bucket 手動刪除殘留檔案；清理後補一筆 avatar_manual_cleanup 稽核。
+--  5. 再次 list 驗證，預期：空；storage.objects 檢查預期 0。
+-- select count(*) as avatar_rows_left from storage.objects where bucket_id = 'avatars' and name like '<USER_A_ID>/%';  -- 預期 0（人工清理後）
+
+-- ============ 案例 V-B03：誤刪他人文件拒絕 ============
+-- 步驟：
+--  1. 測試帳號 A、B 各上傳一張頭像。
+--  2. 刪除 A 的帳號（Edge Function 只能刪 avatars/<USER_A_ID>/ 前綴，路徑由伺服器端從 JWT 派生，禁止依照使用者任意提供的路徑執行刪除）。
+--  3. 驗證 B 的頭像仍在：列出 avatars/<USER_B_ID>/，預期：B 的檔案仍在；storage.objects 檢查預期 1。
+-- select count(*) as b_avatar_intact from storage.objects where bucket_id = 'avatars' and name like '<USER_B_ID>/%';  -- 預期 1
+--  4. 嘗試以 A 的 JWT（刪除前）呼叫 Storage API 刪除 B 的頭像檔案，預期：被拒（403 或路徑前綴不符拒絕）。
+-- curl 範本（預期：403／拒絕；執行時把 <USER_B_ID> 換成 B 的 UUID）：
+-- curl -s -X DELETE "https://arzmicnoslhdjmhpfjqk.supabase.co/storage/v1/object/avatars/<USER_B_ID>/avatar.jpg" \
+--   -H "apikey: sb_publishable_2c4bJFdhxApyIerjejRJHA_5JKnwi2-" -H "Authorization: Bearer <JWT_A>"
+--  5. 嘗試以任意路徑呼叫 delete-account（例如前端傳入 user_id／路徑參數指向 B），預期：Edge Function 忽略前端傳入的路徑／user_id，以 JWT 的 sub 為準；B 的頭像不受影響。
+
+-- ============ 案例 V-B04：孤兒文件可被發現 ============
+-- 步驟：
+--  1. 故意製造一筆孤兒檔案（例如 V-B02 模擬失敗後未人工清理的殘留檔案）。
+--  2. 以 service_role 列出 avatars bucket 內無對應 auth.users 列的物件前綴（唯讀檢查，執行時把查詢條件換成實際測試帳號範圍）：
+-- select distinct split_part(name, '/', 1) as orphan_prefix from storage.objects
+--   where bucket_id = 'avatars'
+--   and split_part(name, '/', 1) not in (select id::text from auth.users);
+--     預期：孤兒前綴可被列出（含 V-B02 的殘留前綴）；清理後再次執行，預期：空。
+--  3. 預期：audit_log 中有對應的 AVATAR_DELETE_FAILED／avatar_manual_cleanup 紀錄可供追溯。
+
+-- 驗收標準：V-B01～V-B04 全部符合預期，才算通過；誤刪他人文件測試必須為拒絕，否則視為 P0 缺陷，立即停下處理。

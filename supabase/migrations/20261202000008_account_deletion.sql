@@ -130,6 +130,65 @@ revoke execute on function public.redact_pii(text) from public, anon, authentica
 grant execute on function public.redact_pii(text) to service_role;
 
 -- ------------------------------------------------------------
+-- 寫入時聯絡方式遮罩（F-08，D005；S0-L2 自動遮罩）
+-- posts／reviews／profiles 的公開欄位在寫入時即以 redact_pii 遮罩手機／郵箱，
+-- 原文不進資料庫；前端遮罩不再是唯一防線。
+-- 限制（best-effort，與 redact_pii 相同）：只處理連續數字的手機
+-- （中／台／港）與郵箱；帶空格或橫線的手機、微信號、QQ 號、姓名等
+-- 不在範圍，不得對外宣稱已完全消除聯絡方式。
+-- 本函數為 SECURITY DEFINER：redact_pii 只授權 service_role，
+-- 一般使用者寫入時觸發器須以函數擁有者身份呼叫遮罩，否則寫入會
+-- 因權限不足失敗；函數只轉換當筆 NEW 的文字欄位、不讀任何資料，
+-- 直接呼叫時 NEW 為 NULL 即原樣回傳 NULL，不洩漏資料（見測試 G-12）。
+-- search_path 鎖定，避免搜尋路徑劫持。
+-- 注意：本函數須保留 EXECUTE 授權（0007 預設授權）：觸發器函數須由
+-- 觸發使用者持有 EXECUTE，收回會導致寫入失敗（F-11 流程規範）。
+-- ------------------------------------------------------------
+create or replace function public.mask_contact_on_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- NULL 保持 NULL：redact_pii 會把 NULL 轉為空字串，須先判斷。
+  if tg_table_name = 'posts' then
+    -- F-22（第 6 輪第二輪，P2）：title 亦為公開欄位，先前只遮罩 body／venue／
+    -- meet_where／meet_time，標題含手機號會原文存入、公開可讀；此處補上。
+    if new.title is not null then new.title := public.redact_pii(new.title); end if;
+    if new.body is not null then new.body := public.redact_pii(new.body); end if;
+    if new.venue is not null then new.venue := public.redact_pii(new.venue); end if;
+    if new.meet_where is not null then new.meet_where := public.redact_pii(new.meet_where); end if;
+    if new.meet_time is not null then new.meet_time := public.redact_pii(new.meet_time); end if;
+  elsif tg_table_name = 'reviews' then
+    if new.body is not null then new.body := public.redact_pii(new.body); end if;
+  elsif tg_table_name = 'profiles' then
+    -- F-23（第 6 輪第二輪，P2）：profiles 為公開可讀（select 政策 using (true)），
+    -- bio／nickname 是公開自由文字欄位，寫入時同以 redact_pii 遮罩。
+    -- 依據：已批准的 F-08「公開 posts、reviews 等欄位須有伺服器端防洩漏措施」
+    -- 中的「等欄位」涵蓋其他公開自由文字欄位；此為協調員依該決策所做的
+    -- 實施決定（見 dbtest/round6-results.md 第二輪章節），供用戶最終確認。
+    if new.nickname is not null then new.nickname := public.redact_pii(new.nickname); end if;
+    if new.bio is not null then new.bio := public.redact_pii(new.bio); end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_posts_mask_contact
+  before insert or update on public.posts
+  for each row execute function public.mask_contact_on_write();
+
+create trigger trg_reviews_mask_contact
+  before insert or update on public.reviews
+  for each row execute function public.mask_contact_on_write();
+
+-- F-23：profiles 公開可讀，bio／nickname 寫入時遮罩聯絡方式（見上方函數註解）。
+create trigger trg_profiles_mask_contact
+  before insert or update on public.profiles
+  for each row execute function public.mask_contact_on_write();
+
+-- ------------------------------------------------------------
 -- anonymize_user：帳號刪除／匿名化函數（S0 核心）
 -- 只能由 service_role 執行；A02 的 Edge Function 持 service_role
 -- 金鑰呼叫，呼叫前須先完成使用者身份再驗證（見 T-V02-03）。
