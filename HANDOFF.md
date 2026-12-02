@@ -29,24 +29,25 @@
 - 2026-12-02 06:29：主對話實測（決定性）——雲端出口網路攔截 Postgres 連線：直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。2026-12-02 18:04 用戶已重設資料庫密碼，先前兩組密碼均已失效、不得再使用；新密碼由用戶自行保管。雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是使用者 Mac（已登入 CLI、直連 Postgres 正常），以重設後的新密碼重試 REMOTE_APPLY.md 第 3–5 步。禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
 - 2026-12-02 夜間任務後續：第 5 輪 migration 安全審查完成（0001–0008 全檔 1,290 行＋物件計數複驗；委派審查員完整報告 22:39 送達）。**更正：先前自查結論「P0 缺陷 0 項」是錯的——審查員報告指出 1 項 P0、7 項 P1、12 項 P2、另 4 項待驗證（見 TEST_PLAN.md T-REV-01～20）。P0 為 F-01：M1／S11 修復不完整，`contact_revealed_at` 可經 UPDATE 由任一參與方偽造（INSERT 已擋、UPDATE 漏了）；已就地修正於 0003（UPDATE 分支加入改動即拒絕的檢查，附繁體中文註解；新 blob SHA `ca5d8e55…7688`），重跑測試 BLOCKED（本地測試庫已消失，待環境重建後補 R-65 及相關回歸）。P1 七項（F-02 conversations 新增不驗 owner／帖子狀態、F-03 pending 對話可發訊息、F-04 已發布帖子內容可自由改、F-05 created_at 可改寫、F-06 reports 可偽造處理狀態、F-07 storage 授權過寬、F-08 D005 API 層未實現）皆附確切修復 SQL 記入 TEST_PLAN.md；其中 F-04 涉及產品決策（已發布帖子錯字修正流程）、F-08 涉及架構定案（D005 API 層遮罩），其餘待測試環境重建後同批修復並重跑測試，V0.3 發訊息功能上線前必須修復。P2 十二項（F-09～F-20）記錄待辦；V-01～V-04 待驗證（F-15／V-01／V-03 已列入 REMOTE_APPLY.md 套用後唯讀核查清單；V-02 待 A02 階段確認）。ROLLBACK.md 兩處不準確亦已修正（F-16：§2.1「先跑 0007 會報錯」不成立、§6.2 不存在的 `trg_user_follows_updated_at`）。物件計數全數一致（表 14、政策 32、觸發器 17、函數 11、索引 18、外鍵 25）。夜間任務文件推送情形：僅 ROLLBACK.md 修正 d9b543d 已上分支；其餘 13 個文件（REMOTE_APPLY.md、ROLLBACK.md 第二次補充、HANDOFF.md、TODO_LIST.md、TEST_PLAN.md、ARCHITECTURE.md、AGENTS.md、DECISIONS.md、A02-EDGE-FUNCTION.md、dbtest/08-remote-acceptance.sql、MAC-CLEANUP-PLAN.md、CHANGELOG.md、supabase/migrations/20261202000003_posts_conversations.sql F-01 修正）已在雲端工作區備妥，但推送確認卡在 180 秒內未獲批准而逾時未落地——推送批次已停止，待使用者醒後批准重推。
 - 2026-12-02：V02-SEC-06 階段 A 完成（分支 head 2f3e12b7，Wave 2 推送 39 個檔案）：十項正式決策全部寫入 DECISIONS.md 並標記 APPROVED；測試環境重建為 PostgreSQL 17.12（見 TEST-ENV-README.md、dbtest/rebuild-pg17.sh）；F-01（P0）＋F-02～F-08（P1）全部修復並重跑驗證，第二輪 F-21–F-24、N-01、N-02 修復並經獨立審查驗證，第三輪 F-25（P1，INSERT 自帶 created_at 可偽造）修復並經獨立審查驗證結案；完整基線 126／126 PASS（RLS 54、授權 9、S0 9、S2 15、第 6 輪 R 15／G 5、第二輪 R 5／G 2、第三輪 R 12，並行 C3 通過），證據 dbtest/round6c-final.log；獨立安全審查結論：通過；唯一新發現 N-06（P3，user_preferences 註解不準確＋未掛覆寫觸發器，實務不可利用）登記待辦（TEST_PLAN.md T-REV-21），下批順手處理。瀏覽器測試 T-A06-01／02／04 本輪 NOT RUN（前端未改）；遠端仍為空庫，套用 0001–0008 待使用者以重設後的新密碼執行 link→備份→dry-run 後批准。
+- 2026-12-02：V02-SEC-06 階段 B 完成（合併，本機驗證；待協調員推送）：B01 假名化（migration 0009，B01-01～14 39／39 PASS）；B02＋B03 刪除狀態機（migration 0010＋delete-account Edge Function，B02-01～21 21／23 PASS，2 項為既有跨套件順序問題，單獨重跑 13 套件時皆 PASS）；B04 90 天保留（migration 0011，B04-01～29 29／29＋PAR-01／02 2／2 PASS；覆核上限 365 天）；B05 快照欄位（migration 0012，B05-01～19 19／19 PASS；snapshot_taken_at 例外）；B07 就地修 0001／0003／0004（F-09／F-10／F-14／F-18，B07 28／28＋PAR-01 PASS；F-14 上限 posts 35／reports 10／conversations 15 待產品確認）；F-23＋B06（F23-01～36＋LIM-01／02＋B06-01～05 43／43 PASS；F-23 已獲使用者批准，附五項補充要求）；R-52／R-82／R-102 測試期望更新、R-85 預期改為實測 16 個 SECURITY DEFINER。最終完整回歸 test_results 305／307 PASS（基線 126／126；證據 dbtest/stage-b/final-rebuild.log，隔離庫 chasing_test_final，PostgreSQL 17.12）。物件計數（0001–0012 全量重建實測）：表 18、政策 34（30 public＋4 storage）、觸發器 60 distinct（85 event 列）、函數 40、索引 49、外鍵 29、SECURITY DEFINER 16。遠端套用改為 0001–0012，正式套用仍待使用者批准（見下方「剩餘阻斷項」）。
 - 2026-12-02：V02-SEC-06 決策批准：使用者正式批准十項決策（S0-L1～S0-L6 帳號匿名化設計限制、F-04 已發布帖子改後重審、F-08 聯絡方式遮罩架構、F-17 收藏活動快照、F-19 受邀內測獨立 invites 表），狀態 APPROVED，分支 HEAD bbf62d0b；三層品質控制制度寫入 AGENTS.md。階段 A（F-04、F-08 入口封閉修復）進行中，階段 B（S0-L3、S0-L4、S0-L5、S0-L6、F-17）及 V0.3（F-08 完整 Edge Function、F-19 invites 表）未實作。決策內容見 DECISIONS.md。
 - 2026-12-01：清除演示數據上線（main ebedf6a）；文字版 logo、分享標題、麵包屑清理上線。
 
 ## 正在執行的任務
 
-- A01：後端基礎設施（migration 0001–0008 已建並推分支，本機驗證通過；遠端套用狀態 READY FOR REMOTE，待使用者明確批准後執行）。
+- A01：後端基礎設施（migration 0001–0012 已建，階段 B 完成，待推送；本機驗證通過；遠端套用狀態：尚未批准，待使用者執行 dry-run 後明確批准）。
 - A06：安全及驗收（本機修復、瀏覽器測試、S2 回歸、離線測試完成；RLS 測試本機完成；跨設備測試待遠端專案套用後執行）。
 
-## 遠端套用狀態：前置核實完成，待使用者執行 dry-run（原則上已批准套用，dry-run 後停下等最終執行確認）
+## 遠端套用狀態：前置核實完成，待使用者執行 dry-run（尚未批准；dry-run 後停下等最終執行確認）
 
-- 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）。
-- 預檢結果（2026-12-02，第四批）：git ls-remote 核實分支 head 8661487、main c8bc2b1；遠端專案可達（/auth/v1/health 200，GoTrue v2.199.0；publishable key 有效）；14 張預期表經 Data API 逐一查詢全回 404 PGRST205，Storage bucket 列表回空陣列；唯讀管理端查詢包（Q1–Q6）已備妥，待使用者在 Dashboard SQL Editor 執行後回報（公開探針不能單獨證實空庫）；本機 stub PostgreSQL 16 已依序套用 0001–0008 全數成功（重驗 87 項全過：RLS 54、授權 9、S0 9、S2 15）；備份還原演練成功；Mac 版 CLI 指引見 supabase/REMOTE_APPLY.md。使用者 Mac 的 Supabase CLI v3.5.0 已安裝並登入，dry-run 從 link 開始。
+- 待套用 migration：0001–0012 共 12 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後）。
+- 預檢結果（2026-12-02，第四批；階段 B 更新）：git ls-remote 核實分支 head 8661487、main c8bc2b1；遠端專案可達（/auth/v1/health 200，GoTrue v2.199.0；publishable key 有效）；14 張預期表經 Data API 逐一查詢全回 404 PGRST205，Storage bucket 列表回空陣列（第四批時範圍為 0001–0008；階段 B 後預期表為 18 張，套用後須按 18 張核對）；唯讀管理端查詢包（Q1–Q6）已備妥，待使用者在 Dashboard SQL Editor 執行後回報（公開探針不能單獨證實空庫）；本機 PostgreSQL 17.12 已依序套用 0001–0012 全數成功（階段 B 最終完整回歸 test_results 305／307 PASS，2 項為既有跨套件順序問題，見 TEST_PLAN.md）；備份還原演練成功；Mac 版 CLI 指引見 supabase/REMOTE_APPLY.md。使用者 Mac 的 Supabase CLI v3.5.0 已安裝並登入，dry-run 從 link 開始。
 - 風險：免費版無自動備份／PITR，套用前須先 pg_dump 備份（見 ROLLBACK.md）；32 條 CREATE POLICY 與觸發器無 IF NOT EXISTS，整檔重跑會報 42710，失敗時以前向修復 migration 處理、不要整檔重跑；0008 的 anonymize_user 只能由 service_role JWT 呼叫，遠端驗證須經 A02 Edge Function（T-S0-02 仍 BLOCKED）。
 - 阻斷（2026-12-02 第五批，06:29 更新；2026-12-02 18:04 用戶已重設資料庫密碼，先前兩組密碼均已失效）：Mac 的 `link` 因資料庫密碼驗證失敗而卡住。請以重設後的新密碼重試 REMOTE_APPLY.md 第 3–5 步。雲端無法代跑：出口網路攔截 Postgres 連線（5432／6543 皆收到非 TLS 回應，pg_dump 報 `received invalid response to SSL negotiation`；HTTPS 443 正常），雲端 CLI 未登入（`link` 先報 `Access token not provided`），且雲端無合規密碼輸入途徑；第二組密碼在雲端從未到達驗證階段（連線在認證前就斷了），不能說它對或錯。禁止繞過攔截（隧道、降級 TLS 皆不准）。
 
 ## 遠端套用後驗證清單（批准後執行，本輪不執行）
 
-- 核對全部預期資料表（14 張）、索引、函數（set_updated_at、is_admin、handle_new_user、protect_profile_server_fields、guard_post_status、guard_conversation_status、protect_message_fields、guard_message_limit、protect_notification_fields、anonymize_user）、觸發器及 RLS（皆啟用）。
+- 核對全部預期資料表（18 張）、索引、函數（SECURITY DEFINER 16 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job；另 set_updated_at、is_admin、handle_new_user、protect_profile_server_fields、guard_post_status、guard_conversation_status、protect_message_fields、guard_message_limit、protect_notification_fields、anonymize_user）、觸發器及 RLS（皆啟用）。
 - 驗證 avatars bucket、512 KB 限制及圖片格式限制（image/jpeg、png、webp）。
 - 使用匿名角色及兩個獨立普通測試帳號進行越權讀寫測試（對應本機 R-01～R-55 的等效驗證）。
 - 驗證私人資料隔離、訊息欄位保護及並行訊息上限（第 11 條被拒；雙人同時發送不繞過）。
@@ -62,15 +63,15 @@
 
 ## 下一步任務 ID
 
-- 使用者在自己的 Mac 上用重設後的新密碼（2026-12-02 18:04 已重設，先前密碼均已失效）重試 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run）→ 回報 dry-run 輸出與管理端查詢 Q1–Q6 結果 → 助理確認後給出真正套用指令 → 套用 0001–0008 至 chasing-dev → 執行上方「遠端套用後驗證清單」→ T-V02-01～13、T-S0-02 更新實際狀態。雲端不執行備份／dry-run／套用（出口攔截＋未登入＋無合規密碼輸入途徑）。
-- V02-SEC-06 階段 A：修復 F-01～F-08（F-04 改後轉 pending 重審、F-08 封閉 messages 直接存取入口），獨立審查＋回歸測試（見 TEST_PLAN.md T-REV-01～20；三層品質控制制度見 AGENTS.md）；階段 B：S0-L3 假名化、S0-L4／S0-L5（A02）、S0-L6 90 天保留機制、F-17 快照欄位；階段 C：S0-L1 完整申訴介面、S0-L2 人工覆核機制；V0.3：F-08 完整訊息 Edge Function、F-19 獨立 invites 表。
+- 使用者在自己的 Mac 上用重設後的新密碼（2026-12-02 18:04 已重設，先前密碼均已失效）重試 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run）→ 回報 dry-run 輸出與管理端查詢 Q1–Q6 結果 → 助理確認後給出真正套用指令 → 套用 0001–0012 至 chasing-dev → 執行上方「遠端套用後驗證清單」→ T-V02-01～13、T-S0-02 更新實際狀態。雲端不執行備份／dry-run／套用（出口攔截＋未登入＋無合規密碼輸入途徑）。
+- V02-SEC-06 階段 A：修復 F-01～F-08（F-04 改後轉 pending 重審、F-08 封閉 messages 直接存取入口），獨立審查＋回歸測試（見 TEST_PLAN.md T-REV-01～20；三層品質控制制度見 AGENTS.md）——已完成；階段 B：S0-L3 假名化、S0-L4／S0-L5（A02）、S0-L6 90 天保留機制、F-17 快照欄位、F-09／F-10／F-14／F-18、F-23／B06——已完成（最終完整回歸 305／307 PASS）；階段 C：S0-L1 完整申訴介面、S0-L2 人工覆核機制；V0.3：F-08 完整訊息 Edge Function、F-19 獨立 invites 表。
 - 批准後才開始 A02（帳號系統，含 Edge Function 串接 anonymize_user）；A02 前置決策 S0／S2 已定案（D013／D014），無需再問。
 - A03（個人資料雲端化）、A04（跨設備同步）、A05（郵件服務，Resend 階段一測試）依序執行。
 - V0.2 驗收通過前，不得進入 V0.3。
 
 ## 剩餘阻斷項
 
-- 遠端 migration 套用：原則上已批准；待使用者執行管理端查詢 Q1–Q6 與 dry-run 後回報，dry-run 通過且助理確認後才執行真正套用（指引見 supabase/REMOTE_APPLY.md；私密金鑰不經聊天傳遞）。
+- 遠端 migration 套用：**尚未批准**。2026-12-02 部署順序已調整：先完成階段 B 資料庫工作再整理最終 migration 清單；正式套用須使用者另行批准（先前「原則上已批准」的說法已失效，不得據此執行）。待使用者執行管理端查詢 Q1–Q6 與 dry-run 後回報，dry-run 通過且助理確認、使用者正式批准後才執行真正套用（指引見 supabase/REMOTE_APPLY.md；私密金鑰不經聊天傳遞）。
 - Supabase CLI：使用者 Mac 已安裝 v3.5.0 並登入；link 尚未執行。
 - SMTP 供應商已選 Resend Free（D016）：待使用者完成註冊、建 Sending access API key、在 Supabase 填 SMTP（階段一用 onboarding@resend.dev 只寄本人）並發驗證信＋重設密碼信各一封；網域驗證為第二階段，待網域確定後再做。未完成真實郵件驗證前，A05 及 T-V02-13 維持 BLOCKED。
 - 關注藝人是否本地保存、文字版 logo 不滿意之處、競品對標 8 方向選哪幾個：待使用者決定（見 TODO_LIST.md 開放項）。

@@ -1,6 +1,6 @@
 # STAGE-B-PREP.md — 階段 B 準備總檔（V0.2 後續任務）
 
-> 狀態：準備文件（2026-12-02）。只做技術方案及測試準備，**不實作、不寫 migration、不寫 Edge Function 程式碼、不推送 GitHub、不碰 main**。階段 B 實作開始前，須由使用者批准本文件的方案（或修訂版）。
+> 狀態：階段 B 已授權實作（使用者 2026-12-02 19:04 批准 B01–B07；原「只做技術方案及測試準備、不實作」限制已失效）。本文件為階段 B 準備總檔，實作、migration、Edge Function 程式碼及 GitHub 推送按階段 B 授權進行；不碰 main。正式遠端 migration 仍須使用者另行批准。
 >
 > 範圍：S0-L6（90 天保留期限）、F-17（收藏活動快照）、F-19（invites 表架構摘要）、帳號及雲端同步驗收準備（T-V02-01～13）。S0-L3／L4／L5 的 Edge Function 需求見 A02-EDGE-FUNCTION.md §2.5～2.7。階段 C（V0.3 完整訊息 Edge Function、受邀社群及 invites 表完整流程、完整社群審核與隱私申訴介面、V0.4）只記錄於 §5，不準備實作細節。
 
@@ -45,11 +45,11 @@ Supabase 免費版無內建排程（pg_cron／Scheduled Functions 須付費方�
   4. 誤刪防護：dry-run 須能證明清理條件未命中業務資料（抽查：業務表筆數在清理前後不變；備份不受影響）。
 - 首次正式清理前，須在本機測試庫以複製資料完整跑一次 dry-run＋執行＋還原演練；遠端首次清理須先 pg_dump 備份（見 ROLLBACK.md）。
 
-### 1.5 待確認事項（階段 B 實作時）
+### 1.5 待確認事項（階段 B 實作時）【階段 B 已定案，見 §6 第 5 項】
 
-- 例外保留記錄存放在哪裡（建議：audit_log 內以 `retention_exception` 動作記錄，或獨立小表；須定案，不新增表者須說明查詢方式）。
-- 90 天起算點：以紀錄建立日（created_at）為準，抑或以事件結束日為準（例如爭議結案日）——建議一般日誌用建立日，例外保留用解除條件到期日。
-- 方案 A 的觸發鑑權方式（密鑰放 GitHub Actions Secrets 抑或 Supabase Secrets）及失敗告警渠道（無人值守時，誰收到通知）。
+- 例外保留記錄存放在哪裡（建議：audit_log 內以 `retention_exception` 動作記錄，或獨立小表；須定案，不新增表者須說明查詢方式）。→ **已定案（B04，migration 0011）：獨立表 `retention_exceptions`；例外建立／更新／解除另寫最小內容稽核列（`retention_exception_created`／`_updated`／`_released`）。**
+- 90 天起算點：以紀錄建立日（created_at）為準，抑或以事件結束日為準（例如爭議結案日）——建議一般日誌用建立日，例外保留用解除條件到期日。→ **已定案：一般日誌以 `created_at` 起算（第 90 天保留、第 91 天刪除）；覆核上限為建立日＋365 天（協調員定案）。**
+- 方案 A 的觸發鑑權方式（密鑰放 GitHub Actions Secrets 抑或 Supabase Secrets）及失敗告警渠道（無人值守時，誰收到通知）。→ **未定案：清理函數 `cleanup_audit_logs` 本身已實作（SECURITY DEFINER、service_role 專用、dry-run 預設 true），由管理員手動呼叫或後續排程觸發；觸發方式與告警渠道待 A02／營運定案。**
 
 ## 2. F-17：收藏活動快照 schema 設計（D008 落實）
 
@@ -106,11 +106,11 @@ Supabase 免費版無內建排程（pg_cron／Scheduled Functions 須付費方�
 - **回滾方式**：0009 的反向操作為 `ALTER TABLE user_favorites DROP COLUMN` 各快照欄位（須先確認無程式依賴快照欄位）；回滾不恢復被 DROP 的快照資料（回滾前須先備份，見 ROLLBACK.md）；回滾後 T-V02-06 回到未通過狀態，須在 TEST_PLAN.md 標記。
 - **不建立 migration 檔案**：本輪只寫設計，0009 檔案由階段 B 實作時建立。
 
-### 2.6 待確認事項（階段 B 實作時）
+### 2.6 待確認事項（階段 B 實作時）【階段 B 已定案，見 §6 第 6 項】
 
-- snapshot_starts_at 換算規則：date＋time 皆有時以何時區換算（建議 Asia/Seoul 活動當地時間存入 timestamptz，顯示時再轉 CST；time 為「未公布」時一律 NULL）。
-- 狀態更新的觸發點：每小時抓取流程是否直接寫資料庫（須 service_role，不可經前端），或由獨立 Edge Function 執行。
-- 快照欄位 UPDATE 守衛的實作方式：RLS 政策抑或觸發器（風格須與 D014 一致：明確拒絕，不靜默還原）。
+- snapshot_starts_at 換算規則：date＋time 皆有時以何時區換算（建議 Asia/Seoul 活動當地時間存入 timestamptz，顯示時再轉 CST；time 為「未公布」時一律 NULL）。→ **已定案：純 HH:MM 時間以 Asia/Seoul（KST）轉換，否則為 NULL、原文存 `snapshot_date_text`。**
+- 狀態更新的觸發點：每小時抓取流程是否直接寫資料庫（須 service_role，不可經前端），或由獨立 Edge Function 執行。→ **已定案：每小時抓取流程（A03）以 service_role 直寫，狀態恆可寫；遠端驗證待 A03。**
+- 快照欄位 UPDATE 守衛的實作方式：RLS 政策抑或觸發器（風格須與 D014 一致：明確拒絕，不靜默還原）。→ **已定案：觸發器（`trg_user_favorites_protect_snapshot`＋`trg_user_favorites_force_snapshot_defaults`）；使用者寫入快照欄位明確拒絕，service_role 狀態恆可寫、內容欄僅 NULL 時可填（`snapshot_taken_at` 例外可寫，協調員定案）。**
 
 ## 3. F-19：invites 表架構摘要（只記錄）
 
@@ -185,13 +185,13 @@ Supabase 免費版無內建排程（pg_cron／Scheduled Functions 須付費方�
 - V0.4（範圍待 V0.3 驗收後定案）。
 - 以上皆屬階段 C，本文件不寫實作細節；階段 B 實作時不得提前做階段 C 的內容。
 
-## 6. 留給階段 B 實作時待確認的事項（彙總）
+## 6. 留給階段 B 實作時待確認的事項（彙總）【2026-12-02 階段 B 已定案第 1–6 項，第 7 項維持 V0.3，第 8 項部分未決】
 
-1. S0-L3：HMAC 金鑰存放位置（Edge Function Secrets 或 Vault）及輪換方案；既有 audit_log 原始 UUID 的回填範圍與方式；假名化識別碼格式（是否保留 UUID 格式以便現有查詢不改）。
-2. S0-L3 過渡期：DECISIONS.md 待決 S0-L3 的舊推薦（保留原始 UUID）須由協調員同步更新為假名化方向，不得兩份文件互相矛盾。
-3. S0-L4：管理員人工清理的 audit_log 動作名（建議 `avatar_manual_cleanup`）及 Dashboard 操作手冊落點（ROLLBACK.md 或獨立手冊）。
-4. S0-L5：再驗證有效期閾值（建議 10 分鐘）；刪除狀態記錄的存放位置（建議獨立小表或 audit_log 動作，須定案）；F-12 管理員手冊的落點（ROLLBACK.md 或獨立操作手冊）。
-5. S0-L6：例外保留記錄的存放位置；90 天起算點（建立日 vs 事件結束日）；方案 A 觸發鑑權方式及失敗告警渠道。
-6. F-17：snapshot_starts_at 時區換算規則；snapshot_status 更新的觸發點（抓取流程直寫或獨立 Edge Function）；快照欄位 UPDATE 守衛的實作方式（RLS 政策或觸發器）。
+1. S0-L3：HMAC 金鑰存放位置（Edge Function Secrets 或 Vault）及輪換方案；既有 audit_log 原始 UUID 的回填範圍與方式；假名化識別碼格式（是否保留 UUID 格式以便現有查詢不改）。→ **【已定案，B01，migration 0009】金鑰存放於 Supabase Vault 或 Edge Function Secrets（`AUDIT_HMAC_KEY`／`AUDIT_HMAC_KEY_VERSION`），由呼叫方參數傳入，無預設／fallback；輪換以新版本號部署，舊列保留舊假名與舊版本號，不重寫；回填以 `backfill_audit_pseudonyms(key, version)` 執行（service_role 專用、冪等，須同一金鑰／版本）；假名格式 `psn:v<版本>:<HMAC-SHA256(user_uuid, 金鑰) 64 位 hex>`（不保留 UUID 格式）。**
+2. S0-L3 過渡期：DECISIONS.md 待決 S0-L3 的舊推薦（保留原始 UUID）須由協調員同步更新為假名化方向，不得兩份文件互相矛盾。→ **【已定案】DECISIONS.md S0-L3 已更新為假名化方向並標記階段 B 已實作；舊「保留原始 UUID」推薦作廢。**
+3. S0-L4：管理員人工清理的 audit_log 動作名（建議 `avatar_manual_cleanup`）及 Dashboard 操作手冊落點（ROLLBACK.md 或獨立手冊）。→ **【已定案，B02】動作名 `avatar_manual_cleanup`（失敗為 `avatar_delete_failed`）；手冊落點為 `dbtest/stage-b/b02-results.md` §8.1（頭像手動清理）＋ ROLLBACK.md §4.2 情況 G／§6.2；清理後以 service_role 呼叫 `mark_avatar_manual_cleaned` 標記完成。**
+4. S0-L5：再驗證有效期閾值（建議 10 分鐘）；刪除狀態記錄的存放位置（建議獨立小表或 audit_log 動作，須定案）；F-12 管理員手冊的落點（ROLLBACK.md 或獨立操作手冊）。→ **【已定案，B02＋B03】再驗證閾值 10 分鐘；刪除狀態存於獨立表 `account_deletion_jobs`（migration 0010，整體＋4 階段狀態，attempts 上限 3、頭像 attempts 上限 2）；F-12 管理員手冊落點為 `dbtest/stage-b/b02-results.md` §8.1 ＋ ROLLBACK.md §4.2 情況 G／§6.2。**
+5. S0-L6：例外保留記錄的存放位置；90 天起算點（建立日 vs 事件結束日）；方案 A 觸發鑑權方式及失敗告警渠道。→ **【已定案，B04，migration 0011】例外存於獨立表 `retention_exceptions`（理由＋覆核日期＋解除條件三項必填；覆核上限建立日＋365 天，協調員定案）；90 天以 `created_at` 起算；觸發方式與告警渠道未定案（清理函數本身已實作，dry-run 預設 true，由管理員手動或後續排程呼叫）。**
+6. F-17：snapshot_starts_at 時區換算規則；snapshot_status 更新的觸發點（抓取流程直寫或獨立 Edge Function）；快照欄位 UPDATE 守衛的實作方式（RLS 政策或觸發器）。→ **【已定案，B05，migration 0012】純 HH:MM 以 Asia/Seoul（KST）轉換；狀態更新由每小時抓取流程（A03）以 service_role 直寫；守衛以觸發器實作（`trg_user_favorites_protect_snapshot`＋`trg_user_favorites_force_snapshot_defaults`）；`snapshot_taken_at` 例外可由 service_role 寫入（協調員定案）。**
 7. F-19：邀請碼長度與雜湊演算法由 V0.3 定案，本階段不決定。
-8. 測試環境：本機 PostgreSQL 16 server 須重裝才能重跑 dbtest；遠端套用仍待使用者在 Mac 上執行 link→備份→dry-run（見 HANDOFF.md 阻斷項）。
+8. 測試環境：本機 PostgreSQL 16 server 須重裝才能重跑 dbtest；遠端套用仍待使用者在 Mac 上執行 link→備份→dry-run（見 HANDOFF.md 阻斷項）。→ **【部分已決】本機測試環境已重建為 PostgreSQL 17.12（見 TEST-ENV-README.md、dbtest/rebuild-pg17.sh；階段 B 最終完整回歸於隔離庫 chasing_test_final 執行，305／307 PASS）；遠端套用仍待使用者在 Mac 上執行 link→備份→dry-run，正式套用尚未批准。**

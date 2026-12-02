@@ -7,15 +7,31 @@
 > 狀態（2026-12-02）：CLI 已安裝（v3.5.0）並已登入（用戶 Mac），第 1–2 步已完成，**從第 3 步 link 開始**；第 1–2 節留作參考
 > 2026-12-02 第五批補充：Mac 的 link 因資料庫密碼驗證失敗而卡住（診斷見第 3 步補充說明）；雲端 VM 有 CLI 3.5.0 與剛裝好的 psql／pg_dump 16.15，但出口政策擋下直連 Postgres TCP，且雲端無合規的密碼輸入途徑，因此 link／備份／dry-run 仍須由你在自己的 Mac 終端機親自輸入密碼執行。密碼問題解決前，備份與 dry-run 都停在阻斷狀態。
 > 2026-12-02 06:29 主對話實測補充（決定性）：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。**結論：雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是你的 Mac（已登入 CLI、直連 Postgres 正常）。2026-12-02 18:04 你已重設資料庫密碼，先前兩組密碼均已失效；請用重設後的新密碼重試第 3–5 步。**禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
-> 待套用 migration：0001–0008 共 8 檔（0007 授權須在 0001–0006 之後，0008 最後）
+> 待套用 migration：0001–0012 共 12 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後）
+>
+> 各檔 SHA（`git hash-object`，2026-12-02 合併時核對；推送前須重核）：
+> ```
+> 0001 init_profiles_preferences  9d8d3937473e990558916892ce2ee294de8f7007
+> 0002 user_collections            aaa03983d3927917d627610c468e79a89b172925
+> 0003 posts_conversations         784fb423bb1f98daae7a88ca9ba25fced581be4f
+> 0004 claims_reviews_reports     962eb1b820d31bdc71eb12b6d1bc19357d529a86
+> 0005 notifications_audit         1f06d50ac36dd992e0c75ffe955fdde7d3ee3ee3
+> 0006 storage_avatars             7953a7083478841fbdb886e8af9db8c1715f9c1f
+> 0007 api_grants                  9d1923f6e3777204ccb49341ade8a4232fbffd94
+> 0008 account_deletion            c69f85618d145aabfba521f951dc79b35a0b7e33
+> 0009 audit_pseudonym             28bdfa6d6b13cd287ff4bac6494b18dece6e09c4
+> 0010 account_deletion_jobs       99a003caa8d331b6dff61a27ffb3a65ce88df47e
+> 0011 log_retention               58ee58b5b7f601dbc0d40b1ede58ec9d216c5b05
+> 0012 favorite_snapshots          51c15884792c0540dff7fe0664f9e126906cf7cb
+> ```
 
 ---
 
 ## 0. 開始之前：先確認兩件事
 
 1. **你已登入 Supabase Dashboard**（瀏覽器打開 https://supabase.com/dashboard ，能看到 `chasing-dev` 專案）。
-2. **電腦上有 CHASING 倉庫**：`v0.2-accounts-sync` 分支，裡面有 `supabase/migrations/` 資料夾（0001–0008 共 8 個檔案）。後面的 `link`／`db push` 都要在**這個倉庫資料夾裡**執行，CLI 才找得到 migration 檔案。
-   - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 8 個 `.sql` 檔案。
+2. **電腦上有 CHASING 倉庫**：`v0.2-accounts-sync` 分支，裡面有 `supabase/migrations/` 資料夾（0001–0012 共 12 個檔案）。後面的 `link`／`db push` 都要在**這個倉庫資料夾裡**執行，CLI 才找得到 migration 檔案。
+   - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 12 個 `.sql` 檔案。
 
 > 「終端機」在哪裡：點螢幕右上角的放大鏡（Spotlight），輸入 `終端機`，按 Enter。之後每一步都是在終端機裡輸入指令、按 Enter。
 >
@@ -23,9 +39,11 @@
 
 ---
 
-## 1. 安裝 Supabase CLI（已完成，可跳過；擇一，建議用 Homebrew）
+## 1. 安裝 Supabase CLI（已完成，可跳過）
 
-### 方法 A：Homebrew（建議）
+> **本節留作參考**：CLI v3.5.0 已安裝並已登入（2026-12-02，用戶 Mac），直接從第 3 步開始。**不得將 Homebrew 或 Docker 作為必須的前置條件**（用戶 Mac 已有自行編譯的 PostgreSQL 17.12 原生客戶端、本機無 Docker、Homebrew 安裝曾失敗）；以下方法 A／B 只在 CLI 尚未安裝時參考。
+
+### 方法 A：Homebrew（僅參考，非必須）
 
 1. 先確認有沒有 Homebrew：在終端機輸入
    ```bash
@@ -43,7 +61,7 @@
    ```
    - 預期看到：`3.5.0`（或更新的版本號）。看到版本號就是裝好了。
 
-### 方法 B：下載單機版（不用 Homebrew 也可以）
+### 方法 B：下載單機版（不用 Homebrew 也可以，僅參考）
 
 1. 瀏覽器打開 https://github.com/supabase/cli/releases ，找到最新版本，下載檔名含 `darwin-arm64`（Apple 晶片 Mac）或 `darwin-amd64`（Intel Mac）的壓縮檔。
    - 不知道自己的 Mac 是哪種？點左上角蘋果選單 →「關於這台 Mac」→ 晶片寫 `Apple M1/M2/M3/M4` 就是 arm64，寫 `Intel` 就是 amd64。
@@ -124,7 +142,7 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
 - `--remote`：指遠端 `chasing-dev`（已 `link` 的專案）。**沒有 `--remote` 的話，CLI 預設是備份本機資料庫，不要打錯。**
 - `-f` 後面是備份檔要存的位置。這裡存在桌面（`~/Desktop/`），檔名帶日期，方便找。
 - 執行時可能會再問一次資料庫密碼（同第 3 步的密碼），讓它互動提示輸入即可。**不要用 `-p` 把密碼寫進指令**（會留在終端機歷史紀錄與處理程序清單裡）；密碼只在互動提示時輸入，**絕不寫進聊天或截圖**。
-- ⚠️ **pg_dump 版本要求**：`supabase db dump --remote` 底層呼叫系統的 pg_dump；遠端是 PostgreSQL 17.12，系統 pg_dump 必須是 17.x（16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認；若是 16.x，Mac 上用 Homebrew 升級：`brew install postgresql@17`。`db push` 不需要 pg_dump，不受此限制。
+- ⚠️ **pg_dump 版本要求**：`supabase db dump --remote` 底層呼叫系統的 pg_dump；遠端是 PostgreSQL 17.12，系統 pg_dump 必須是 17.x（16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。`db push` 不需要 pg_dump，不受此限制。
 - 預期看到：指令跑完、回到命令提示字元，沒有報錯；桌面上出現 `chasing-dev-backup-20261202.sql`。
 
 ### 4.2 備份檔怎麼驗證「非空可用」
@@ -144,7 +162,7 @@ supabase db dump --remote -f ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE TABLE" ~/Desktop/chasing-dev-backup-20261202.sql
    grep -c "CREATE POLICY" ~/Desktop/chasing-dev-backup-20261202.sql
    ```
-   預期（分兩種情況，不要混淆）：**套用前**備份（本輪就是這種情況，遠端還是空庫），兩個數字都應是 0 或接近 0，這是正常的；**套用後**再備份，數字應為 `CREATE TABLE` 約 16 條（14 張 public 表＋storage.buckets、storage.objects）、`CREATE POLICY` 32 條（28 public＋4 storage）。
+   預期（分兩種情況，不要混淆）：**套用前**備份（本輪就是這種情況，遠端還是空庫），兩個數字都應是 0 或接近 0，這是正常的；**套用後**再備份，數字應為 `CREATE TABLE` 約 20 條（18 張 public 表＋storage.buckets、storage.objects）、`CREATE POLICY` 34 條（30 public＋4 storage）。
 4. **備份檔要留好**：不要刪除，至少保留到 migration 套用並驗證完成之後。建議再複製一份到其他位置（例如 iCloud／隨身碟）。
 
 ### 4.3 也可以用 pg_dump（備用方法）
@@ -158,11 +176,11 @@ pg_dump "postgresql://postgres:<資料庫密碼>@db.arzmicnoslhdjmhpfjqk.supabas
 - 連線字串裡的密碼：用建專案時自己設的那組（Dashboard 建專案後不會顯示密碼，見第 3 步）。**只在你自己的終端機用，絕不經聊天傳遞**。
 - ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。
 - 注意：直連在 Free plan 是 IPv6-only；IPv4-only 網路會連不上（`ENOTFOUND`／超時），那是網路問題、不是密碼錯誤；不穩時改用 4.1 的 CLI 方法（CLI 會自己處理連線）。
-- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x 才能備份（pg_dump 只能備份同版本或更舊的伺服器，16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認；若是 16.x，Mac 上用 Homebrew 升級：`brew install postgresql@17`（裝好後用 `/opt/homebrew/opt/postgresql@17/bin/pg_dump`，或把該路徑放進 PATH）。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x 才能備份（pg_dump 只能備份同版本或更舊的伺服器，16.x 備份 17 會被拒）。先跑 `pg_dump --version` 確認，預期為 17.x（使用者 Mac 的自行編譯原生客戶端為 17.12）；若是 16.x，須另行取得 PostgreSQL 17 客戶端，**不得將 Homebrew 或 Docker 作為必須的前置條件**。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
 
-### 4.4 備份還原演練（已在本機驗證，2026-12-02）
+### 4.4 備份還原演練（已在本機驗證，2026-12-02；0001–0008 範圍的歷史紀錄）
 
-備份方法本身已在本機 stub 測試庫演練通過：`pg_dump` 備份 `chasing_test`（0001–0008 已套用）得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。
+備份方法本身已在本機 stub 測試庫演練通過：`pg_dump` 備份 `chasing_test`（0001–0008 已套用）得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。階段 B 後（0001–0012）須以新範圍重演一次再套用。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。
 
 ---
 
@@ -180,7 +198,7 @@ supabase db push --remote --dry-run
 
 ### 預期看到（算通過）
 
-- 列出將要套用的 migration，檔名應為以下 8 個（依序）：
+- 列出將要套用的 migration，檔名應為以下 12 個（依序；SHA 見本文件開頭）：
   ```
   20261202000001_init_profiles_preferences
   20261202000002_user_collections
@@ -190,6 +208,10 @@ supabase db push --remote --dry-run
   20261202000006_storage_avatars
   20261202000007_api_grants
   20261202000008_account_deletion
+  20261202000009_audit_pseudonym
+  20261202000010_account_deletion_jobs
+  20261202000011_log_retention
+  20261202000012_favorite_snapshots
   ```
 - 沒有 `ERROR`／`error` 字樣；輸出列出將套用的 migration 且未實際執行（實際結尾措辭以 CLI 顯示為準；`--help` 原文為「Print the migrations that would be applied, but don't actually apply them」，不要只認字眼）。
 - 注意：dry-run 雖不寫入，但仍須連遠端讀取 `supabase_migrations.schema_migrations` 來比對哪些 migration 待套用；它需要先 `link` 成功，link 卡住時 dry-run 也跑不起來。
@@ -197,8 +219,8 @@ supabase db push --remote --dry-run
 ### 看到以下情況要停下
 
 - ❌ 報錯提到 `password`／`authentication failed`：密碼錯了。重新確認 Dashboard 的資料庫密碼，不要連續試太多次。
-- ❌ 報錯提到 `migration history`／`remote migration versions`／`found X migrations` 數字不是 8：遠端 migration 歷史與本地檔案對不上。**停下，把完整輸出貼給助理。**
-- ❌ 列出的 migration 不是上面 8 個（多了、少了、或檔名不同）：**停下，把完整輸出貼給助理。**
+- ❌ 報錯提到 `migration history`／`remote migration versions`／`found X migrations` 數字不是 12：遠端 migration 歷史與本地檔案對不上。**停下，把完整輸出貼給助理。**
+- ❌ 列出的 migration 不是上面 12 個（多了、少了、或檔名不同）：**停下，把完整輸出貼給助理。**
 - ❌ 任何 `ERROR`：**停下，把完整輸出貼給助理。**
 
 ### 預演通過之後
@@ -208,7 +230,7 @@ supabase db push --remote --dry-run
 
 ### 備選：Dashboard SQL Editor
 
-若 CLI 預演跑不起來，可改用 Dashboard → SQL Editor，依序貼上 `supabase/migrations/` 內 0001 至 0008 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下）。套用前同樣先備份（見第 4 節）。
+若 CLI 預演跑不起來，可改用 Dashboard → SQL Editor，依序貼上 `supabase/migrations/` 內 0001 至 0012 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下）。套用前同樣先備份（見第 4 節）。
 
 ### 雲端路徑為什麼走不通（2026-12-02 核實，補充說明）
 
@@ -226,12 +248,12 @@ supabase db push --remote --dry-run
 
 ## 6. 套用前唯讀核查（Dashboard SQL Editor，全部 SELECT）
 
-> 用戶原則上已批准套用，但套用前仍須先以唯讀查詢核實遠端 schema、資料量、Auth 使用者及 migration 歷史。**不以 profiles API 404 作為空資料庫的唯一證據。**
+> 正式套用**尚未批准**（見 HANDOFF.md；先前「原則上已批准」的說法已失效，不得據此執行）。套用前仍須先以唯讀查詢核實遠端 schema、資料量、Auth 使用者及 migration 歷史。**不以 profiles API 404 作為空資料庫的唯一證據。**
 
 ### 6.1 已由公開探針證實（2026-12-02，以 publishable key 探測）
 
 - `GET /auth/v1/health`（帶 apikey）：**200**，GoTrue v2.199.0，Auth 服務正常。
-- 14 張預期表（profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log）經 Data API 逐一查詢：**全部回 404 PGRST205**（表不在 schema cache 中），無例外。
+- 18 張預期表（profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log、audit_hmac_key_registry、account_deletion_jobs、retention_exceptions、retention_cleanup_runs）經 Data API 逐一查詢：**全部回 404 PGRST205**（表不在 schema cache 中），無例外。（2026-12-02 第四批探測時範圍為 14 張；階段 B 後預期表為 18 張，套用前須按 18 張重探。）
 - `GET /storage/v1/bucket`：**200，空陣列 `[]`**，沒有任何 Storage bucket，avatars bucket 不存在。
 
 **未證實、不可提前宣稱：** 上述結果只證明「Data API 看不到這些表」，不等於已證實資料庫為空（例如表可能建在別的 schema、PostgREST schema cache 未重新載入）。Auth 使用者數、migration 歷史、Storage 物件數也不是公開探針能看到的。**在得到 6.2 的管理端查詢結果之前，不宣稱資料庫已證實為空。**
@@ -300,10 +322,10 @@ ORDER BY table_name;
 
 | 查詢 | 用途 | 預期回傳（空庫時） |
 |---|---|---|
-| Q1 `information_schema.tables` | 列出 public schema 下所有實體表，核實 14 張預期表是否真的不存在 | **0 列** |
+| Q1 `information_schema.tables` | 列出 public schema 下所有實體表，核實 18 張預期表是否真的不存在 | **0 列** |
 | Q2 `pg_stat_user_tables`（`n_live_tup`） | 各表大概行數，核實即使表存在、裡面是否真的沒有資料 | **0 列** |
 | Q3 `select count(*) from auth.users` | Auth 註冊使用者總數 | **1 列，值為 `0`** |
-| Q4 `supabase_migrations.schema_migrations` | 已套用的 migration 歷史，核實 0001–0008 是否已套用 | **0 列** |
+| Q4 `supabase_migrations.schema_migrations` | 已套用的 migration 歷史，核實 0001–0012 是否已套用 | **0 列** |
 | Q5 `storage.buckets`＋`storage.objects` 計數 | Storage bucket 與物件數 | buckets **0 列**；objects **值為 `0`** |
 | Q6（輔助）`information_schema.tables` | 補充核對 public schema 下是否還有檢視或其他物件 | **0 列** |
 
@@ -318,7 +340,15 @@ ORDER BY table_name;
 
 ## 7. 套用後驗證清單（批准後執行，本輪不執行）
 
-見 HANDOFF.md「遠端套用後驗證清單」：核對 14 張表、索引、函數、觸發器及 RLS；驗證 avatars bucket、512 KB 限制及圖片格式限制；以匿名角色及兩個獨立普通測試帳號進行越權讀寫測試；驗證私人資料隔離、訊息欄位保護及並行訊息上限；以真實 Auth、Data API、Storage 驗證 stub 無法覆蓋的行為；更新 T-V02-01 至 T-V02-13 的實際狀態。不得因 migration 套用成功而將未執行測試標記為 PASS。
+見 HANDOFF.md「遠端套用後驗證清單」：核對 18 張表、索引、函數、觸發器及 RLS；驗證 avatars bucket、512 KB 限制及圖片格式限制；以匿名角色及兩個獨立普通測試帳號進行越權讀寫測試；驗證私人資料隔離、訊息欄位保護及並行訊息上限；以真實 Auth、Data API、Storage 驗證 stub 無法覆蓋的行為；更新 T-V02-01 至 T-V02-13 的實際狀態。不得因 migration 套用成功而將未執行測試標記為 PASS。
+
+**階段 B 新增的套用後唯讀核查（Dashboard SQL Editor 執行）：**
+
+- **R-85 SECURITY DEFINER 清單核查**：`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef order by 1;` 預期恰為 16 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job。
+- **覆核上限 365 天核查**：以管理員身份經 Data API 新增一筆 `retention_exceptions`，`review_due_at` 設為建立日＋366 天應被拒；設為建立日＋365 天內應成功（見 TEST_PLAN.md rereview2-b04 遠端項目）。
+- **0011 F-RV-06 鎖定邏輯核查**：同上，經 Data API 指定未來的 `created_at` 應成功但被覆寫為 `now()`；UPDATE `created_at` 應明確被拒。
+- **F-18 管理員流程驗證**：依 ARCHITECTURE.md「管理員設定」為測試帳號設 app_metadata `is_admin=true`，再以該帳號 JWT 驗證 reports UPDATE（改 status）與 audit_log SELECT 放行、非管理員被拒；驗證後可移除測試帳號的管理員標誌。
+- **觸發器停用權限核查**：確認 Data API 角色無法停用／刪除 `retention_exceptions` 上的觸發器（本機 service_role 為資料庫擁有者，無法證明此點，須以真實 Supabase 角色驗證）。
 
 **第 5 輪審查新增的套用後唯讀核查（F-15、V-01、V-03，Dashboard SQL Editor 執行）：**
 
@@ -326,6 +356,45 @@ ORDER BY table_name;
 - **V-01 storage.buckets 政策核查**（決定 F-07 是否實際可利用）：`select policyname, cmd, roles from pg_policies where schemaname='storage' and tablename='buckets';` 若存在 authenticated 的 INSERT 政策，F-07 即為實際可利用；若無，F-07 降為縱深防禦。
 - **V-03 預設授權核查**：`select * from pg_default_acl;` 確認 defaclrole 為 postgres 且覆蓋 public／storage（0007 的 `alter default privileges` 未寫 `FOR ROLE`，只對執行該語句的角色新建的物件生效）。
 - **F-08 入口封閉核查**（V02-SEC-06，2026-12-02 已批准）：authenticated 對 messages 表無直接 SELECT；以 publishable key 直接查詢 messages.body 不可得。
+
+## 8. 套用後回填步驟（套用完成後執行，service_role）
+
+### 8.1 回填 audit_log 假名（0009 套用後一次性執行）
+
+> **金鑰與版本必須與刪除一致，否則同一帳號分裂為兩個假名。資料庫會強制檢查，違規即拒絕執行。**
+
+1. 取出金鑰：使用與 `anonymize_user` 刪除流程同一把 HMAC 金鑰（存放於 Supabase Vault 或 Edge Function Secrets `AUDIT_HMAC_KEY`，二選一；絕不寫進程式碼、文件或聊天）。
+2. 確認版本：回填的版本號必須等於 `audit_log` 既有假名所用的最新版本（「當前版本」）。查詢方式（Dashboard SQL Editor，唯讀）：
+   ```sql
+   select max(greatest(coalesce(actor_pseudonym_key_version, 0),
+                       coalesce(target_pseudonym_key_version, 0))) as current_version
+   from public.audit_log;
+   ```
+   若結果為空（尚無任何假名列，即 0009 套用後、首次刪除前），用當前金鑰的版本（首次部署為 `1`）。
+3. 執行回填（Dashboard SQL Editor 或 Edge Function，service_role）：
+   ```sql
+   select public.backfill_audit_pseudonyms('<金鑰>', <版本>);
+   ```
+   回傳 `{"actor_rows": N, "target_rows": M, "key_version": <版本>}`。重跑應為 `0／0`（冪等）。
+4. 若執行被拒：
+   - `HMAC 金鑰與版本不符：版本 vN 已登記為另一把金鑰`——你用的金鑰不是該版本登記的金鑰。請改用刪除時同一把金鑰重試；**絕對不要**換一把金鑰硬執行，否則同一帳號分裂為兩個假名。
+   - `回填金鑰版本須與 audit_log 既有假名版本一致：當前版本為 vN`——請以 vN 的金鑰重試。
+   - 任一校驗失敗，整次回填回滾，不留半筆狀態；修正金鑰／版本後可直接重跑。
+5. 輪換金鑰時：新金鑰必須用**新版本號**部署（例如 v1 → v2），舊金鑰須與新金鑰並存保管至舊假名不再需要追溯為止（舊假名無法由新金鑰算出）。輪換後如需回填輪換前遺留的原始列，請以**當前版本**的金鑰執行（見第 2 步查詢）。
+6. 核查（回填後，唯讀）：
+   ```sql
+   -- 應皆為 0：原始 UUID 連結已清
+   select count(*) from public.audit_log where actor_id is not null;
+   select count(*) from public.audit_log where target_type = 'user' and target_id is not null;
+   -- 登記表應有且僅有各版本一筆指紋（指紋為 sha256 前 16 位 hex，非金鑰明文）
+   select key_version, key_fingerprint, seen_count from public.audit_hmac_key_registry order by key_version;
+   ```
+
+### 8.2 回填收藏快照（0012 套用後手動觸發一次）
+
+1. 套用 0012 後，以 service_role 執行一次 `backfill_favorite_snapshots(jsonb)`，傳入當前活動 JSON（來源欄位：title／star／date／time／location／city／address／ticket_url／tags）。只授權 service_role，普通使用者不得呼叫。
+2. 回傳含 filled／errors 計數；title 缺失／空白者計入 errors、不計 filled、不寫入。核對 filled＋errors 數與現有收藏數一致。
+3. 重跑安全：已有值的快照欄位不覆蓋（欄位粒度、首次為準）；`snapshot_taken_at` 回填時改寫為收藏列的 `created_at`。
 
 ---
 

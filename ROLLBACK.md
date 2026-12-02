@@ -1,6 +1,6 @@
 # ROLLBACK.md — 遠端 migration 回滾方案（chasing-dev）
 
-> 適用範圍：分支 `v0.2-accounts-sync` 的 `supabase/migrations/` 0001–0008 首次套用至遠端 Supabase 開發專案 chasing-dev（Free、新加坡區，project ref `arzmicnoslhdjmhpfjqk`）之前與之後的回滾。
+> 適用範圍：分支 `v0.2-accounts-sync` 的 `supabase/migrations/` 0001–0012 首次套用至遠端 Supabase 開發專案 chasing-dev（Free、新加坡區，project ref `arzmicnoslhdjmhpfjqk`）之前與之後的回滾。
 >
 > 最高原則：
 >
@@ -21,15 +21,19 @@
 | 0006 `storage_avatars` | Storage bucket `avatars`（公開 bucket、檔案大小與 MIME 限制）＋ `storage.objects` 上 4 條政策 | 1 bucket |
 | 0007 `api_grants` | 顯式授權（因專案「自動授予 API 權限」已關閉）：schema 用量、public／storage 表權限、序列用量、函數執行權、`alter default privileges` | 授權 |
 | 0008 `account_deletion` | S0 帳號刪除匿名化：public.anonymize_user＋redact_pii＋mask_contact_on_write（SECURITY DEFINER，只准 service_role）；7 個保留表外鍵欄位改可空、7 個保留表加 anonymized_at 標記欄；放寬 reports_has_target 約束 | 3 函數 |
+| 0009 `audit_pseudonym` | S0-L3 假名化（B01）：`audit_log` 加 `actor_pseudonym`／`target_pseudonym` 及版本欄 4 個；新表 `audit_hmac_key_registry`；`anonymize_user` 改三參數 `(uuid, text, int)`（舊一參數版於本檔 DROP）；新函數 `audit_pseudonym`／`backfill_audit_pseudonyms`／`check_audit_hmac_key`／`guard_audit_log_no_contact`＋觸發器 `trg_audit_log_no_contact` | 1 表＋4 函數＋1 觸發器 |
+| 0010 `account_deletion_jobs` | S0-L4／S0-L5 刪除狀態機（B02＋B03）：新表 `account_deletion_jobs`；新 RPC `start_deletion_job`／`advance_deletion_job`／`mark_avatar_manual_cleaned`＋helpers `is_user_deletion_in_progress`／`avatar_paths_for_user`／`list_orphan_avatar_prefixes`／`validate_avatar_path`／`guard_deletion_in_progress`；13 張表加刪除進行中守衛觸發器 | 1 表＋8 函數＋13 觸發器 |
+| 0011 `log_retention` | S0-L6 90 天保留（B04）：新表 `retention_exceptions`／`retention_cleanup_runs`；清理函數 `cleanup_audit_logs`（dry-run 預設 true）＋例外守衛／稽核函數 5 個；例外三項必填、覆核上限 365 天、`created_at` 鎖定 | 2 表＋6 函數 |
+| 0012 `favorite_snapshots` | F-17 快照欄位（B05）：`user_favorites` 加 11 個 `snapshot_*` 欄；新函數 `protect_favorite_snapshot`／`force_favorite_snapshot_defaults`／`backfill_favorite_snapshots`＋快照守衛／預設觸發器 | 11 欄＋3 函數＋2 觸發器 |
 
-合計：**14 張 public 表、15 個函數、35 個觸發器（34 個在 public schema，1 個 on_auth_user_created 在 auth.users）、28 條 public 政策＋4 條 storage 政策、18 個索引、25 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 14 張表皆啟用 RLS。（2026-12-02 第 6 輪第三輪後重計：函數原 11、觸發器原 17；＋guard_report_fields／mask_contact_on_write／protect_created_at／force_created_at_now 等，見 TEST_PLAN.md T-REV-03。）本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`**；首次套用本身不刪除既有資料。
+合計：**18 張 public 表、40 個函數（41 次 CREATE OR REPLACE 定義，`anonymize_user` 於 0008 與 0009 各定義一次，實為同一函數）、60 個 distinct 觸發器（information_schema 85 個 event 列；另 1 個 on_auth_user_created 在 auth.users）、30 條 public 政策＋4 條 storage 政策、49 個索引、29 個外鍵（0008 放寬其中 7 個保留表外鍵欄位為可空，on delete restrict 不變）**。全部 18 張表皆啟用 RLS。（2026-12-02 階段 B 完整重建後重計，PostgreSQL 17.12，隔離庫 chasing_test_final，見 TEST_PLAN.md T-REV-03；0001–0004 含階段 B 就地修：F-09 `conversations.was_accepted`、F-10 `guard_avatar_path`、F-14 每日上限守衛、F-18 `is_admin` search_path、F-23／B06 遮罩與 created_at 守衛。）本輪 migration 只有新建物件與授權，**沒有任何 `DROP`、`DELETE`、`TRUNCATE`——惟一例外是 0009 DROP 舊一參數版 `anonymize_user(uuid)`（函數簽名變更，非資料刪除；見第 7 節）**；首次套用本身不刪除既有資料。
 
 ## 1. 遠端 migration 執行前的核對及備份
 
 ### 1.1 執行前核對清單（每項打勾後才可開始）
 
 - [ ] 確認目標專案是 **chasing-dev**（project ref `arzmicnoslhdjmhpfjqk`，URL https://arzmicnoslhdjmhpfjqk.supabase.co），不是正式專案。Dashboard 左上角專案名稱與 ref 須一致。
-- [ ] 確認本地分支是 `v0.2-accounts-sync`，`supabase/migrations/` 內只有 0001–0008 八個檔案，檔名與順序與下表一致；不要混入其他分支或本機測試用的 SQL。
+- [ ] 確認本地分支是 `v0.2-accounts-sync`，`supabase/migrations/` 內只有 0001–0012 十二個檔案，檔名與順序與下表一致；不要混入其他分支或本機測試用的 SQL。
 - [ ] 確認遠端資料庫目前狀態：用 publishable key 唯讀探測 `GET /rest/v1/profiles?select=user_id&limit=1`，預期為 `404 {"code":"PGRST205","message":"Could not find the table 'public.profiles' in the schema cache"}`（表不存在，migration 尚未套用）。若回 200 且有資料，表示 migration 已套用過，**立即停下**，不要重跑，改走第 4 節。**注意：單表 404 不能單獨證實空庫，另須執行唯讀管理端查詢 Q1–Q6（見 supabase/REMOTE_APPLY.md 第 6 節），在 Dashboard SQL Editor 執行後回報。**
 - [ ] 確認 Auth 健康：`GET /auth/v1/health`（須帶 `apikey` 標頭）預期為 `200 {"version":"v2.199.0","name":"GoTrue",...}`。
 - [ ] 確認目前遠端有無真實使用者資料：Dashboard → Authentication → Users 使用者數；Table Editor 檢查 public schema 是否已有非系統表。若已有真實使用者資料，**先停下並回報**，不要直接套用或回滾。
@@ -60,7 +64,7 @@ pg_dump "postgresql://postgres.arzmicnoslhdjmhpfjqk:<資料庫密碼>@aws-0-ap-s
 - `-F c` 為自訂格式，恢復用 `pg_restore -d`；或用 `-F p` 出純 SQL，恢復用 `psql -f`。
 - ⚠️ 密碼含 `@ : / ? # % &` 等特殊字元時，寫進連線字串前須先做 URL 百分比編碼，否則會報密碼錯誤（看起來像密碼錯、實際密碼是對的）；更穩妥的做法是不把密碼寫進字串，改用 `PGPASSWORD` 環境變數或讓 `pg_dump` 互動提示輸入。連線字串一律加 `?sslmode=require`，不要退回明文。
 - ⚠️ **不要走 port 6543**：6543 是 Transaction 模式 pooler，不支援 prepared statements 與 session 狀態，migration／pg_dump 不要用它。Session 模式 pooler 是同主機的 5432（見上）。
-- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x（16.x 備份 17 會被拒）。Mac 上先跑 `pg_dump --version` 確認；若是 16.x，用 Homebrew 升級：`brew install postgresql@17`。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
+- ⚠️ **pg_dump 版本要求**：遠端是 PostgreSQL 17.12，pg_dump 必須是 17.x（16.x 備份 17 會被拒）。Mac 上先跑 `pg_dump --version` 確認；若是 16.x，須另行取得 PostgreSQL 17 客戶端（使用者 Mac 已有自行編譯的 17.12 原生客戶端；**不得將 Homebrew 或 Docker 作為必須的前置條件**）。雲端 VM 目前只有 pg_dump 16.15，這是雲端備份的第二重阻斷（第一重是出口網路攔截）。
 - 備份後立即驗證：`pg_restore -l <備份檔> | head` 能列出內容，且檔案大小不為 0；只備份不驗證等於沒備份。
 - 恢復（只在需要時執行，且須使用者確認）：`pg_restore -d "postgresql://..." -c <備份檔>`（`-c` 會先清掉現有物件再恢復，等於整庫還原）。
 
@@ -82,7 +86,7 @@ supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
 
 #### 備份還原演練（2026-12-02，已在本機驗證）
 
-備份方法本身已在本機 stub 測試庫演練通過：`pg_dump -U postgres -d chasing_test` 得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。演練記錄見工作區 `workspace/dev/chasing/v0.2/round4/backup-rehearsal.md`。
+備份方法本身已在本機 stub 測試庫演練通過（0001–0008 範圍，2026-12-02）：`pg_dump -U postgres -d chasing_test` 得 94,330 位元組、含 32 條 CREATE POLICY；還原到新建空庫 `chasing_restore_test` exit 0、0 錯誤；兩庫比對一致（表 16、函數 11、觸發器 16、RLS 政策 28＋4、14 張表開啟 RLS、逐表行數全一致、test_results 72 行全 PASS）。階段 B 後（0001–0012）須以新範圍重演一次再套用。注意：本地 stub 庫沒有 `supabase_migrations.schema_migrations` 表（migration 是用 plain psql 套用的，屬預期）；遠端 push 時 CLI 會自行建立 migration 歷史。演練記錄見工作區 `workspace/dev/chasing/v0.2/round4/backup-rehearsal.md`。
 
 #### 方法 C：Dashboard 備份（Free 無法依靠）
 
@@ -97,7 +101,7 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 
 ## 2. migration 執行順序與停止條件
 
-### 2.1 執行順序（0001 → 0008，順序不可亂）
+### 2.1 執行順序（0001 → 0012，順序不可亂）
 
 | 順序 | 檔案 | 備註 |
 | --- | --- | --- |
@@ -109,6 +113,10 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 | 6 | 0006 `storage_avatars` | 建立 bucket 與 storage 政策 |
 | 7 | 0007 `api_grants` | 授權須在建表完成後：它對 0001–0006 建好的表授權；先跑亦不會報錯（零表時授權零個物件、不報錯），但 0001–0006 的表將只靠預設授權覆蓋、無法立即驗證，故仍須最後執行 |
 | 8 | 0008 `account_deletion` | 帳號刪除匿名化（`anonymize_user`、`redact_pii`、保留表外鍵放寬可空）；須最後執行，因它依賴 0001–0006 的表與 0007 的授權模型 |
+| 9 | 0009 `audit_pseudonym` | 假名化（`audit_log` 加假名欄、`audit_hmac_key_registry`、`anonymize_user` 改三參數）；依賴 0005 的 `audit_log` 與 0008 的 `anonymize_user` |
+| 10 | 0010 `account_deletion_jobs` | 刪除狀態機（`account_deletion_jobs`、刪除進行中守衛）；依賴 0001–0005 的表與 0009 的三參數 `anonymize_user` |
+| 11 | 0011 `log_retention` | 90 天保留（`retention_exceptions`／`retention_cleanup_runs`／`cleanup_audit_logs`）；依賴 0005 的 `audit_log` |
+| 12 | 0012 `favorite_snapshots` | 快照欄位（`user_favorites` 加 11 個 `snapshot_*` 欄）；依賴 0002 的 `user_favorites` |
 
 執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦；**雲端 VM 只能做驗證與文件工作，不能執行備份／dry-run／套用**——出口網路攔截 Postgres 連線、雲端 CLI 未登入、且無合規密碼輸入途徑）：
 
@@ -131,6 +139,7 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 4. 若失敗發生在 0001–0006 且遠端尚無使用者資料：通常可用第 4.2 節的前向修復處理（補一條修正 migration），不要直接刪表重來。
 5. 若失敗發生在 0007（授權）：先檢查 0001–0006 的表是否齊全；授權檔本身不建表、不刪資料，重跑前須先確認是授權語句報錯還是前面的表缺失。
 6. 若失敗發生在 0008（帳號刪除）：0008 只新增函數、放寬欄位可空與約束，不刪資料；先確認錯誤訊息，再按第 4.2 節情況 F 以前向修復補齊。
+7. 若失敗發生在 0009–0012：先確認錯誤訊息，再按第 4.2 節情況 G 以前向修復補齊。0009 含 `DROP FUNCTION IF EXISTS public.anonymize_user(uuid)`（有 IF EXISTS 保護，重跑不會因此報錯）；但若 0009 在 DROP 後、三參數版建成前失敗，舊簽名已消失、A02 刪除流程暫不可用，須優先補齊三參數版；0011 的 `cleanup_audit_logs` 預設 dry-run，不會在套用時刪資料；0012 只加欄位，不刪資料。
 
 ## 3. 冪等性：哪些語句重跑安全，哪些不安全
 
@@ -138,15 +147,15 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 
 | 語句種類 | 本輪寫法 | 重跑同一檔是否安全 |
 | --- | --- | --- |
-| 建表 | `CREATE TABLE IF NOT EXISTS`（14 張表皆是） | 安全，已存在的表會被跳過 |
-| 啟用 RLS | `ALTER TABLE … ENABLE ROW LEVEL SECURITY`（14 張表） | 安全，重複執行無害 |
-| 函數 | `CREATE OR REPLACE FUNCTION`（9 個皆是） | 安全，會直接覆蓋為新版本 |
-| 政策 | `CREATE POLICY`（**無 `IF NOT EXISTS`**；共 32 條） | **不安全**，重跑會報 `42710 already exists` 而整檔失敗 |
+| 建表 | `CREATE TABLE IF NOT EXISTS`（18 張表皆是） | 安全，已存在的表會被跳過 |
+| 啟用 RLS | `ALTER TABLE … ENABLE ROW LEVEL SECURITY`（18 張表） | 安全，重複執行無害 |
+| 函數 | `CREATE OR REPLACE FUNCTION`（40 個皆是；41 次定義，`anonymize_user` 於 0008／0009 各定義一次） | 安全，會直接覆蓋為新版本 |
+| 政策 | `CREATE POLICY`（**無 `IF NOT EXISTS`**；public 共 30 條） | **不安全**，重跑會報 `42710 already exists` 而整檔失敗 |
 | 觸發器 | `CREATE TRIGGER`（**無 `DROP … IF EXISTS` 保護**，僅 1 處有） | **不安全**，重跑會報物件已存在 |
 | Storage 政策 | 0006 先 `DROP POLICY IF EXISTS` 再建（4 條） | 安全 |
 | Storage bucket | `INSERT INTO storage.buckets …` | 須看是否帶 `ON CONFLICT`；重跑前先查 bucket 是否已存在 |
 | 授權 | `GRANT …`（0007） | 安全，重複授權無害 |
-| 外鍵 | 建表時一併定義（25 個，全部 `on delete restrict`） | 隨建表語句，不單獨重跑 |
+| 外鍵 | 建表時一併定義（29 個，全部 `on delete restrict`） | 隨建表語句，不單獨重跑 |
 
 結論：**部分失敗後絕對不要整檔重跑。** 正確做法是查出哪些語句已成功、哪些未執行，只補執行未成功的部分（見第 4 節）。
 
@@ -157,21 +166,29 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 在 Dashboard SQL Editor 執行以下唯讀查詢，記下結果再決定下一步：
 
 ```sql
--- 1. 哪些 public 表已存在（預期 14 張；見第 0 節清單）
+-- 1. 哪些 public 表已存在（預期 18 張；見第 0 節清單）
 select tablename from pg_tables where schemaname = 'public' order by 1;
 
--- 2. 哪些表已啟用 RLS（預期 14 張皆為 true）
+-- 2. 哪些表已啟用 RLS（預期 18 張皆為 true）
 select tablename, rowsecurity from pg_tables where schemaname = 'public' order by 1;
 
--- 3. 政策數量（預期 public 28 條；另 storage.objects 上 4 條）
+-- 3. 政策數量（預期 public 30 條；另 storage.objects 上 4 條）
 select count(*) from pg_policies where schemaname = 'public';
 select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';
 
--- 4. 觸發器與函數（預期觸發器 17 個：public schema 16 個＋auth.users 上 on_auth_user_created 1 個；函數 11 個）
+-- 4. 觸發器與函數（預期 distinct 觸發器 60 個，皆在 public schema；information_schema event 列 85 條；另 auth.users 上 on_auth_user_created 1 個；函數 40 個）
+select count(distinct trigger_name) from information_schema.triggers where trigger_schema = 'public';
 select count(*) from information_schema.triggers where trigger_schema = 'public';
 select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and (p.proname like 'guard_%' or p.proname in
-  ('handle_new_user','is_admin','set_updated_at','anonymize_user','redact_pii')) order by 1;
+  ('handle_new_user','is_admin','set_updated_at','anonymize_user','redact_pii',
+   'audit_pseudonym','backfill_audit_pseudonyms','check_audit_hmac_key','guard_audit_log_no_contact',
+   'start_deletion_job','advance_deletion_job','mark_avatar_manual_cleaned','is_user_deletion_in_progress',
+   'avatar_paths_for_user','list_orphan_avatar_prefixes','validate_avatar_path','guard_deletion_in_progress',
+   'cleanup_audit_logs','has_valid_retention_exception','warn_incomplete_retention_exception',
+   'maintain_retention_exception_updated','guard_retention_exception_renewal','log_retention_exception_change',
+   'protect_favorite_snapshot','force_favorite_snapshot_defaults','backfill_favorite_snapshots',
+   'mask_contact_on_write','protect_created_at','force_created_at_now')) order by 1;
 
 -- 5. CLI migration 歷史（只有用 CLI db push 執行時才有紀錄；用 Dashboard SQL Editor 逐檔執行時此表為空，屬正常）
 select version from supabase_migrations.schema_migrations order by version;
@@ -200,6 +217,9 @@ select id, public from storage.buckets;
 **情況 F：失敗檔是 0008（帳號刪除），0001–0007 皆成功。**
 0008 只新增函數、放寬欄位可空與約束，不刪資料：先確認錯誤訊息；若只是個別語句問題，新建修正 migration 只補該語句；若是 0001–0007 其實有物件缺失，先回情況 B 補齊，再補 0008 的語句。
 
+**情況 G：失敗檔是 0009–0012，0001–0008 皆成功。**
+0009–0012 只新增表／欄位／函數／觸發器（0009 另 DROP 舊一參數 `anonymize_user(uuid)`，有 IF EXISTS 保護），不刪資料：先以 4.1 查詢確認各檔哪些物件已建好；新建修正 migration 只補未成功的語句（建表用 `IF NOT EXISTS`、加欄用 `IF NOT EXISTS`、政策先 `DROP IF EXISTS` 再建、觸發器先 `DROP IF EXISTS` 再建、函數用 `CREATE OR REPLACE`）。若 0009 在 DROP 舊簽名後失敗，優先補三參數版 `anonymize_user(uuid, text, int)`，再補其餘語句。補完後重跑第 5 節的完整性驗證。
+
 ### 4.3 恢復後必須重做的事
 
 - 重跑第 5 節全部驗證（表／索引／函數／觸發器／RLS 清單核對＋越權測試）。
@@ -213,13 +233,13 @@ select id, public from storage.buckets;
 
 | 核對項 | 預期 |
 | --- | --- |
-| public 表 | 14 張：profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log |
-| RLS 已啟用 | 14 張皆為 true |
-| 政策 | public 28 條、storage.objects 4 條 |
-| 觸發器 | 17 個（含 on_auth_user_created、狀態守衛、訊息上限、欄位保護、updated_at；其中 16 個在 public schema） |
-| 函數 | 11 個：handle_new_user、is_admin、set_updated_at、guard_post_status、guard_conversation_status、guard_message_limit、protect_message_fields、protect_notification_fields、protect_profile_server_fields、anonymize_user、redact_pii |
-| 外鍵 | 25 個，全部 `on delete restrict` |
-| 索引 | 18 個 |
+| public 表 | 18 張：profiles、user_preferences、user_follows、user_favorites、user_events、user_fanclubs、posts、conversations、messages、claim_codes、reviews、reports、notifications、audit_log、audit_hmac_key_registry、account_deletion_jobs、retention_exceptions、retention_cleanup_runs |
+| RLS 已啟用 | 18 張皆為 true |
+| 政策 | public 30 條、storage.objects 4 條 |
+| 觸發器 | distinct 60 個（public schema；information_schema event 列 85 條），含 on_auth_user_created、狀態守衛、訊息上限、欄位保護、updated_at、刪除進行中守衛、每日上限守衛、快照守衛、保留例外守衛 |
+| 函數 | 40 個：handle_new_user、is_admin、set_updated_at、guard_post_status、guard_conversation_status、guard_message_limit、protect_message_fields、protect_notification_fields、protect_profile_server_fields、anonymize_user、redact_pii、mask_contact_on_write、protect_created_at、force_created_at_now、guard_report_fields、guard_avatar_path、guard_post_daily_limit、guard_report_daily_limit、guard_conversation_daily_limit、audit_pseudonym、backfill_audit_pseudonyms、check_audit_hmac_key、guard_audit_log_no_contact、start_deletion_job、advance_deletion_job、mark_avatar_manual_cleaned、is_user_deletion_in_progress、avatar_paths_for_user、list_orphan_avatar_prefixes、validate_avatar_path、guard_deletion_in_progress、cleanup_audit_logs、has_valid_retention_exception、warn_incomplete_retention_exception、maintain_retention_exception_updated、guard_retention_exception_renewal、log_retention_exception_change、protect_favorite_snapshot、force_favorite_snapshot_defaults、backfill_favorite_snapshots（其中 SECURITY DEFINER 16 個，見 TEST_PLAN.md T-REV-22） |
+| 外鍵 | 29 個，全部 `on delete restrict` |
+| 索引 | 49 個 |
 | Storage bucket | `avatars` 存在，公開 |
 | 授權（0007） | anon 僅 SELECT public 表、authenticated／service_role 完整 CRUD、序列用量、函數執行權（見 `dbtest/05-grant-check.sql` 的 9 項檢查） |
 
@@ -254,8 +274,35 @@ drop trigger if exists trg_user_favorites_updated_at on public.user_favorites;
 drop trigger if exists trg_user_events_updated_at on public.user_events;
 -- 其餘 updated_at 觸發器（fanclubs、reviews、reports、notifications、conversations、posts、claim_codes）同理逐一刪除；
 -- 刪表時會自動清掉殘留觸發器，此步漏刪不致命，但建議先清。
+-- 階段 B 新增觸發器（0009–0012＋B07 就地修；刪表時亦會自動清掉，列出以便只回滾 0009–0012 時逐一刪除）：
+drop trigger if exists trg_audit_log_no_contact on public.audit_log;
+drop trigger if exists trg_profiles_guard_avatar_path on public.profiles;
+drop trigger if exists trg_posts_guard_daily_limit on public.posts;
+drop trigger if exists trg_reports_guard_daily_limit on public.reports;
+drop trigger if exists trg_conversations_guard_daily_limit on public.conversations;
+drop trigger if exists trg_deletion_jobs_updated_at on public.account_deletion_jobs;
+drop trigger if exists trg_retention_exceptions_audit_change on public.retention_exceptions;
+drop trigger if exists trg_retention_exceptions_guard_renewal on public.retention_exceptions;
+drop trigger if exists trg_retention_exceptions_maintain_updated on public.retention_exceptions;
+drop trigger if exists trg_retention_exceptions_warn_incomplete on public.retention_exceptions;
+drop trigger if exists trg_user_favorites_force_snapshot_defaults on public.user_favorites;
+drop trigger if exists trg_user_favorites_protect_snapshot on public.user_favorites;
+-- 刪除進行中守衛（13 張表，各 1 個；0001–0005 的表各掛一個）：
+drop trigger if exists trg_profiles_guard_deletion on public.profiles;
+drop trigger if exists trg_user_preferences_guard_deletion on public.user_preferences;
+drop trigger if exists trg_user_follows_guard_deletion on public.user_follows;
+drop trigger if exists trg_user_favorites_guard_deletion on public.user_favorites;
+drop trigger if exists trg_user_events_guard_deletion on public.user_events;
+drop trigger if exists trg_user_fanclubs_guard_deletion on public.user_fanclubs;
+drop trigger if exists trg_posts_guard_deletion on public.posts;
+drop trigger if exists trg_conversations_guard_deletion on public.conversations;
+drop trigger if exists trg_messages_guard_deletion on public.messages;
+drop trigger if exists trg_claim_codes_guard_deletion on public.claim_codes;
+drop trigger if exists trg_reviews_guard_deletion on public.reviews;
+drop trigger if exists trg_reports_guard_deletion on public.reports;
+drop trigger if exists trg_notifications_guard_deletion on public.notifications;
 
--- 第 2 步：刪函數（11 個）
+-- 第 2 步：刪函數（40 個；簽名以最終實測為準，見 TEST_PLAN.md T-REV-03）
 drop function if exists public.handle_new_user() cascade;
 drop function if exists public.guard_post_status() cascade;
 drop function if exists public.guard_conversation_status() cascade;
@@ -265,10 +312,45 @@ drop function if exists public.protect_notification_fields() cascade;
 drop function if exists public.protect_profile_server_fields() cascade;
 drop function if exists public.set_updated_at() cascade;
 drop function if exists public.is_admin() cascade;
-drop function if exists public.anonymize_user(uuid) cascade;
 drop function if exists public.redact_pii(text) cascade;
+drop function if exists public.mask_contact_on_write() cascade;
+drop function if exists public.protect_created_at() cascade;
+drop function if exists public.force_created_at_now() cascade;
+drop function if exists public.guard_report_fields() cascade;
+-- 階段 B 新增函數（0009–0012＋B07 就地修；anonymize_user 為三參數版，舊一參數版已於 0009 DROP）：
+drop function if exists public.anonymize_user(uuid, text, integer) cascade;
+drop function if exists public.audit_pseudonym(uuid, text, integer) cascade;
+drop function if exists public.backfill_audit_pseudonyms(text, integer) cascade;
+drop function if exists public.check_audit_hmac_key(text, integer) cascade;
+drop function if exists public.guard_audit_log_no_contact() cascade;
+drop function if exists public.start_deletion_job(uuid, text, timestamp with time zone, integer) cascade;
+drop function if exists public.advance_deletion_job(uuid, uuid, text, text, text, text, text, text, integer, text[]) cascade;
+drop function if exists public.mark_avatar_manual_cleaned(uuid, uuid, text[], text) cascade;
+drop function if exists public.is_user_deletion_in_progress(uuid) cascade;
+drop function if exists public.avatar_paths_for_user(uuid) cascade;
+drop function if exists public.list_orphan_avatar_prefixes() cascade;
+drop function if exists public.validate_avatar_path(uuid, text) cascade;
+drop function if exists public.guard_deletion_in_progress() cascade;
+drop function if exists public.cleanup_audit_logs(boolean, integer, timestamp with time zone) cascade;
+drop function if exists public.has_valid_retention_exception(uuid, timestamp with time zone) cascade;
+drop function if exists public.warn_incomplete_retention_exception() cascade;
+drop function if exists public.maintain_retention_exception_updated() cascade;
+drop function if exists public.guard_retention_exception_renewal() cascade;
+drop function if exists public.log_retention_exception_change() cascade;
+drop function if exists public.protect_favorite_snapshot() cascade;
+drop function if exists public.force_favorite_snapshot_defaults() cascade;
+drop function if exists public.backfill_favorite_snapshots(jsonb) cascade;
+drop function if exists public.guard_avatar_path() cascade;
+drop function if exists public.guard_post_daily_limit() cascade;
+drop function if exists public.guard_report_daily_limit() cascade;
+drop function if exists public.guard_conversation_daily_limit() cascade;
 
 -- 第 3 步：刪表（子表先、父表後；外鍵 restrict 要求此順序）
+-- 階段 B 新表先刪（retention_exceptions 參照 audit_log，須先於 audit_log 刪除）：
+drop table if exists public.retention_exceptions;
+drop table if exists public.account_deletion_jobs;
+drop table if exists public.retention_cleanup_runs;
+drop table if exists public.audit_hmac_key_registry;
 drop table if exists public.messages;
 drop table if exists public.claim_codes;
 drop table if exists public.reviews;
@@ -297,10 +379,13 @@ alter default privileges in schema public revoke select, insert, update, delete 
 -- 第 6 步：清除 CLI migration 歷史（只有用 CLI db push 執行過時才需要）
 delete from supabase_migrations.schema_migrations where version in
   ('20261202000001','20261202000002','20261202000003','20261202000004',
-   '20261202000005','20261202000006','20261202000007','20261202000008');
+   '20261202000005','20261202000006','20261202000007','20261202000008',
+   '20261202000009','20261202000010','20261202000011','20261202000012');
 ```
 
-執行後驗證：重跑 4.1 第 1 條查詢，public schema 應無上述 14 張表；`GET /rest/v1/profiles` 應回到 `404 PGRST205`（表不存在）。然後重跑第 5 節驗證，確認已回到 migration 前狀態。
+執行後驗證：重跑 4.1 第 1 條查詢，public schema 應無上述 18 張表；`GET /rest/v1/profiles` 應回到 `404 PGRST205`（表不存在）。然後重跑第 5 節驗證，確認已回到 migration 前狀態。
+
+> **只回滾 0009–0012（不動 0001–0008）時**：DROP TABLE 上述 4 張新表＋DROP COLUMN（`audit_log` 的 `actor_pseudonym`／`target_pseudonym`／`actor_pseudonym_key_version`／`target_pseudonym_key_version`，`user_favorites` 的 11 個 `snapshot_*` 欄，`conversations` 的 `was_accepted`）＋DROP FUNCTION／DROP TRIGGER 本節所列階段 B 新增物件；0001–0004 的就地修（F-09 reviews 政策、`guard_avatar_path`、每日上限守衛、`is_admin` search_path、F-23／B06 遮罩與 created_at 守衛）須以前向修復 migration 還原，不可直接 DROP 政策（政策無 IF NOT EXISTS，見 §3）。注意：DROP 欄位會連同該欄資料一起刪除，快照資料無法恢復（見第 7 節）。
 
 ## 7. 不可逆操作及資料遺失風險
 
@@ -309,6 +394,10 @@ delete from supabase_migrations.schema_migrations where version in
 | `DROP TABLE`（第 6 節） | **不可逆** | 該表全部資料連同索引、政策、觸發器一併消失；只能用第 1.2 節的備份恢復，備份之後的新資料無法找回 |
 | `DELETE FROM storage.objects`（刪頭像檔） | **不可逆** | Storage 檔案刪除後無法從資料庫備份恢復；須事先逐一下載備份 |
 | 帳號刪除與匿名化（S0 已定案，D013） | **不可逆** | 帳號刪除流程由 0008 的 `anonymize_user` 執行：私人資料硬刪、必要歷史匿名化保留、已刪除帳號顯示「已刪除的使用者」；匿名化後無法還原原作者身份；完整帳號刪除介面歸 A02（Edge Function 串接），T-S0-02 待遠端套用後驗證。在 A02 完成前不要執行任何帳號刪除 |
+| 假名回填（B01，`backfill_audit_pseudonyms`） | **不可逆** | 回填以指定金鑰／版本寫入假名，寫入後無法「取消回填」；以錯誤金鑰或版本回填，會使同一帳號分裂為兩個假名（R-N14），只能以前向修復 migration 以正確金鑰／版本重填、無法自動合併；金鑰遺失後，舊假名仍可讀，但新列無法算出一致假名（須輪換至新版本並登記，見 DECISIONS.md S0-L3） |
+| 快照回填（B05，`backfill_favorite_snapshots`） | **不可逆** | 回填寫入的快照欄位無法「取消回填」；DROP 欄位（第 6 節只回滾 0009–0012 時）會連同快照資料一起刪除，只能用備份恢復 |
+| 90 天清理執行（B04，`cleanup_audit_logs`） | **不可逆** | 清理刪除的 audit_log 列只能用第 1.2 節的備份恢復；dry-run（預設 true）不寫入，正式執行前務必先以 dry-run 核對筆數；計數不符時函數會中止／回滾，不刪資料 |
+| 0009 DROP 舊一參數 `anonymize_user(uuid)` | **不可逆（簽名變更）** | 舊簽名已於 0009 以 `DROP FUNCTION IF EXISTS` 移除；還原舊簽名只能以前向修復 migration 重建一參數版，不得改已套用的 0009 |
 | `DELETE`／`TRUNCATE` 使用者資料 | **不可逆** | 只能用備份恢復到備份時間點；備份後的變更全部遺失 |
 | 刪除 `auth.users` 使用者 | **不可逆** | Auth 使用者無法由資料庫 dump 還原；刪後該使用者須重新註冊，舊資料關聯（profiles 等）會因外鍵 restrict 而先被擋下或殘留孤兒紀錄 |
 | 刪除 Supabase 專案 | **不可逆** | 專案內資料庫、Storage、備份、設定全部消失；Free 專案無自動備份可救回 |
@@ -320,7 +409,7 @@ delete from supabase_migrations.schema_migrations where version in
 
 | 前端版本 | 對應 migration | 說明 |
 | --- | --- | --- |
-| 分支 `v0.2-accounts-sync` 的 `index.html`（V0.2 帳號＋同步版） | 0001–0008 全部套用 | 前端會呼叫 `profiles`、`user_follows` 等表；須 0001–0008 齊全才能正常運作 |
+| 分支 `v0.2-accounts-sync` 的 `index.html`（V0.2 帳號＋同步版） | 0001–0012 全部套用 | 前端會呼叫 `profiles`、`user_follows` 等表；須 0001–0012 齊全才能正常運作 |
 | 同上，但 migration 只套用到 0006（缺 0007 授權） | 不完整 | 因專案關閉自動授權，anon／authenticated 對新表零權限，呼叫會報 `42501`；補跑 0007 即可，不須回滾前端 |
 | 同上，但 migration 被整體還原（第 6 節後） | 無（回到 migration 前） | 前端呼叫任一新表皆回 `404 PGRST205`；須把前端也切回 migration 前的版本（main 分支的 `index.html`），或停用帳號相關功能後再上線 |
 | main 分支的 `index.html`（V0.2 之前） | 無 | 不呼叫新表；與 migration 前的資料庫相容 |
@@ -333,7 +422,7 @@ delete from supabase_migrations.schema_migrations where version in
 
 ### 執行前
 - [ ] 已確認目標專案為 chasing-dev（ref 正確）
-- [ ] 已確認 migration 檔案為 0001–0008、順序正確
+- [ ] 已確認 migration 檔案為 0001–0012、順序正確
 - [ ] 已完成第 1.2 節備份，備份檔已驗證可讀、已離開 Supabase 平台
 - [ ] 已確認遠端目前無真實使用者資料（或有資料時已先回報並獲確認）
 - [ ] 已記錄備份檔名、時間、執行人

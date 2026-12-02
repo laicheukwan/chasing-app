@@ -32,7 +32,7 @@
 - 散落鍵：`chasing-nickname`（預設 No.1）、`chasing-avatar`（Data URL）、`chasing-theme`、`chasing-sync`。
 - 使用者以暱稱字串識別，無帳號、無 user_id；信用分由本機自算。
 
-## 規劃中的架構（V0.2 起，尚未實作）
+## 規劃中的架構（V0.2 起）
 
 ### 新增一層 Supabase，不搬家
 
@@ -59,7 +59,7 @@
 | profiles | user_id（PK）、nickname、avatar_path、bio、credit_score（唯讀彙總）、deals_count、is_new | 與 auth.users 一對一；註冊時由觸發器自動建立 |
 | user_preferences | user_id（PK）、theme_mode、language、notify_flags（JSONB） | 取代本機散落的偏好鍵 |
 | user_follows | user_id、star_id，複合 PK | 關注藝人；star_id 須先映射為穩定代碼（現有 s1–s10 為本機序號） |
-| user_favorites | user_id、event_id（字串），複合 PK | 收藏活動，只存 event_id 參照；另存快照欄位（見 A03） |
+| user_favorites | user_id、event_id（字串），複合 PK | 收藏活動，只存 event_id 參照；快照欄位已實作（0012，11 個 snapshot_* 欄，見 A03） |
 | user_events | id、user_id、title、starts_at、location、note、linked_event_id（可空） | 個人行程（新增功能） |
 | user_fanclubs | user_id、fanclub_id，複合 PK | 已加入頻道，取代本機 joinedFanclubs |
 | posts | id、author_id、kind（info／free／goods）、star_id、title、body、status（pending／published／rejected／closed）、price、deal_type、venue、meet_where、meet_time | FanHub 三類內容統一狀態機；只有 published 對他人可見 |
@@ -77,6 +77,8 @@
 
 - Auth：郵箱＋密碼註冊／驗證／登入／重設密碼／登出／刪除帳號；工作階段由 Auth 自動刷新；多設備同時登入允許。
 - RLS：全部資料表啟用，預設全拒、逐表開白名單；判斷一律用伺服器端 `auth.uid()`，不相信前端傳來的 user_id；管理員身份放 Auth 的 app_metadata。
+- 管理員設定（F-18，階段 B 已實作，2026-12-02，B07）：`is_admin()` 已設 `search_path = public`；管理員由專案擁有者在 Dashboard 或 Admin API 設定 `app_metadata.is_admin=true`（手動流程，見 REMOTE_APPLY.md）；管理員人選／多人管理員／新增管理員審批流程待使用者決定。
+- 守衛模式（B07，與 S1 同模式）：每日上限守衛（posts／reports／conversations）以 advisory lock＋計數防並行繞過；「每日」以資料庫時區日（UTC，非 KST）計，為已知限制。
 - Storage：頭像專用 bucket，路徑以 user_id 分資料夾（如 `avatars/{user_id}/avatar.jpg`），RLS 管控讀寫；profiles 只存路徑，不存圖片本體。
 - Edge Functions：帳號刪除、領取碼產生與核銷、舉報受理、訪客資料合併、管理員審核、信用分重算等須伺服器判斷的動作。
 - Realtime：只訂閱自己的對話與通知，不訂閱全站廣播。
@@ -84,10 +86,10 @@
 ### V02-SEC-06 已批准架構決策（2026-12-02，全部 APPROVED）
 
 - **F-08 Edge Function 控制層**：訊息及聯絡方式存取以 Edge Function 為安全控制層，驗證 JWT、對話參與者身分及對話狀態，未滿足雙方同意條件前只回傳符合遮罩規則的內容；contact_revealed_at 由受信任的伺服器流程控制。V0.2 先封閉不安全的 API 入口（收回不必要的 messages 原始資料表直接存取權限，核對 RPC、views、Storage、Realtime 及其他入口），完整訊息 Edge Function 於 V0.3 開發，不提前擴大版本範圍。階段 A 修復中。
-- **S0-L3 Audit Log 假名化方向**：優先採用假名化識別碼，避免長期保留可直接關聯使用者帳號的原始 UUID；不採用可輕易枚舉或反推的簡單雜湊，如採用 HMAC，金鑰僅允許伺服器端存取、不得提交 GitHub；Audit Log 僅具必要權限的管理或服務角色可存取。階段 B（假名化機制設計與實作），未實作。
+- **S0-L3 Audit Log 假名化方向**：優先採用假名化識別碼，避免長期保留可直接關聯使用者帳號的原始 UUID；不採用可輕易枚舉或反推的簡單雜湊，如採用 HMAC，金鑰僅允許伺服器端存取、不得提交 GitHub；Audit Log 僅具必要權限的管理或服務角色可存取。階段 B 已實作（2026-12-02，B01，migration 0009）：假名格式 `psn:v<版本>:<HMAC-SHA256(user_uuid, 金鑰) 64 位 hex>`；金鑰由呼叫方參數傳入，無預設金鑰、無 fallback，存放於 Supabase Vault 或 Edge Function Secrets（`AUDIT_HMAC_KEY`／`AUDIT_HMAC_KEY_VERSION`）；輪換以新版本號部署，舊列保留舊假名與舊版本號，不重寫；`anonymize_user` 改三參數 `(uuid, text, int)`（舊一參數版已於 0009 DROP）；`audit_log` 加 `actor_pseudonym`／`target_pseudonym` 及版本欄；回填 helper `backfill_audit_pseudonyms(key, version)`（service_role 專用、冪等）。金鑰注入方式：Edge Function 從 Secrets 讀取後傳入，缺金鑰 fail-closed（見 A02-EDGE-FUNCTION.md）。
 - **F-19 獨立 invites 表**：受邀內測採用獨立 invites 資料表（支援邀請建立、有效期限、使用狀態及撤銷；邀請驗證由伺服器端執行；普通使用者不得列舉他人邀請記錄）。V0.3，未實作。
-- **S0-L6 90 天保留機制**：一般安全日誌預設保留 90 天，例外另行管理（須有理由、覆核日期及解除條件）；設計自動清理或定期清理機制，清理前測試及 dry-run；90 天不適用於業務資料、備份或依法保存的記錄。階段 B，未實作。
-- **F-17 快照資料結構方向**：user_favorites 補快照欄位（活動識別碼、名稱、藝人、時間、場館、來源資訊中實際可取得的必要欄位＋快照建立時間），與現有 events.json、收藏功能及雲端同步相容；快照須區分於最新活動狀態，活動取消或時間變更時不得誤顯示為有效最新資訊。階段 B（快照欄位／migration），未實作。
+- **S0-L6 90 天保留機制**：一般安全日誌預設保留 90 天，例外另行管理（須有理由、覆核日期及解除條件）；設計自動清理或定期清理機制，清理前測試及 dry-run；90 天不適用於業務資料、備份或依法保存的記錄。階段 B 已實作（2026-12-02，B04，migration 0011）：新表 `retention_exceptions`（理由＋覆核日期＋解除條件三項必填；覆核上限為建立日＋365 天，協調員定案）＋`retention_cleanup_runs`；清理函數 `cleanup_audit_logs(dry_run 預設 true, retention_days 預設 90, as_of)`（SECURITY DEFINER；dry-run 不寫入，計數不符中止／回滾；第 90 天保留、第 91 天刪除）。
+- **F-17 快照資料結構方向**：user_favorites 補快照欄位（活動識別碼、名稱、藝人、時間、場館、來源資訊中實際可取得的必要欄位＋快照建立時間），與現有 events.json、收藏功能及雲端同步相容；快照須區分於最新活動狀態，活動取消或時間變更時不得誤顯示為有效最新資訊。階段 B 已實作（2026-12-02，B05，migration 0012）：`user_favorites` 加 11 個 `snapshot_*` 欄（僅 `snapshot_taken_at`、`snapshot_status` NOT NULL；狀態 `active`／`cancelled`／`changed`／`removed`）；不變性守衛——使用者全部快照欄位拒絕寫入，service_role 狀態恆可寫、9 個內容欄位僅 NULL 時可填（`snapshot_taken_at` 例外可寫，協調員定案：回填須改寫 taken_at）；純 HH:MM 時間以 Asia/Seoul（KST）轉換。顯示規則：活動取消或時間變更時，舊快照不得誤顯示為有效最新資訊（見 DECISIONS.md F-17）。
 
 ### A01 審查與本機驗證（2026-12-02，已完成）
 
@@ -96,7 +98,7 @@
 - S2（2026-12-02 已定案，D014）：上述守衛的靜默還原／降級已全部改為明確拋錯（RAISE EXCEPTION，通用繁體中文訊息，不暴露 SQL、資料庫結構或敏感資訊）；合法路徑（pending 新增、作者改自己帖子、只改 read_at 的標已讀、service_role）不受影響。回歸測試 R-56～R-70 共 15 項全數通過；03 測試檔斷言已同步更新（R-09／R-11／R-14／R-37 改為明確拒絕；R-45 預期改 6 筆、G-05 改 7 筆，因 C7 不再建立）。
 - 並行繞過（已修）：S1——guard_message_limit 無鎖計數，兩個並行會話同時發第 10 條訊息可雙雙放行（本機實測 C3 變 11 條）；修法：計數前取 `pg_advisory_xact_lock(20261202, hashtext(conversation_id || ':' || sender_id))` 交易級建議鎖；修復後重測為 10 條，第二會話被守衛拒絕。
 - 一併修復的小項：S3——補索引（conversations initiator_id／owner_id、claim_codes claimer_id、reports reporter_id、已發布帖子部分索引）；S7——user_preferences `for all` 政策含 DELETE，刪列後 handle_new_user 不會重建，改拆為 select／insert／update 三條政策；S8——avatars bucket 補 file_size_limit 512 KB＋allowed_mime_types（image/jpeg、png、webp）；S12——claim_codes.code_hash 補唯一索引。
-- 已決定並實作（2026-12-02）：S0——帳號刪除定案為「刪除私人資料、匿名化保留必要歷史」（D013），migration 0008 實作 public.anonymize_user(uuid)（SECURITY DEFINER，只准 service_role 執行；函數擁有者改為 service_role，使 S2 守衛以 current_user 判斷時放行；函數內守衛以 auth.jwt()->>'role' 判斷，因 SECURITY DEFINER 內的 current_user 是函數擁有者）；0008 放寬 7 個保留表外鍵為可空（posts.author_id、conversations initiator_id／owner_id、messages.sender_id、reviews reviewer_id／reviewee_id、reports.reporter_id）並放寬 reports_has_target 約束；已刪除帳號統一顯示「已刪除的使用者」；函數不刪 auth.users（由 A02 Edge Function 以 Admin API 刪除），頭像檔案本體亦由 Edge Function 以 Storage API 刪除。資料庫層測試 T-S0-01（S0-00～S0-08）全數通過；遠端驗證 T-S0-02 待套用後執行（注意：anonymize_user 只能由 service_role JWT 呼叫，SQL Editor 無 JWT 無法直接行使，須經 A02 Edge Function 或帶 service_role 的測試呼叫）。**2026-12-02 第四批核查（見 TEST_PLAN.md T-S0-01、v0.2/round4/anonymize-audit.md）**：SECURITY DEFINER 通過（prosecdef=t、擁有者 service_role）；search_path 通過（SET search_path = public、全限定引用；redact_pii 僅用內建函數，無風險，列為觀察）；EXECUTE 通過（0007 寬授權會在函數建立時放行 anon／authenticated，但 0008 在建立後立即 REVOKE，只剩 service_role；維護注意：日後若 DROP＋CREATE 重建本函數，預設授權會再次放行，須重複 REVOKE）；重複執行被拒屬預期（S0-08，機制為刪 profiles 列後再次呼叫在存在檢查拋錯，並行另由建議鎖擋下）。核查抓出 2 個真問題並已修（0008 原檔修正，遠端未套用前屬允許範圍）：(1) 對話 UPDATE 的 `anonymized_at is null` 過濾使雙方先後刪帳號時第二方 UUID 殘留，改為不設過濾、`anonymized_at` 以 coalesce 保留首次時間；(2) 帖子 venue／meet_where／meet_time 未經 redact_pii（實測殘留手機號），三欄同以 redact_pii 處理。修正後重驗 87 項全過，無回歸。設計限制（已於 2026-12-02 批准為 S0-L1～S0-L6，見 DECISIONS.md；以下為批准前的現況描述，實作狀態見各決策條目）：對方自由文字可能提及被刪帳號（函數刻意不改寫，須人工覆核）、散文式 PII 僅 best-effort、audit_log.target_id 現況保留 UUID（已批准改為假名化識別碼，見 S0-L3）、頭像檔案本體依賴 A02 Edge Function（失敗成孤兒檔案）、Auth 刪除兩步流程失敗殘留、保留歷史無自動到期刪除（S0-L6 已批准一般安全日誌保留 90 天）。S2——見上一條（D014）。S4（已發布帖子編輯不重審）、S5（declined→closed 也能評價）、S6（被拒未關閉擋重申請）、S9（audit_log 無寫入來源）、S10（管理員可改 reports 任意欄位）、S14（conversations 新增不驗帖子已發布）列為延後決策項，不在本輪悄悄改。
+- 已決定並實作（2026-12-02）：S0——帳號刪除定案為「刪除私人資料、匿名化保留必要歷史」（D013），migration 0008 實作 public.anonymize_user(uuid)（SECURITY DEFINER，只准 service_role 執行；函數擁有者改為 service_role，使 S2 守衛以 current_user 判斷時放行；函數內守衛以 auth.jwt()->>'role' 判斷，因 SECURITY DEFINER 內的 current_user 是函數擁有者）；0008 放寬 7 個保留表外鍵為可空（posts.author_id、conversations initiator_id／owner_id、messages.sender_id、reviews reviewer_id／reviewee_id、reports.reporter_id）並放寬 reports_has_target 約束；已刪除帳號統一顯示「已刪除的使用者」；函數不刪 auth.users（由 A02 Edge Function 以 Admin API 刪除），頭像檔案本體亦由 Edge Function 以 Storage API 刪除。資料庫層測試 T-S0-01（S0-00～S0-08）全數通過；遠端驗證 T-S0-02 待套用後執行（注意：anonymize_user 只能由 service_role JWT 呼叫，SQL Editor 無 JWT 無法直接行使，須經 A02 Edge Function 或帶 service_role 的測試呼叫）。**2026-12-02 第四批核查（見 TEST_PLAN.md T-S0-01、v0.2/round4/anonymize-audit.md）**：SECURITY DEFINER 通過（prosecdef=t、擁有者 service_role）；search_path 通過（SET search_path = public、全限定引用；redact_pii 僅用內建函數，無風險，列為觀察）；EXECUTE 通過（0007 寬授權會在函數建立時放行 anon／authenticated，但 0008 在建立後立即 REVOKE，只剩 service_role；維護注意：日後若 DROP＋CREATE 重建本函數，預設授權會再次放行，須重複 REVOKE）；重複執行被拒屬預期（S0-08，機制為刪 profiles 列後再次呼叫在存在檢查拋錯，並行另由建議鎖擋下）。核查抓出 2 個真問題並已修（0008 原檔修正，遠端未套用前屬允許範圍）：(1) 對話 UPDATE 的 `anonymized_at is null` 過濾使雙方先後刪帳號時第二方 UUID 殘留，改為不設過濾、`anonymized_at` 以 coalesce 保留首次時間；(2) 帖子 venue／meet_where／meet_time 未經 redact_pii（實測殘留手機號），三欄同以 redact_pii 處理。修正後重驗 87 項全過，無回歸。設計限制（已於 2026-12-02 批准為 S0-L1～S0-L6，見 DECISIONS.md；以下為批准前的現況描述，實作狀態見各決策條目）：對方自由文字可能提及被刪帳號（函數刻意不改寫，須人工覆核）、散文式 PII 僅 best-effort、audit_log.target_id 現況保留 UUID（已批准改為假名化識別碼，見 S0-L3）、頭像檔案本體依賴 A02 Edge Function（失敗成孤兒檔案）、Auth 刪除兩步流程失敗殘留、保留歷史無自動到期刪除（S0-L6 已批准一般安全日誌保留 90 天）。S2——見上一條（D014）。S4（已發布帖子編輯不重審）、S5（declined→closed 也能評價）、S6（被拒未關閉擋重申請）、S9（audit_log 無寫入來源）、S10（管理員可改 reports 任意欄位）、S14（conversations 新增不驗帖子已發布）列為延後決策項，不在本輪悄悄改。**2026-12-02 階段 B 更新**：`anonymize_user` 已於 0009 改為三參數 `(uuid, text, int)`（舊一參數版已 DROP；金鑰由呼叫方參數傳入，見 S0-L3）；刪除流程改為六步狀態機（B02＋B03，migration 0010＋delete-account Edge Function：重新驗證 10 分鐘→撤銷工作階段→匿名化→刪 Auth→刪頭像→以假名確認；`account_deletion_jobs` 記錄階段狀態，頭像失敗轉 `avatar_pending_manual`，可重試或由管理員手動清理）；`audit_log.target_id` 已改為假名化識別碼；保留歷史已有自動到期刪除（S0-L6，見上）；S5 已修復（F-09：`conversations.was_accepted`＋reviews INSERT 政策，見 DECISIONS.md F-09）。
 - 回滾方案：ROLLBACK.md 已新增（2026-12-02，倉庫根目錄），含執行前核對與備份（Free 無自動備份／PITR，以 pg_dump 備份）、執行順序、停止條件、部分成功恢復流程（注意：32 條 CREATE POLICY 與觸發器無 IF NOT EXISTS，整檔重跑會報 42710，只能前向修復）、不可逆操作表、前端／DB 版本對照、恢復後驗證。仍無可執行 down migration，以前向修復 migration 為原則；已套用的檔案不可改、只能以新 migration 還原。本輪 0001／0003／0005 的修改發生在首次正式套用前（遠端一個 migration 都還沒套用），屬未上線檔案的修正，不違反此規則。
 - 本機驗證環境：PostgreSQL 16.15（本機安裝，port 5433）；stub 的 auth schema（auth.users、auth.uid()／auth.jwt() 以 session 變數模擬身份）與 storage schema（storage.buckets／objects、storage.foldername）；測試角色 tester（扮演 authenticated）、service_role（BYPASSRLS）、anon、authenticated。重建腳本見工作區 `workspace/dev/chasing/v0.2/dbtest/rebuild.sh`，測試腳本 03-rls-tests.sql、03b／03c、04-concurrency.sh、05-grant-check.sql、06-s0-tests.sql、07-s2-tests.sql。
 - stub 限制（須誠實記錄）：真實 JWT 簽發與驗證、GoTrue 註冊／驗證／重設流程、Realtime 訂閱、Storage 檔案本體上傳與 512 KB／格式限制的伺服器端執行、service_role key 的實際權限邊界、Supabase Dashboard 的備份與恢復操作，stub 無法覆蓋，留待遠端套用後以真實 Auth／Data API／Storage 驗證。並行工作線的本機環境有差異：各子環境的 PostgreSQL 須各自安裝或重建（有工作線起初找不到 postgres，以快取 .deb 安裝；有工作線自建叢集改走 port 5434，因 5433 被另一工作線佔用）；全新叢集首次跑 rebuild.sh 須先預建 tester／service_role 角色。**2026-12-02 第五批更正：本機 PostgreSQL 16 server 已隨 VM 部署更換消失（/usr/lib/postgresql、/var/lib/postgresql 不存在），rebuild.sh 目前跑不起來；psql／pg_dump 16.15 客戶端已用 apt 裝好（`apt-get update -o Acquire::Languages=none && apt-get install -y --no-install-recommends postgresql-client-16`，VM 更換後重裝約需 10 分鐘，因 apt 出口頻寬很慢），但那只是客戶端——要重跑本地測試須另裝 server（或 Docker）。**
@@ -118,7 +120,7 @@
 - 0008 套用注意：函數 anonymize_user 的擁有者須為 service_role（migration 內有 ALTER FUNCTION ... OWNER TO service_role；以 postgres 身份執行 SQL Editor／CLI 時生效）；函數執行權已在檔內收回（REVOKE FROM public／anon／authenticated，只 GRANT 給 service_role），0007 的 alter default privileges 不會重新放行（REVOKE 在 CREATE 之後）。遠端驗證 T-S0-02 須經 A02 Edge Function 或帶 service_role 的測試呼叫（SQL Editor 無 JWT，無法直接行使）。
 - 方法一（建議，Supabase CLI）：在自己電腦安裝 Supabase CLI → `supabase link --project-ref arzmicnoslhdjmhpfjqk`（會要求輸入資料庫密碼，只在自己電腦輸入）→ `supabase db push --remote --dry-run` 先預檢 → 確認後 `supabase db push --remote`（只推 migrations 資料夾內的檔案）。詳細步驟見 `supabase/REMOTE_APPLY.md`。
 - 方法二（備選，Dashboard SQL Editor）：登入 Supabase Dashboard → 選 chasing-dev → 左側 SQL Editor → New query → 依序貼上 `supabase/migrations/` 內 0001 至 0008 的完整內容、每檔 Run 一次；順序不可亂（0007 授權必須在 0001–0006 之後，0008 最後）。每檔執行成功會顯示 Success；任一檔報錯即停下、不要續跑後面的檔，把錯誤訊息貼回來處理。注意：用此方法執行時 CLI 的 migration 歷史表不會寫入。套用前先用 pg_dump 備份（Free 無自動備份，見 ROLLBACK.md）。
-- 套用後驗證（Dashboard → Table Editor／SQL Editor）：14 張 public 表存在且 RLS 皆為啟用；storage.buckets 有 avatars（公開、512 KB、上限圖片格式）；以兩個測試帳號登入前端，互讀對方 follows／對話應為空；匿名訪客可讀已發布帖子、看不到待審帖子；核對函數清單（set_updated_at、is_admin、handle_new_user、protect_profile_server_fields、guard_post_status、guard_conversation_status、protect_message_fields、guard_message_limit、protect_notification_fields、anonymize_user、redact_pii）與觸發器清單皆存在。
+- 套用後驗證（Dashboard → Table Editor／SQL Editor）：18 張 public 表存在且 RLS 皆為啟用；storage.buckets 有 avatars（公開、512 KB、上限圖片格式）；以兩個測試帳號登入前端，互讀對方 follows／對話應為空；匿名訪客可讀已發布帖子、看不到待審帖子；核對函數清單（40 個，SECURITY DEFINER 16 個，見 TEST_PLAN.md T-REV-22）與觸發器清單皆存在。
 - 套用後才可進行的測試：T-V02-01～13、T-S0-02（見 TEST_PLAN.md）；套用前這些測試維持 BLOCKED，不得因 migration 套用成功而將未執行測試標記為 PASS。
 - 正式專案提醒：免費版最多 2 個專案；chasing-dev 僅供開發測試，正式上線前另建正式專案、重跑同一套 migration，並在正式專案重設 RLS 驗證。
 
@@ -157,7 +159,7 @@
 - 全部對外暴露的私人資料表及即時訂閱啟用 RLS；信用分、審核狀態、管理員欄位限伺服器寫入。
 - 使用者內容一律以文字節點或跳脫後再渲染；連結欄位只允許 http／https 並驗證格式。
 - 註冊、發帖、舉報、發訊息設頻率上限；訊息上限由伺服器端執行；手機號與通訊帳號在顯示層打碼。
-- 帳號刪除：再次輸入密碼驗證身份、明列將刪除的資料清單、輸入確認字樣後由 Edge Function 執行；個人資料直接刪除，已公開帖子與評價匿名化為「已刪除的使用者」，舉報與稽核紀錄去識別化保留（D013，migration 0008）。
+- 帳號刪除：再次輸入密碼驗證身份、明列將刪除的資料清單、輸入確認字樣後由 Edge Function 執行；個人資料直接刪除，已公開帖子與評價匿名化為「已刪除的使用者」，舉報與稽核紀錄去識別化保留（D013，migration 0008＋階段 B 的 0010 六步刪除狀態機：重新驗證 10 分鐘→撤銷工作階段→匿名化→刪 Auth→刪頭像→以假名確認，見 A02-EDGE-FUNCTION.md）。
 - 未完成安全驗收的真人社群功能不得公開；不得將模擬資料或模擬回覆偽裝成真實使用者活動。
 
 ## 關鍵檔案與函數位置索引

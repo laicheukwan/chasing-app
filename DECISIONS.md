@@ -172,7 +172,7 @@
 - 內容：優先採用假名化識別碼，避免長期保留可直接關聯使用者帳號的原始 UUID。
 - 要求：設計穩定且具安全性的假名化識別機制；不採用可輕易枚舉或反推的簡單雜湊方案；如採用 HMAC，金鑰僅允許伺服器端存取，不得提交 GitHub；帳號刪除後，移除不必要的直接身分關聯；Audit Log 僅允許具必要權限的管理或服務角色存取；普通使用者不得透過 Data API 讀取完整 Audit Log；不得在 Audit Log 保存密碼、Token、完整聯絡方式或無必要的原始訊息；假名化資料仍可能屬於個人資料，不得宣稱已完全匿名。
 - 驗收：確認普通使用者無法存取、跨帳號無法越權、帳號刪除後不存在不必要的直接 UUID 關聯。
-- 實作狀態：階段 B（假名化機制設計與實作）；本輪只做方案準備，未實作。
+- 實作狀態：階段 B 已實作（2026-12-02，B01，migration 0009）：假名格式 `psn:v<版本>:<HMAC-SHA256(user_uuid, 金鑰) 64 位 hex>`；金鑰由呼叫方參數傳入，無預設金鑰、無 fallback，存放於 Supabase Vault 或 Edge Function Secrets（`AUDIT_HMAC_KEY`／`AUDIT_HMAC_KEY_VERSION`）；輪換以新版本號部署，舊列保留舊假名與舊版本號，不重寫；`anonymize_user` 改三參數 `(uuid, text, int)`（舊一參數版已於 0009 DROP）；`audit_log` 加 `actor_pseudonym`／`target_pseudonym` 及版本欄位（XOR CHECK＋格式 CHECK）；新觸發器 `trg_audit_log_no_contact` 拒絕 `action`／`target_type` 自由文字中的聯絡方式與 UUID；回填 helper `backfill_audit_pseudonyms(key, version)`（service_role 專用、冪等）；金鑰版本登記表 `audit_hmac_key_registry`（指紋為 sha256 前 16 位 hex）＋非 DEFINER 校驗 helper `check_audit_hmac_key`。帳號刪除後 actor／target（user 目標）原始 UUID 連結已移除、改寫假名，`account_deleted` 以假名留痕；audit_log 僅管理員／service_role 可讀。假名化資料仍可能屬個人資料，不得宣稱已完全匿名。本機驗證：B01 新測試 B01-01～B01-14 共 39／39 PASS（`dbtest/12-b01-tests.sql`）；階段 B 最終完整回歸基線 126／126 PASS（PostgreSQL 17.12，`dbtest/stage-b/final-rebuild.sh`）。殘留：R-N14（P3，已確認：已刪帳號＋管理員手寫原始列＋新版本回填可使同一帳號分裂為兩個假名，須同一手冊以同一金鑰／版本執行）、R-N3（P3 以下：無橫線 32 位 hex 不被 UUID 守衛攔截）。遠端套用、回填執行、真實金鑰存放、A02 Edge Function 串接待驗證（見 `dbtest/stage-b/b01-results.md` §7、`fix-b01-results.md` §7）。
 - 注意：此決策取代夜間推薦方案「保留原始 UUID」（原 S0-L3 推薦方案作廢）。
 
 ### S0-L4：Storage 頭像孤兒文件
@@ -180,14 +180,14 @@
 - 狀態：APPROVED（2026-12-02）。
 - 內容：自動清理、失敗重試及管理員備援。
 - 要求：帳號刪除流程須處理該帳號擁有的頭像文件；嚴格驗證 Storage bucket、物件路徑及所有權；禁止依照使用者任意提供的路徑執行刪除；清理失敗須記錄可重試狀態；採用有上限的重試機制，避免無限循環；提供管理員人工清理方案；禁止誤刪其他使用者文件。
-- 實作狀態：階段 B（A02），未實作；納入 A02 Edge Function 實作及驗收。
+- 實作狀態：階段 B 已實作（2026-12-02，B02＋B03，migration 0010＋`supabase/functions/delete-account/index.ts`）：頭像清理納入六步刪除流程第 5 步（見 S0-L5）；路徑一律由伺服器端依 `avatars/<user_id>/` 派生，`avatar_paths_for_user`（service_role 專用）列出該使用者頭像，禁止依使用者任意提供路徑刪除；清理失敗改 `avatar_pending_manual`、記錄 `avatar_delete_failed` 稽核列、可上限重試（attempts 上限 2），管理員可經 `mark_avatar_manual_cleaned`（service_role 專用）標記手動完成；孤兒前綴可經 `list_orphan_avatar_prefixes` 列出核對。手冊見 `dbtest/stage-b/b02-results.md` §8.1。本機驗證：B02-13～B02-16（頭像路徑／孤兒清理）PASS；B02 新測試共 21／23 PASS（其餘 2 項為既有跨套件順序問題，見 TEST_PLAN.md）。
 
 ### S0-L5：帳號刪除失敗恢復
 
 - 狀態：APPROVED（2026-12-02）。
 - 內容：採用冪等、可重試的帳號刪除流程。
 - 要求：刪除前驗證使用者身分，必要時重新驗證；建立明確的刪除狀態及階段記錄；刪除期間限制相關帳號的新增及修改操作；處理既有 Session、JWT 及並行請求造成的競態；分別追蹤資料匿名化、Storage 清理及 Auth 帳號刪除狀態；任一階段失敗後可安全恢復，不重複破壞已處理資料；帳號刪除完成後，不保留超出必要範圍的個人資料；不得將資料庫與 Auth API 之間的跨系統操作假設為單一原子交易。
-- 實作狀態：階段 B（A02），未實作；納入 A02，必須覆蓋 F-12 及 T-S0-02。
+- 實作狀態：階段 B 已實作（2026-12-02，B02＋B03，migration 0010＋`supabase/functions/delete-account/index.ts`，見 S0-L4）：冪等、可重試刪除流程（六步，見 S0-L4；重新驗證門檻為最近 10 分鐘內驗證過）；`account_deletion_jobs` 記錄整體＋4 階段狀態與 attempts（上限 3，頭像上限 2）；刪除進行中守衛覆蓋 13 張表；任一階段失敗後可安全重試，不重複破壞已處理資料；跨系統操作不假設為單一原子交易。本機驗證：B02 新測試 21／23 PASS（B02-08 並行 1 任務；2 項 FAIL 為既有跨套件順序問題，見 TEST_PLAN.md）；`deno check` NOT RUN。遠端驗證須覆蓋 F-12 及 T-S0-02（A02 Edge Function 端到端）。
 
 ### S0-L6：安全日誌保留期限
 
@@ -195,7 +195,7 @@
 - 內容：一般安全日誌保留 90 天，必要例外另行管理。
 - 要求：一般安全日誌預設保留 90 天；涉及安全事件、未結爭議或依法需要保存的資料，可依必要性例外保留；例外記錄須有理由、覆核日期及解除條件；不允許以例外機制無限期保存全部使用者資料；設計自動清理或定期清理機制；清理前提供測試及 dry-run，避免誤刪必要資料；優先使用現有免費基礎設施，不購買額外服務；不將 90 天期限誤用於所有業務資料、備份或依法保存的記錄。
 - 適用範圍：90 天僅適用於一般安全日誌；D013 的匿名化歷史保留（保留至相關爭議／稽核需求結束）及備份保留（見 ROLLBACK.md）不受本決策影響。
-- 實作狀態：階段 B（保留期限機制），未實作。
+- 實作狀態：階段 B 已實作（2026-12-02，B04，migration 0011）：新表 `retention_exceptions`（例外須同時有理由 `reason`、`review_due_at` 覆核日期、`release_condition` 解除條件三者，缺一不可；`release_due_at` 選填）＋`retention_cleanup_runs`（清理執行紀錄）；清理函數 `cleanup_audit_logs(dry_run 預設 true, retention_days 預設 90, as_of)`（SECURITY DEFINER，dry-run 不寫入；計數不符即中止／回滾；第 90 天保留、第 91 天刪除）。**協調員定案：覆核日期上限 365 天**——`review_due_at` 不得晚於建立日＋365 天（F-RV-01）。**協調員定案：`created_at` 鎖定**——INSERT 寫入即覆寫為 `now()`，UPDATE 改寫 `created_at` 直接拒絕（F-RV-06）；`updated_at`／`updated_by` 由觸發器維護，例外建立／更新／解除寫入最小內容稽核列（F-RV-02）。本機驗證：B04 新測試 B04-01～B04-29 共 29／29 PASS（`dbtest/14-b04-tests.sql`）＋並行 B04-PAR-01／02 2／2 PASS。殘留：F-RV-04（UTC＋9 以外時區純 HH:MM 快照時間轉換待補）、F-RV-05／F-RV-07（手動核對事項，見 `fix-b04-results.md`）。遠端驗證待套用後（rereview2-b04 遠端項目 a–d）。
 - 注意：此決策取代夜間推薦方案「人工每年覆核、不自動刪除」（原 S0-L6 推薦方案作廢）。
 
 ## F-04：已發布帖子修改——改後重新審核
@@ -214,10 +214,51 @@
 - 確認日期：2026-12-02
 - 內容：採用 Edge Function 作為訊息及聯絡方式存取的安全控制層。
 - 要求：普通使用者不得透過 Data API 直接取得未遮罩的原始聯絡資訊；收回不必要的 messages 原始資料表直接存取權限；核對 RPC、views、Storage、Realtime 及其他可能暴露原始資料的入口；Edge Function 必須驗證 JWT、對話參與者身分及對話狀態；未滿足雙方同意條件前，僅允許取得符合遮罩規則的內容；contact_revealed_at 必須由受信任的伺服器流程控制；服務端高權限金鑰不得暴露於前端；公開 posts、reviews 等欄位須有伺服器端聯絡方式防洩漏措施；不得僅依賴前端隱藏或 CSS 遮罩。V0.2 部署前先封閉不安全的 API 入口。完整訊息 Edge Function 於 V0.3 開發，不因本次架構決策提前擴大版本範圍。（實施補充，2026-12-02：profiles.bio／nickname 明確列入遮罩範圍——profiles select 政策為 using (true)，屬「等欄位」開放範圍；寫入遮罩觸發器 trg_profiles_mask_contact 已於階段 A 實作並驗證，見 TEST_PLAN.md T-REV-11 F-23，供用戶最終確認。）
+- 實施補充（F-23，使用者 2026-12-02 19:04 正式批准，附五項補充要求，見 `dbtest/stage-b/f23-b06-results.md` §7、`fix-f23-results.md` §7）：(1) 避免誤判普通數字／生日／藝人名稱／多語言暱稱／粉絲用語——誤判面已驗證夠窄（F23-01～36 案例），但審查 D1（P1）抓出漏判：無空格國碼前綴 `+86`／`0086`／`+886`／`00886` 手機未遮罩，已於第三波修復 0008（模式現接受該等前綴，含去零台灣號；裸號 `912345678`／`8613812345678` 設計上不遮罩）；(2) 誤判測試案例已建——`dbtest/11-f23-tests.sql` F23-01～36＋LIM-01／02＋B06-01～05，43／43 PASS；(3) 後續前端提供遮罩提示——待辦（見 TODO_LIST.md），本輪無前端程式碼；(4) profiles SELECT／授權已核查——select 政策 `using (true)`、9 個公開欄、profiles 無 email 欄、`auth.users` 對 anon／authenticated 零授權、0 個 public views、匿名僅見遮罩後值；(5) 本條即 DECISIONS.md 批准標記。**D2 使用者須知**：8 位 5／6／9 開頭數字（如訂單號 `91234567`、會員號 `61234567`）會被當作香港電話遮罩，使用者須被告知；迴避方式：以空格／橫線分段或改放非公開私訊。已知限制：F23-LIM-01（帶空格手機 `138 1234 5678` 不遮罩，best-effort）、F23-LIM-02／02X（相鄰兩支電話第二支不遮罩，Postgres 正則無 lookahead）。
 - 理由：migration 層沒有遮罩機制，任何會寫 API 的使用者可用 publishable key 直接查原始欄位取得未打碼聯絡方式，前端遮罩形同虛設（見 TEST_PLAN.md T-REV-11）；D005 的後半句須由伺服器控制層實現。
 - 生效範圍：V0.2 階段 A（封閉 API 入口）／V0.3（完整訊息 Edge Function）。
 - 狀態：APPROVED（2026-12-02）。
 - 實作狀態：階段 A 封閉 API 入口已修復並驗證（2026-12-02：messages SELECT 已收回、寫入遮罩覆蓋 posts／reviews／profiles；基線 126／126 PASS，獨立審查通過）；完整 Edge Function 屬 V0.3，未實作。
+
+## F-09：評價須完成交易——conversations.was_accepted
+
+- 確認日期：2026-12-02
+- 內容：只有「已接受」的對話完成後才可寫評價；未接受（pending／declined）的對話寫評價須被拒。
+- 要求：`conversations` 新增 `was_accepted` 欄位，由觸發器在合法 pending→accepted 轉換時才設為 true，不得由使用者直接寫入；reviews INSERT 政策要求對話 `was_accepted` 為 true；測試須覆蓋未接受對話寫評價被拒（R-52 改為否定測試）及接受→關閉後寫評價成功（R-82／R-102 測試內新建對話）。
+- 理由：舊政策只要求對話 closed，declined→closed 的對話也可寫評價，評價可信度形同虛設（見 TEST_PLAN.md T-REV-12）。
+- 生效範圍：V0.2 階段 B（B07，就地修 0003／0004）。
+- 狀態：APPROVED（2026-12-02，階段 B 已實作）。
+- 實作狀態：階段 B 已實作（2026-12-02，B07）：`was_accepted`＋觸發器已入 0003，reviews INSERT 政策已入 0004（現為「reviews 只能評價自己已完成的對話」）。本機驗證：R-52／R-82／R-102 更新後全數 PASS（最終完整回歸基線 126／126）；B07 新測試 28／28 PASS（`dbtest/16-b07-tests.sql`）。**待產品確認**：替代方案——在 V0.4 前暫時收回 authenticated 的 reviews INSERT 權限，擇一執行（見 TODO_LIST.md）。
+
+## F-10：頭像路徑守衛——guard_avatar_path
+
+- 確認日期：2026-12-02
+- 內容：profiles.avatar_url 只准寫入本人頭像路徑 `avatars/<uid>/`，拒絕他人路徑、外部 URL、空檔名、`..` 路徑穿越、超長路徑及未登入寫入。
+- 要求：`guard_avatar_path()`＋觸發器驗證路徑前綴與檔名；路徑逾 1024 字元拒絕；`auth.uid()` 為 NULL 時拒絕；service_role 豁免（以 `session_user` 判斷）。
+- 理由：舊版無路徑驗證，使用者可把頭像指向他人檔案或外部 URL（見 TEST_PLAN.md T-REV-13）。
+- 生效範圍：V0.2 階段 B（B07，就地修 0001）。
+- 狀態：APPROVED（2026-12-02，階段 B 已實作）。
+- 實作狀態：階段 B 已實作（2026-12-02，B07，0001）：`guard_avatar_path()`＋`trg_profiles_guard_avatar_path`。本機驗證：B07 新測試 28／28 PASS。
+
+## F-14：每日建立上限——防刷量守衛
+
+- 確認日期：2026-12-02
+- 內容：同一作者／舉報人／發起人每日建立上限——帖子 35 條、舉報 10 條、對話 15 條；以 advisory lock＋計數防並行繞過。
+- 要求：上限以實測最大值 ×1.5、四捨五入至 5 的倍數訂定（實測最大值：帖子 22、舉報 4、對話 10，審查員獨立確認）；「每日」以資料庫時區日（UTC，非 KST）計，為已知限制；每對（發起人，擁有者）每日 1 條對話未實作。
+- 理由：舊版無每日上限，單一帳號可無限刷帖子／舉報／對話（見 TEST_PLAN.md T-REV-16）。
+- 生效範圍：V0.2 階段 B（B07，就地修 0001／0003／0004）。
+- 狀態：APPROVED（2026-12-02，階段 B 已實作；**最終上限數字待產品確認**）。
+- 實作狀態：階段 B 已實作（2026-12-02，B07）：`guard_post_daily_limit`／`guard_report_daily_limit`／`guard_conversation_daily_limit`＋觸發器。本機驗證：B07 新測試 28／28 PASS（含 B07-PAR-01 並行，第二工作階段被拒）。**待產品確認**：最終上限數字 35／10／15（本輪 b07-impl-results §8.1 舊數字 25／10／10 已由 fix-b07 取代）；真實環境並行抽查待遠端驗證。
+
+## F-18：管理員角色——is_admin()
+
+- 確認日期：2026-12-02
+- 內容：`is_admin()` 供管理員專用政策使用；管理員身分由專案擁有者在 Dashboard 或 Admin API 設定 `app_metadata.is_admin=true`。
+- 要求：`is_admin()` 設 `search_path = public`；管理員設定為手動流程（見 ARCHITECTURE.md）；管理員人選／多人管理員／新增管理員審批流程待使用者決定。
+- 理由：舊版 `is_admin()` 無 search_path 設定，存在搜尋路徑劫持風險，且管理員設定方式未文件化（見 TEST_PLAN.md T-REV-19(c)）。
+- 生效範圍：V0.2 階段 B（B07，就地修 0001）。
+- 狀態：APPROVED（2026-12-02，階段 B 已實作；**管理員人選待使用者決定**）。
+- 實作狀態：階段 B 已實作（2026-12-02，B07，0001）：`is_admin()`＋`search_path = public`。本機驗證：B07 新測試 28／28 PASS。遠端驗證：管理員流程端到端待套用後執行（見 REMOTE_APPLY.md）。
 
 ## F-17：收藏活動快照
 
@@ -227,7 +268,8 @@
 - 理由：D008 要求收藏保存快照，但 0002 的 user_favorites 只存 (user_id, event_id)，無快照欄位，決策未落實（見 TEST_PLAN.md T-REV-19(a)）。
 - 生效範圍：V0.2 階段 B（A03 收藏功能）。
 - 狀態：APPROVED（2026-12-02）。
-- 實作狀態：階段 B（快照欄位／migration），未實作。
+- 實作狀態：階段 B 已實作（2026-12-02，B05，migration 0012）：`user_favorites` 加 11 個 `snapshot_*` 欄位（僅 `snapshot_taken_at`、`snapshot_status` NOT NULL；狀態 `active`／`cancelled`／`changed`／`removed`）；不變性守衛——使用者：全部快照欄位拒絕寫入；service_role：狀態恆可寫，9 個內容欄位僅 NULL 時可填（逐欄）；INSERT 正規化；`backfill_favorite_snapshots(jsonb)`（service_role 專用）；純 HH:MM 時間以 Asia/Seoul（KST）轉換，否則為 NULL、原文存 `snapshot_date_text`。**協調員定案：`snapshot_taken_at` 例外**——service_role 可寫入 `snapshot_taken_at`（回填須將其改寫為 `created_at`；RV-02 與 RV-03 無狀態列級守衛無法同時滿足，見 `fix-b05-results.md` §7）。無「快照已封存」標記（範圍外）。本機驗證：B05 新測試 B05-01～B05-19 共 19／19 PASS（`dbtest/15-b05-tests.sql`）＋B05-S0 手動核對（等效覆蓋現由 06 套件 9／9 提供）；遠端套用後須手動觸發一次回填（見 REMOTE_APPLY.md）。殘留：F-RV-04（UTC＋9 以外時區純 HH:MM 轉換待補）。
+- 顯示規則（見 ARCHITECTURE.md）：活動取消或時間變更時，舊快照不得誤顯示為有效最新資訊。
 
 ## F-19：受邀內測制度——獨立 invites 資料表
 
@@ -237,4 +279,4 @@
 - 理由：D006 受邀內測在 0001–0008 沒有任何 schema 支援（見 TEST_PLAN.md T-REV-19(b)）；本輪只記錄正式架構決策及驗收要求，獨立 invites 表及完整邀請流程安排於 V0.3，不提前實作。
 - 生效範圍：V0.3。
 - 狀態：APPROVED（2026-12-02）。
-- 實作狀態：V0.3，未實作。
+- 實作狀態：V0.3，未實作。階段 B 已確認不提前實作（見 `dbtest/stage-b/b07-triage.md`：F-19 維持 V0.3）。
