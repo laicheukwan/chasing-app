@@ -114,12 +114,30 @@
 
 ## 11. 提交
 
-- 集中提交至 research/data-sources 分支（push-files 路線；直接 git push 在本環境無憑證）。
-- 遠端提交 SHA 與 12 檔以上 blob SHA 於提交後核對填入本節（見 res007-blob-sha.txt）。
+- 集中提交至 research/data-sources 分支（push-files 路線；直接 git push 在本環境無憑證）。推送授權卡片已批准，未超時、未重試。
+- 遠端提交：**2bbee0690c96a5126c033c48446bd1e0f02d267d**（父提交鏈：2bbee06 ← 8b6c00a ← c39e861b）。
+- 15 檔 blob SHA 已與遠端逐一核對，全數相符（清單見研究目錄 res007-blob-sha.txt）：
+  - R07-01-artist-registry.md：a3ec367682e53755b8020745cd4ab79feecfae2f
+  - R07-03-identity-contract.md：e551ed1bd0806ff4a6f14beef672cb4803f72b28
+  - R07-04-fixture-report.md：aa08a73245697342af4c5a9eaefb4901f9bb78d0
+  - R07-05-berriz-terms.md：e1d89082fd96607f3fbb7058b69c961b60700bbf
+  - R07-06-coverage.md：2eb13aaa3d8e319485c26993f2db6b7b0874412c
+  - UI-DATA-CONTRACT-v2.md：ea7d2b20c2afa9d973ac82a54e00aae6666c36a8
+  - CHASING-RES-007-回報.md：5eeb60dd84eb7460d93bb11c8ff7f1ba697e652f
+  - prototype/artists-v3.json：29b97c474dd5145a9b593be837689b5c04472cf8
+  - prototype/events-v1.json：a85608ba44609735e2518bfbc79986a5703ec668
+  - prototype/validate-res007.py：f7c8ea0f039d5b31428fc541be5a300cdbc33300
+  - prototype/test-log-res007.md：13232e31ca87fbd46aa875e6b6aa3abc899ac596
+  - prototype/fixtures/fixtures-events-res007.json：881bb35d9c2f1ecc4d57445ec3fd825ddb6a77a8
+  - prototype/build_artists_v3.py：cf0ebde492238c2e1929ef14093552f0f7210a67
+  - prototype/build_events_v1.py：447e2f9d896f5066b2f6eb28e40b7e9f10a3ec3e
+  - prototype/build_fixtures_events.py：51ca1cdc348ff8c867a120ac6128fa5301286db6
+- Diff（c39e861b → 2bbee06）：16 檔、5,620 行插入、0 刪除，全部在 docs/research/2026-12-03/ 及 DECISIONS.md。其中 1 檔（DECISIONS.md，16 行）為推送期間由另一路同步的 HQ-PM-D05–D10 決策文件（commit 8b6c00a，見 §12 A-1 補記）；其餘 15 檔為本輪成果。
+- main（fc47335）與 v0.2-accounts-sync 未被本輪修改；v0.2-accounts-sync 遠端 HEAD 在本輪期間由 0b92fa7a 前進至 0a3b82c9（HQ-PM-D05–D10 同步），與本任務無關。
 
 ## 12. 異常
 
-- **A-1（最重要）：D05–D10 定案原文查無。** PM 批准的 D05–D10 在分支 DECISIONS.md、R02 報告、RES-006 文件、記憶中皆查無定義（遠端 DECISIONS.md 全文 grep D05–D10 為 0 命中）；SEC-09 已於 2026-12-04 04:14 因前置關卡未通過整輪暫停。本輪任務 1 的 UUID 規則以任務書為依據，非已驗證 PM 決策；正式切換（`user_follows`／`posts`／`Event.artist_ids` 遷移）須 PM 明確定義 D05／D06 後另立任務。R07-03 §0.2 與 D-07-01 已登記。
+- **A-1（最重要）：D05–D10 定案原文查無——已於推送期間由另一路補齊。** 本輪執行時，PM 批准的 D05–D10 在分支 DECISIONS.md、R02 報告、RES-006 文件、記憶中皆查無定義（遠端 DECISIONS.md 全文 grep D05–D10 為 0 命中）；SEC-09 已於 2026-12-04 04:14 因前置關卡未通過整輪暫停。本輪任務 1 的 UUID 規則以任務書為依據，非已驗證 PM 決策。**補記（2026-12-04 04:22–04:23）：** 推送期間，PM 已將 HQ-PM-D05 至 D10 同步至遠端 DECISIONS.md（commit 8b6c00a，現為本輪提交的父提交之一；v0.2-accounts-sync 新 HEAD 0a3b82c9）。HQ-PM-D05：Artist UUID 為永久關聯鍵，保留既有七個 UUID；slug、外部 ID、別名為映射。HQ-PM-D06：獨立永久 Event UUID，保留來源映射及歷史身份；具體 Event/Context 契約須經 PM 聯合審批後實作。HQ-PM-D07：先核實 Berriz 條款，再決定是否停用；不得自行修改正式採集。HQ-PM-D08：Muse SEC-09 允許隔離環境修復及測試，限已批准任務。HQ-PM-D09：InstaBox RES-007 允許研究分支原型及測試。HQ-PM-D10：IVE、aespa 及一組對照藝人；對照組由 InstaBox 提案並說明理由。**上述定義與本輪任務書前提逐字相符，故本輪 UUID 規則的前提已獲追認；但正式切換仍須 PM 明確批准後另立任務。** 另注意：HQ-PM-D05–D10 與歷史 D005–D010 為不同編號，不覆蓋既有政策；F-14 結構化欄位或前綴選擇（HQ-PM-D11）**尚未批准**，涉及 F-14 統一身份契約的任務（D-07-09）暫緩，SEC-09 已恢復執行。
 - **A-2：F-14-PAIR 實作仍為 UNVERIFIED。** 本地 clone 副本僅有 migration 0001–0012，無 0013，全文檢索無 `f14`／`context_key`／`evt:` 字串；R07-03 §7 對 0013 不作任何事實主張，覆核待取得含 0013 的 clone 後進行（D-07-10）。核心分支 HEAD 0b92fa7a 未能在本地 archive 副本獨立核對（副本為 12-03 歸檔點），以任務書＋記憶為準，標 UNVERIFIED。
 - **A-3：FX-11 語義反轉。** 見 §5。夾具檔凍結未改，後續修訂夾具時應改寫該案；`expected_failed_rules` 為 v2 編號，升級夾具版本時須同步為 v3 編號（verdict 不變）。
 - **A-4：Berriz 條款生效日更正與新規。** 見 §6（N-1、N-2、N-3）。
