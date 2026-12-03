@@ -229,7 +229,7 @@
 - 理由：舊政策只要求對話 closed，declined→closed 的對話也可寫評價，評價可信度形同虛設（見 TEST_PLAN.md T-REV-12）。
 - 生效範圍：V0.2 階段 B（B07，就地修 0003／0004）。
 - 狀態：APPROVED（2026-12-02，階段 B 已實作）。
-- 實作狀態：階段 B 已實作（2026-12-02，B07）：`was_accepted`＋觸發器已入 0003，reviews INSERT 政策已入 0004（現為「reviews 只能評價自己已完成的對話」）。本機驗證：R-52／R-82／R-102 更新後全數 PASS（最終完整回歸基線 126／126）；B07 新測試 28／28 PASS（`dbtest/16-b07-tests.sql`）。**已確認（2026-12-03，V02-SEC-07）**：替代方案已選定——**V0.4 前暫收回 authenticated 的 reviews INSERT 權限**（擇一執行，另一選項「維持 was_accepted 政策」不再並列）。推薦方案 A（見 V02-SEC-07-IMPACT.md §5）：新 migration 0013 `REVOKE INSERT ON public.reviews FROM authenticated`，RLS 政策保留為第二層，不動表結構、不刪歷史評價；**尚未實作，待批准**。本地測試陷阱：`tester` 角色有獨立 CRUD 授權，REVOKE 對它無效，實作時須同步在 `dbtest/00b-grants.sql` 鏡像收回＋新增真實 `authenticated` 角色探針測試，否則本地回歸為假綠燈。
+- 實作狀態：階段 B 已實作（2026-12-02，B07）：`was_accepted`＋觸發器已入 0003，reviews INSERT 政策已入 0004（現為「reviews 只能評價自己已完成的對話」）。本機驗證：R-52／R-82／R-102 更新後全數 PASS（最終完整回歸基線 126／126）；B07 新測試 28／28 PASS（`dbtest/16-b07-tests.sql`）。**已確認（2026-12-03，V02-SEC-07）**：替代方案已選定——**V0.4 前暫收回 authenticated 的 reviews INSERT 權限**（擇一執行，另一選項「維持 was_accepted 政策」不再並列）。推薦方案 A（見 V02-SEC-07-IMPACT.md §5）：新 migration 0013 `REVOKE INSERT ON public.reviews FROM authenticated`，RLS 政策保留為第二層，不動表結構、不刪歷史評價。本地測試陷阱：`tester` 角色有獨立 CRUD 授權，REVOKE 對它無效，實作時須同步在 `dbtest/00b-grants.sql` 鏡像收回＋新增真實 `authenticated` 角色探針測試，否則本地回歸為假綠燈。**已實作（2026-12-03，V02-SEC-08）**：migration 0013 僅一句 `revoke insert on public.reviews from authenticated;`（L255），不動 RLS 政策、不刪歷史評價、不動 SELECT 授權；`dbtest/00b-grants.sql` 已鏡像收回 tester 的 reviews INSERT；新增授權層探針 G-17～G-20＋F09-PAUSE-02（見 TEST_PLAN.md V02-SEC-08 章節）；17 項 reviews 相關測試全數 PASS（4 項轉暫停期否定測試、4 項維持否定方向拒絕層改為權限層、3 項分流至 service_role 對照 R-51-SR／R-82-SR／R-83-SR、其餘保留），原「合法評價可寫入」預期移交 V0.4 驗收（見 `sec08/02-f09-revoke-plan.md` §7.6）；完整回歸 333／333 PASS。
 
 ## F-10：頭像路徑守衛——guard_avatar_path
 
@@ -258,8 +258,8 @@
 - 要求：計數及例外規則待評估（見 V02-SEC-07-IMPACT.md §4）：建議雙向共用（A→B 與 B→A 共用同一限額）、四種狀態（pending／accepted／declined／closed）一律計數、被拒重試不消耗、取消不退回、首版除 service_role 外無例外、沿用 UTC 日；實作載體建議為追蹤 migration 新檔（0013），不就地改 0003。
 - 理由：F-14 原始動機是「向同一受害者跨多個帖子各開一條對話、各發 10 條訊息」的騷擾向量；無 pair 限額時，攻擊者可在 15 條上限內向同一受害者開 15 條對話，每條被接受後各發 10 條＝150 條／日；有 pair 限額後，同一受害者每日至多 1 條對話＝10 條／日。
 - 生效範圍：V0.2（追蹤 migration 0013，待實作）。
-- 狀態：APPROVED（2026-12-03，**上限數字已批准；具體計數及例外規則待用戶定案**）。
-- 實作狀態：未實作。實作前須先重設 6 處夾具／測試衝突（02b C1–C5、03 C6／C8、10 R-99 0096、16 B07-09d／09g／14d），重設本身須單獨批准；待決策項 10 項見 V02-SEC-07-IMPACT.md §4.4。
+- 狀態：APPROVED（2026-12-03，**上限數字及情境化計數規則已批准並已實作，見下**）。
+- 實作狀態：**已實作（2026-12-03，V02-SEC-08）**：migration 0013 情境化守衛（見 `sec08/01-context-model.md` §5）：情境＝（無向對，情境鍵），情境鍵由伺服器端派生（已連結活動 `evt:<event_id>`、未連結 `standalone:<post_id>`，D-3 fallback 放行）；同對同情境同 UTC 日 1 條、雙向共用、四種狀態全計、關閉不退額度、未結束（pending／accepted）跨日亦擋；新增 `posts.event_id`、`conversations.context_key`、生成列 `party_lo`／`party_hi`、守衛函數 2 個、觸發器 2 個、索引 2 個（詳見 DECISIONS.md「V02-SEC-08 協調員定案 D-1～D-7」）。本機驗證：新增 B07-14f～14t 15 項＋B07-PAR-02～05 4 項全數 PASS；完整回歸 333／333 PASS。SEC-07 全域 pair 方案已取代、不得照搬。
 
 ## F-18：管理員角色——is_admin()
 
@@ -296,7 +296,7 @@
 
 - 確認日期：2026-12-03（V02-SEC-07，用戶選項 A）
 - 內容：接受「基線先」為必要測試執行順序（`final-rebuild.sh` 已載明），不改 16 號套件；日後另立完整測試隔離任務，涵蓋全部六項已知順序依賴。
-- 理由：16 號套件的 B07-09b 依賴 10 號套件建立的對話 `bbbbbbbb-0096`（accepted→closed、A 已評 B）；基線後置順序（新套件先、基線後）下，16 先跑時該對話尚不存在，評價 INSERT 以 RLS 拒絕而 FAIL。支援順序（基線先，標準及反序 13→12→11）三輪皆 307／307，不影響驗收；基線後置探針 301／307 的 6 項 FAIL（R-27、R-35、R-48、G-01、R-88、B07-09b）為不支援順序的既有限制，不是回歸，不得為使其變綠而改測試或改實作。
+- 理由：16 號套件的 B07-09b 依賴 10 號套件建立的對話 `bbbbbbbb-0096`（accepted→closed、A 已評 B）；基線後置順序（新套件先、基線後）下，16 先跑時該對話尚不存在，評價 INSERT 以 RLS 拒絕而 FAIL。支援順序（基線先，標準及反序 13→12→11）三輪皆 307／307，不影響驗收；基線後置探針 301／307 的 6 項 FAIL（R-27、R-35、R-48、G-01、R-88、B07-09b）為不支援順序的既有限制，不是回歸，不得為使其變綠而改測試或改實作。**更新（2026-12-03，V02-SEC-08）**：B07-09b 改為暫停期否定測試後，42501 權限檢查先於外鍵檢查，反序下亦 PASS；baseline-last 預期改為 **5 項 FAIL**（R-27、R-35、R-48、G-01、R-88），實作員／審查員／回歸員三方皆同（見 TEST_PLAN.md V02-SEC-08 章節）。
 - 生效範圍：測試執行（全部完整回歸）。
 - 狀態：APPROVED（2026-12-03，選項 A）。
 - 實作狀態：已生效（測試執行順序）；選項 B（16 自建 accepted→closed 對話夾具，須複製 0096 完整狀態）留作日後測試硬化任務，未開立。
@@ -305,8 +305,73 @@
 
 - 確認日期：2026-12-03（V02-SEC-07）
 - 內容：正式公開前核實並收緊 delete-account Edge Function 的允許來源（CORS）；Data API／Auth／Storage／Realtime 的 CORS 由 Supabase 平台統一回 `*`，無後台開關可收緊，該處安全只能靠 RLS／JWT／Storage 政策。
-- 要求：白名單為 `https://laicheukwan.github.io`（精確比對）＋ `http://localhost:<任意埠>`／`http://127.0.0.1:<任意埠>`（前綴比對）＋ 未來 `https://chasing4u.com`（啟用自訂網域時才加）；不加入 `null`（`file://`）、不加入 `*`；`Allow-Headers` 補齊 `authorization, x-client-info, apikey, content-type`；全部回應皆帶 `Vary: Origin`；不設 `Allow-Credentials`；錯誤回應仍須帶 CORS 標頭；白名單放程式碼常數為主（或 Edge Function Secrets 的 `ALLOWED_ORIGINS` 環境變數）。
+- 要求：白名單為 `https://laicheukwan.github.io`（精確比對）＋開發來源 `http://localhost:8000`／`http://127.0.0.1:8000`（精確比對，僅 `ALLOW_DEV_ORIGINS` 明確為 `"true"` 時生效，預設關）；不加入 `null`（`file://`）、不加入 `*`、不加入 `https://chasing4u.com`（啟用自訂網域時再加）；`Allow-Headers` 補齊 `authorization, x-client-info, apikey, content-type`（僅 OPTIONS 回應；實際回應移除 `Allow-Headers`）；全部回應皆帶 `Vary: Origin`；`Max-Age: 86400`（僅 OPTIONS）；不設 `Allow-Credentials`；錯誤回應仍須帶 CORS 標頭；白名單放程式碼常數，開發開關放 Edge Function Secrets。**更正（2026-12-03，V02-SEC-08，見 `sec08/04-cors-design.md` 附錄）**：SEC-07 §8 原建議「本機來源採前綴比對（任意埠）」已被推翻——任務書明確禁止寬鬆前綴比對，改以逐條列出埠號的精確比對取代；`chasing4u.com` 不預先加入。
 - 理由：現況 `Access-Control-Allow-Origin: *`，且 `Allow-Headers` 缺 `apikey`／`x-client-info`，真實瀏覽器經 supabase-js 呼叫時預檢可能失敗（本機 mock 測試覆蓋不到）；CORS `*` 本身對本端點的實質風險為低（刪除須有效 JWT＋10 分鐘內再驗證），收緊屬縱深防禦＋落實公開前要求。CORS 不得替代身分驗證（非瀏覽器客戶端不受 CORS 約束）。
 - 生效範圍：`supabase/functions/delete-account/index.ts`（部署前改動，須與部署同一批或先於部署執行）。
-- 狀態：APPROVED（2026-12-03，**政策已批准；實作未批准**）。
-- 實作狀態：未實作（本輪不修改程式碼）。驗證須以真實瀏覽器＋真實部署執行（T-V02-03 端到端內），mock 不能代替；部署本身亦未批准。詳細評估見 V02-SEC-07-IMPACT.md §8。
+- 狀態：APPROVED（2026-12-03，**政策已批准；實作已完成，見下**）。
+- 實作狀態：**已實作（2026-12-03，V02-SEC-08）**：`supabase/functions/delete-account/index.ts` 改為白名單反射（見 `sec08/04-cors-design.md`、DECISIONS.md「V02-SEC-08 D-CORS-01～07」）：正式僅 `https://laicheukwan.github.io` 精確比對（解析後 `.origin` 逐條 `===`）、開發來源 `http://localhost:8000`／`http://127.0.0.1:8000` 須 `ALLOW_DEV_ORIGINS` 明確為 `"true"` 才生效（預設關）、全部回應皆帶 `Vary: Origin`、OPTIONS 補齊 `authorization, x-client-info, apikey, content-type` 並帶 `Max-Age: 86400`、實際回應移除 `Allow-Headers`；`deno check` PASS、Edge Function mock 測試 35→52（38 mock＋14 pure，新增 CORS-01～17）；獨立審查自寫 CORS 探針 33 項檢查全數 PASS。驗證仍以真實瀏覽器＋真實部署執行（T-CORS-01／R-01～R-06，REMOTE TEST REQUIRED，NOT RUN），mock 不能代替；部署本身亦未批准。
+
+## V02-SEC-08 正式產品決策與實作登記（2026-12-03）
+
+> 本節登記 V02-SEC-08（政策實作與部署前驗收）已批准的 11 項正式產品決策
+> （SEC-08 §1，皆為 APPROVED，2026-12-03）、協調員定案 D-1～D-7、
+> D-CORS-01～07 及本輪實作結果（IMPLEMENTED）。區分說明：
+> APPROVED＝政策已批准；IMPLEMENTED＝本輪已實作並經三層驗收。
+> 正式遠端套用、Edge Function 部署、Stage C、V0.3、付費服務均未批准。
+> 設計／證據文件：`sec08/01-context-model.md`、`sec08/02-f09-revoke-plan.md`、
+> `sec08/03-fixture-scope.md`、`sec08/04-cors-design.md`、
+> `dbtest/stage-b/sec08/review-sec08.md`（獨立審查）、
+> `dbtest/stage-b/sec08/sec08-regression-results.md`（正式回歸）。
+
+### 11 項正式產品決策（SEC-08 §1）
+
+| # | 決策 | 狀態 | 備註 |
+|---|---|---|---|
+| 1 | D-FINALQA-01 選 A（接受「基線先」為必要測試執行順序，不改 16 號套件） | APPROVED（2026-12-03，V02-SEC-07） | 本輪更新：baseline-last 預期由 6 項 FAIL 改為 5 項（R-27、R-35、R-48、G-01、R-88；B07-09b 已轉 PASS） |
+| 2 | F-14 每日上限：帖子 35 條、舉報 10 條、對話 15 條，以 UTC 日計 | APPROVED（2026-12-03，V02-SEC-07）；IMPLEMENTED（階段 B，B07） | 與實作一致，無需修改 |
+| 3 | F-14-PAIR 情境化：每對每情境每日 1 條、雙向共用 | APPROVED（2026-12-03）；IMPLEMENTED（2026-12-03，V02-SEC-08，migration 0013） | 取代 SEC-07 全域 pair 方案，不得照搬 |
+| 4 | service_role 僅限受控維護例外（豁免只跳過日計數與未結束檢查，不跳過情境鍵派生；豁免時守衛本身寫入 `audit_log`，管理員不豁免） | APPROVED；IMPLEMENTED（2026-12-03，V02-SEC-08，migration 0013） | 見 `sec08/01-context-model.md` §3.5 |
+| 5 | 舉報申訴初期管理員人工受理（S-0 管理員代提交模式，零程式修改） | APPROVED（2026-12-03，V02-SEC-07） | 舉報 10／日為硬拒絕，schema 內無申訴／緊急求助通道；是否寫入產品說明待用戶定案 |
+| 6 | F-09：V0.4 前暫停 authenticated 的 reviews INSERT（方案 A，migration 0013 一句 REVOKE；RLS 政策保留為第二層，不刪歷史評價） | APPROVED（2026-12-03，V02-SEC-07）；IMPLEMENTED（2026-12-03，V02-SEC-08，migration 0013） | 恢復（V0.4，須另行批准）：`GRANT INSERT ON public.reviews TO authenticated;` |
+| 7 | F-18：僅產品所有者任管理員（初期僅產品所有者本人；實際帳號待安全配置；新增管理員須另行批准） | APPROVED（2026-12-03，V02-SEC-07）；IMPLEMENTED（階段 B，B07，`is_admin()`＋`search_path = public`） | 管理員流程端到端 T-F18-REMOTE-01 為 REMOTE TEST REQUIRED，NOT RUN |
+| 8 | F-23：前端遮罩提示排 Stage C（任務 C-F23-01～04） | APPROVED（2026-12-03，V02-SEC-07） | Stage C 開發未批准；本輪只交付 UI V2 契約（`V02-SEC-08-UI-CONTRACT.md` §5），無前端程式碼 |
+| 9 | SMTP 保留 Resend 研究、Stage C 再測（開始評估已批准；不購買／不配置／不啟用；最大阻斷為無自有寄件網域） | APPROVED（2026-12-03，V02-SEC-07） | 階段一真實郵件未驗證，T-V02-13 維持 BLOCKED；未確認事項 U-01～U-14 |
+| 10 | CORS 精確解析 Origin、正式／開發分離（正式僅 `https://laicheukwan.github.io` 精確比對；開發僅 8000 埠、預設關） | APPROVED（2026-12-03，V02-SEC-07）；IMPLEMENTED（2026-12-03，V02-SEC-08，delete-account） | 真實瀏覽器預檢 R-01～R-06 為 REMOTE TEST REQUIRED，NOT RUN；部署未批准 |
+| 11 | 批准新增 migration 0013 及必要夾具重設 | APPROVED（2026-12-03）；IMPLEMENTED（2026-12-03，V02-SEC-08） | 0013 SHA `2c4398f9…`（255 行）；夾具重設範圍見 `sec08/03-fixture-scope.md`；0001–0012 凍結，未動 |
+
+### 協調員定案 D-1～D-7（2026-12-03，F-14-PAIR 情境化）
+
+> D-1、D-3 已於 2026-12-04 獲 PM（產品所有者）批准。
+
+| 編號 | 定案 | 狀態 |
+|---|---|---|
+| D-1 | 活動級粒度：同一活動的不同物品／不同帖子共用額度（有意的 fail-closed 選擇；伺服器端無法區分「同一物品重複發帖」與「同一活動的兩件不同物品」） | APPROVED（PM 2026-12-04）；IMPLEMENTED（0013） |
+| D-2 | 情報帖不豁免：`kind=info` 與交易類同一規則，情報帖亦須情境鍵 | APPROVED；IMPLEMENTED（0013） |
+| D-3 | 未連結帖子採 fallback 獨立鍵放行（`context_key = 'standalone:' || post_id`），**明確記錄偏離設計文件建議的拒絕 `[F14_CTX_UNLINKED]` 及理由**：多數帖子本就無對應活動，拒絕會阻斷既有正常對話功能、超出批准範圍；fallback 仍對未連結帖子執行每對每帖每日 1 條，嚴於現況。本檔（0013）不使用 `[F14_CTX_UNLINKED]`，僅檔頭註解說明不採用 | APPROVED（PM 2026-12-04）；IMPLEMENTED（0013） |
+| D-4 | 本輪不做活動註冊表（`event_id` 值域正確性依賴管理員簽發；日後若建註冊表再補 FK／存在性檢查，屬 V0.3 工作） | APPROVED |
+| D-5 | DB 只定錯誤前綴，文案由 UI V2 契約另定（前綴 `[F14_CTX_DAILY]`／`[F14_CTX_OPEN]`／`[F14_CTX_TAMPER]`；用戶可見文案待產品定稿，DB 只定前綴與技術訊息） | APPROVED；IMPLEMENTED（0013＋`V02-SEC-08-UI-CONTRACT.md` §2） |
+| D-6 | 夾具重設範圍：02b 的 C1–C5 以新增 `02c-pair-context.sql`（僅 B07 庫）指定五個不同情境鍵保留既有覆蓋；B07-14d 的 16 篇帖子指定互不相同的情境鍵；另立新夾具覆蓋同情境拒絕路徑；新對／新情境鍵／UUID 全庫 grep 確認無重用 | APPROVED；IMPLEMENTED（見 `sec08/03-fixture-scope.md`） |
+| D-7 | 0013 是否與 0001–0012 同批首次遠端套用，**留待部署決策，未定**（沿用 SEC-07 §10.4 M-02；不阻塞實作；本檔不寫死套用批次） | **未定** |
+
+### D-CORS-01～07（2026-12-03，delete-account CORS）
+
+| 編號 | 定案 | 狀態 |
+|---|---|---|
+| D-CORS-01 | 白名單放程式碼常數＋開發開關放 Secret（`ALLOW_DEV_ORIGINS` 只作開關，不放名單內容） | APPROVED；IMPLEMENTED |
+| D-CORS-02 | 開發僅 8000 埠（`http://localhost:8000`／`http://127.0.0.1:8000`）；5500（Live Server）不加入，無實證、有需要時逐條加 | APPROVED；IMPLEMENTED |
+| D-CORS-03 | `Access-Control-Max-Age: 86400`（24 小時） | APPROVED；IMPLEMENTED |
+| D-CORS-04 | 接線採改簽名傳 `req`（`jsonResponse`／`errorResponse` 收 `req`，經單一 `corsHeaders(req)` 產生標頭）；handler 出口 wrapper 方案不採用，不得兩種並存 | APPROVED；IMPLEMENTED |
+| D-CORS-05 | 實際回應移除 `Allow-Headers`（職責分明；`Allow-Headers` 只用於 OPTIONS） | APPROVED；IMPLEMENTED |
+| D-CORS-06 | 部署批次：CORS 修正與 delete-account 部署同一批（或先於部署），不得晚於部署 | APPROVED；部署本身未批准 |
+| D-CORS-07 | mock 回歸數 35→52（新增 CORS-01～17；38 mock＋14 pure） | APPROVED；IMPLEMENTED（52／52 PASS） |
+
+### 本輪實作結果（IMPLEMENTED，2026-12-03，V02-SEC-08）
+
+- **migration 0013**（`supabase/migrations/20261202000013_pair_limit_reviews_pause.sql`，SHA `2c4398f992033d60b6cf5f04d3bb9629be0e95f1`，255 行）：情境化 F-14-PAIR 守衛（`posts.event_id`、`conversations.context_key`、生成列 `party_lo`／`party_hi`、守衛函數 2 個、觸發器 2 個、索引 2 個）＋F-09 一句 `REVOKE INSERT ON public.reviews FROM authenticated`。0001–0012 凍結，12／12 blob SHA 核對一致，未動。0013 檔頭載明回填註解：已有對話列的庫須先回填再收緊 NOT NULL。
+- **物件計數**（重建後實測，與預期一致）：函數 40→**42**、觸發器 distinct 60→**62**（event 列 85→89）、SECURITY DEFINER 16→**17**（新增 `guard_conversation_context_daily_limit`）、索引 51（遷移層；重建庫量得 53，多出的 2 個為測試 scaffolding）、表 18、政策 34（30 public＋4 storage）、外鍵 29。
+- **測試總數 333**（舊 317 目標作廢；基線 126／126 保留；新增 27 項：G-17～G-20、F09-PAUSE-02、R-51-SR／R-82-SR／R-83-SR、B07-14f～14t 15 項、B07-PAR-02～05；B02-08 僅由 b02-race.sh 寫入，不計入標準流程總數）。三輪回歸＋反序輪皆 **333／333**；對照庫（0001–0012）預期差異僅 R-85／G-17／G-19。
+- **B01-05 探針修復**：僅改探針查詢一處（`dbtest/12-b01-tests.sql`：`account_deleted` 檢查加 `actor_id is null` 條件，唯一限定本次刪除留痕的列，排除 14 號套件先執行時留存的 B04 夾具列）；標準順序與反序重跑皆 **333／333**，順序相依已消除。
+- **`deno check` PASS**（exit 0，零型別錯誤）；Edge Function mock 測試 **35→52**（38 mock＋14 pure）。
+- **獨立審查 CONDITIONAL PASS**（`dbtest/stage-b/sec08/review-sec08.md`）：唯一缺陷 D-REV-01（文件行，`dbtest/stage-b/edge-func/README.md` L85 CORS `*` 描述與已實作白名單反射矛盾）已由本輪文件 Agent 修正，修正後即為 PASS，不須重跑回歸。審查員自寫 CORS 探針 33 項檢查全數 PASS。
+- **D-FINALQA-01 更新**：baseline-last 預期由 6 項 FAIL 改為 5 項（R-27、R-35、R-48、G-01、R-88；B07-09b 已轉 PASS）。
+- **保留 REMOTE TEST REQUIRED**（皆 NOT RUN，不得寫成已驗證）：CORS R-01～R-06、遠端套用（0001–0013，D-7 未定）、回填（B01 金鑰／版本一致回填、B05、0013 已有對話列回填）、Vault 金鑰、A02 端到端（T-V02-03／T-S0-02）、Resend 階段一真實郵件、T-F18-REMOTE-01、T-F23-FE-01。

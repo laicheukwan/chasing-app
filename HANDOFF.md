@@ -33,23 +33,24 @@
 - 2026-12-02：V02-SEC-06 決策批准：使用者正式批准十項決策（S0-L1～S0-L6 帳號匿名化設計限制、F-04 已發布帖子改後重審、F-08 聯絡方式遮罩架構、F-17 收藏活動快照、F-19 受邀內測獨立 invites 表），狀態 APPROVED，分支 HEAD bbf62d0b；三層品質控制制度寫入 AGENTS.md。階段 A（F-04、F-08 入口封閉修復）進行中，階段 B（S0-L3、S0-L4、S0-L5、S0-L6、F-17）及 V0.3（F-08 完整 Edge Function、F-19 invites 表）未實作。決策內容見 DECISIONS.md。
 - 2026-12-03：V02-SEC-06 Final QA 完成（B-FINAL-01～06，測試批 6a06579e，文件批本輪推送）：B-FINAL-01 夾具隔離（只改 `dbtest/13-b02-tests.sql`：E–L profiles upsert 前置、孤兒前綴改 `b3b3b3b3-…`），B02-06／B02-11 已修復；B-FINAL-02 完整回歸三輪皆 307／307 PASS（標準、重複、反序 13→12→11；基線 126／126；13 單獨 23／23；證據 `dbtest/stage-b/finalqa/`）；B-FINAL-03 delete-account 僅 1 處日誌修復（F-BFINAL03-01，P3），`deno check` exit 0（Deno 2.9.8），edge-func mock 測試 35／35 PASS（`dbtest/stage-b/edge-func/`）；B-FINAL-04 獨立審查結論 PASS、無缺陷（審查員親手重跑 307／307 標準＋反序、13 單獨 23／23、deno check exit 0、edge-func 35／35、自寫探針 6／6；報告 `dbtest/stage-b/finalqa/review-finalqa-bfinal04.md`）；B-FINAL-05 `supabase/REMOTE_APPLY.md` 及 `branch/ROLLBACK.md` 修正（三檔備份、`--db-url` 棄用、pg_dump 至少 17、Q1–Q6 套用後預期、部署前停止點、Docker 待確認探針）；B-FINAL-06 文件更新（TEST_PLAN／HANDOFF／TODO_LIST／CHANGELOG）＋分批推送。遠端套用 0001–0012 仍待使用者批准（見下方「剩餘阻斷項」）。
 - 2026-12-03：V02-SEC-07 完成（產品政策定案與部署前影響評估，分支 head cfa4b438）：八項政策已定案登記（DECISIONS.md）——D-FINALQA-01 選項 A（接受「基線先」為必要執行順序）、F-14 上限 posts 35／reports 10／conversations 15（UTC 日，與實作一致）、F-14-PAIR 每對每日 1 條（計數及例外規則待定案，10 項待決策）、F-09 暫收回 authenticated reviews INSERT（方案 A，新 migration 0013）、F-18 初期僅產品所有者本人任管理員（帳號待安全配置）、F-23 前端遮罩提示排 Stage C（C-F23-01～04）、開始評估 Resend（不購買／不配置／不啟用；最大阻斷為無自有寄件網域）、正式公開前收緊 CORS（白名單＋Vary: Origin＋補齊 Allow-Headers）；唯讀影響評估 P01–P07 及回歸測試計畫（目標 317／317 × 3 輪，約 0.75–1.0 × Final QA，約 6–10 人時）見 `branch/V02-SEC-07-IMPACT.md`。本輪不改業務程式碼／migration／Edge Function／遠端資料庫。實作（migration 0013、夾具重設、CORS 收緊、Stage C）待使用者另行批准；正式遠端套用、Edge Function 部署、Stage C、V0.3、付費服務均未批准。
+- 2026-12-03：V02-SEC-08 完成（政策實作與部署前驗收，本輪推送）：migration 0013（SHA `2c4398f9…`，255 行：情境化 F-14-PAIR 守衛＋F-09 一句 REVOKE）＋夾具重設（02c 僅 B07 庫、03／05／07／08／10／16 改寫、00b 鏡像、rebuild-b07.sh 迴圈參數化）＋CORS 收緊（delete-account 白名單反射）皆已實作；三層驗收：完整回歸三輪＋反序輪皆 333／333 PASS（基線 126／126；舊 317 目標作廢）、`deno check` PASS、Edge Function mock 35→52 PASS、獨立審查 CONDITIONAL PASS（唯一缺陷 D-REV-01 文件行已修正）；B01-05 探針修復後兩種順序皆 333／333；UI V2 前端契約已交付（`V02-SEC-08-UI-CONTRACT.md`，只交付契約、不改前端程式碼）。0001–0012 凍結未動。D-7（0013 是否與 0001–0012 同批首次遠端套用）留待部署決策，未定；正式遠端套用、Edge Function 部署、Stage C、V0.3、付費服務均未批准。
 - 2026-12-01：清除演示數據上線（main ebedf6a）；文字版 logo、分享標題、麵包屑清理上線。
 
 ## 正在執行的任務
 
-- A01：後端基礎設施（migration 0001–0012 已建，階段 B 完成，待推送；本機驗證通過；遠端套用狀態：尚未批准，待使用者執行 dry-run 後明確批准）。
+- A01：後端基礎設施（migration 0001–0013 已建，階段 B＋V02-SEC-08 完成，待推送；本機驗證通過；遠端套用狀態：尚未批准，待使用者執行 dry-run 後明確批准）。
 - A06：安全及驗收（本機修復、瀏覽器測試、S2 回歸、離線測試完成；RLS 測試本機完成；跨設備測試待遠端專案套用後執行）。
 
 ## 遠端套用狀態：前置核實完成，待使用者執行 dry-run（尚未批准；dry-run 後停下等最終執行確認）
 
-- 待套用 migration：0001–0012 共 12 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後）。
+- 待套用 migration：0001–0013 共 13 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後，0013 最後；**D-7 未定**：0013 是否與 0001–0012 同批首次遠端套用，留待部署決策；dry-run 預期檔數同批為 13、另批為 12）。
 - 預檢結果（2026-12-02，第四批；階段 B 更新）：git ls-remote 核實分支 head 8661487、main c8bc2b1；遠端專案可達（/auth/v1/health 200，GoTrue v2.199.0；publishable key 有效）；14 張預期表經 Data API 逐一查詢全回 404 PGRST205，Storage bucket 列表回空陣列（第四批時範圍為 0001–0008；階段 B 後預期表為 18 張，套用後須按 18 張核對）；唯讀管理端查詢包（Q1–Q6）已備妥，待使用者在 Dashboard SQL Editor 執行後回報（公開探針不能單獨證實空庫）；本機 PostgreSQL 17.12 已依序套用 0001–0012 全數成功（階段 B 最終完整回歸 test_results 305／307 PASS，2 項為既有跨套件順序問題，見 TEST_PLAN.md）；備份還原演練成功；Mac 版 CLI 指引見 supabase/REMOTE_APPLY.md。使用者 Mac 的 Supabase CLI v3.5.0 已安裝並登入，dry-run 從 link 開始。
 - 風險：免費版無自動備份／PITR，套用前須先 pg_dump 備份（見 ROLLBACK.md）；32 條 CREATE POLICY 與觸發器無 IF NOT EXISTS，整檔重跑會報 42710，失敗時以前向修復 migration 處理、不要整檔重跑；0008 的 anonymize_user 只能由 service_role JWT 呼叫，遠端驗證須經 A02 Edge Function（T-S0-02 仍 BLOCKED）。
 - 阻斷（2026-12-02 第五批，06:29 更新；2026-12-02 18:04 用戶已重設資料庫密碼，先前兩組密碼均已失效）：Mac 的 `link` 因資料庫密碼驗證失敗而卡住。請以重設後的新密碼重試 REMOTE_APPLY.md 第 3–5 步。雲端無法代跑：出口網路攔截 Postgres 連線（5432／6543 皆收到非 TLS 回應，pg_dump 報 `received invalid response to SSL negotiation`；HTTPS 443 正常），雲端 CLI 未登入（`link` 先報 `Access token not provided`），且雲端無合規密碼輸入途徑；第二組密碼在雲端從未到達驗證階段（連線在認證前就斷了），不能說它對或錯。禁止繞過攔截（隧道、降級 TLS 皆不准）。
 
 ## 遠端套用後驗證清單（批准後執行，本輪不執行）
 
-- 核對全部預期資料表（18 張）、索引、函數（SECURITY DEFINER 16 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job；另 set_updated_at、is_admin、handle_new_user、protect_profile_server_fields、guard_post_status、guard_conversation_status、protect_message_fields、guard_message_limit、protect_notification_fields、anonymize_user）、觸發器及 RLS（皆啟用）。
+- 核對全部預期資料表（18 張）、索引、函數（SECURITY DEFINER 17 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_context_daily_limit、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job；另 set_updated_at、is_admin、handle_new_user、protect_profile_server_fields、guard_post_status、guard_conversation_status、protect_message_fields、guard_message_limit、protect_notification_fields、anonymize_user）、觸發器及 RLS（皆啟用）。
 - 驗證 avatars bucket、512 KB 限制及圖片格式限制（image/jpeg、png、webp）。
 - 使用匿名角色及兩個獨立普通測試帳號進行越權讀寫測試（對應本機 R-01～R-55 的等效驗證）。
 - 驗證私人資料隔離、訊息欄位保護及並行訊息上限（第 11 條被拒；雙人同時發送不繞過）。
@@ -65,8 +66,8 @@
 
 ## 下一步任務 ID
 
-- V02-SEC-07（產品政策定案與部署前影響評估）已完成並推送（見「最近完成事項」）；下一步為使用者定案 F-14-PAIR 計數規則（10 項待決策，見 V02-SEC-07-IMPACT.md §4.4）＋批准實作批次（migration 0013、夾具重設、CORS 收緊），其後仍為使用者 Mac 預檢（下方第二條）＋正式套用待批准。
-- 使用者在自己的 Mac 上用重設後的新密碼（2026-12-02 18:04 已重設，先前密碼均已失效）重試 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run）→ 回報 dry-run 輸出與管理端查詢 Q1–Q6 結果 → 助理確認後給出真正套用指令 → 套用 0001–0012 至 chasing-dev → 執行上方「遠端套用後驗證清單」→ T-V02-01～13、T-S0-02 更新實際狀態。雲端不執行備份／dry-run／套用（出口攔截＋未登入＋無合規密碼輸入途徑）。**注意：若 V02-SEC-07 實作批（migration 0013）獲批並回歸驗收通過，預檢基準須待新版本重新鎖定後再執行（見 REMOTE_APPLY.md）。**
+- V02-SEC-08（政策實作與部署前驗收）已完成並推送（見「最近完成事項」）；下一步為使用者定案 D-7（0013 是否與 0001–0012 同批首次遠端套用，M-02），其後仍為使用者 Mac 預檢（下方第二條）＋正式套用待批准。**注意：若 0013 採同批套用，預檢基準須待推送後 HEAD 重新鎖定後再執行（見 REMOTE_APPLY.md）；舊基準（cfa4b438／0001–0012）已失效。**
+- 使用者在自己的 Mac 上用重設後的新密碼（2026-12-02 18:04 已重設，先前密碼均已失效）重試 supabase/REMOTE_APPLY.md 第 3–5 步（link → 備份 → db push --dry-run）→ 回報 dry-run 輸出與管理端查詢 Q1–Q6 結果 → 助理確認後給出真正套用指令 → 套用 0001–0013 至 chasing-dev（**D-7 未定**：0013 是否同批，待部署決策；dry-run 預期檔數同批 13、另批 12）→ 執行上方「遠端套用後驗證清單」→ T-V02-01～13、T-S0-02 更新實際狀態。雲端不執行備份／dry-run／套用（出口攔截＋未登入＋無合規密碼輸入途徑）。**注意：若 V02-SEC-08 實作批（migration 0013）已推送，預檢基準須待新版本重新鎖定後再執行（見 REMOTE_APPLY.md）。**
 - V02-SEC-06 階段 A：修復 F-01～F-08（F-04 改後轉 pending 重審、F-08 封閉 messages 直接存取入口），獨立審查＋回歸測試（見 TEST_PLAN.md T-REV-01～20；三層品質控制制度見 AGENTS.md）——已完成；階段 B：S0-L3 假名化、S0-L4／S0-L5（A02）、S0-L6 90 天保留機制、F-17 快照欄位、F-09／F-10／F-14／F-18、F-23／B06——已完成（最終完整回歸 305／307 PASS）；階段 C：S0-L1 完整申訴介面、S0-L2 人工覆核機制；V0.3：F-08 完整訊息 Edge Function、F-19 獨立 invites 表。
 - 批准後才開始 A02（帳號系統，含 Edge Function 串接 anonymize_user）；A02 前置決策 S0／S2 已定案（D013／D014），無需再問。
 - A03（個人資料雲端化）、A04（跨設備同步）、A05（郵件服務，Resend 階段一測試）依序執行。
@@ -76,7 +77,7 @@
 
 - 遠端 migration 套用：**尚未批准**。2026-12-02 部署順序已調整：先完成階段 B 資料庫工作再整理最終 migration 清單；正式套用須使用者另行批准（先前「原則上已批准」的說法已失效，不得據此執行）。待使用者執行管理端查詢 Q1–Q6 與 dry-run 後回報，dry-run 通過且助理確認、使用者正式批准後才執行真正套用（指引見 supabase/REMOTE_APPLY.md；私密金鑰不經聊天傳遞）。
 - D-FINALQA-01（測試設計限制，2026-12-03 Final QA 新增）：**已確認：選項 A（2026-12-03，V02-SEC-07）**。16 號套件 B07-09b 依賴 10 號套件對話 `bbbbbbbb-0096`，僅基線後置順序 FAIL；接受「基線先」為必要執行順序，不改 16；選項 B 留作日後硬化任務，未開立。見 TEST_PLAN.md 及 DECISIONS.md。
-- V02-SEC-07 待決策（2026-12-03）：F-14-PAIR 計數及例外規則（10 項，見 V02-SEC-07-IMPACT.md §4.4）；舉報申訴渠道建議 S-0 管理員代提交是否採納；實作批次批准（migration 0013、6 處夾具重設、CORS 收緊）；Resend 未確認事項 U-01～U-14 及階段一真實郵件驗證（待使用者操作）；CORS 白名單細節（localhost 前綴 vs 明確埠號、常數 vs 環境變數）。
+- V02-SEC-07 待決策（2026-12-03）：F-14-PAIR 計數及例外規則（10 項，見 V02-SEC-07-IMPACT.md §4.4）**已定案並已實作（2026-12-03，V02-SEC-08：D-1～D-6，見 DECISIONS.md）**；舉報申訴渠道建議 S-0 管理員代提交是否採納（已批准管理員人工受理，是否寫入產品說明待定案）；**D-7／M-02 未定**：0013 是否與 0001–0012 同批首次遠端套用（dry-run 預期檔數同批 13、另批 12）；Resend 未確認事項 U-01～U-14 及階段一真實郵件驗證（待使用者操作）；CORS 白名單細節已定案並已實作（精確比對、僅 8000 埠、Max-Age 86400，見 DECISIONS.md D-CORS-01～07）。
 - Supabase CLI：使用者 Mac 已安裝 v3.5.0 並登入；link 尚未執行。
 - SMTP 供應商已選 Resend Free（D016）：待使用者完成註冊、建 Sending access API key、在 Supabase 填 SMTP（階段一用 onboarding@resend.dev 只寄本人）並發驗證信＋重設密碼信各一封；網域驗證為第二階段，待網域確定後再做。未完成真實郵件驗證前，A05 及 T-V02-13 維持 BLOCKED。
 - 關注藝人是否本地保存、文字版 logo 不滿意之處、競品對標 8 方向選哪幾個：待使用者決定（見 TODO_LIST.md 開放項）。

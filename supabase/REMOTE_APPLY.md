@@ -7,9 +7,9 @@
 > 狀態（2026-12-02）：CLI 已安裝（v3.5.0）並已登入（用戶 Mac），第 1–2 步已完成，**從第 3 步 link 開始**；第 1–2 節留作參考
 > 2026-12-02 第五批補充：Mac 的 link 因資料庫密碼驗證失敗而卡住（診斷見第 3 步補充說明）；雲端 VM 有 CLI 3.5.0 與剛裝好的 psql／pg_dump 16.15，但出口政策擋下直連 Postgres TCP，且雲端無合規的密碼輸入途徑，因此 link／備份／dry-run 仍須由你在自己的 Mac 終端機親自輸入密碼執行。密碼問題解決前，備份與 dry-run 都停在阻斷狀態。
 > 2026-12-02 06:29 主對話實測補充（決定性）：雲端出口網路攔截 Postgres 連線——直連 5432 與 pooler 6543 的 SSL 交涉都收到非 TLS 回應（pg_dump：`received invalid response to SSL negotiation`；openssl：`wrong version number`），兩端皆然；HTTPS 443 正常（api.supabase.com 回 401，未授權但連通）。雲端 CLI 未登入，`supabase link` 在問密碼前就因缺少 access token 而失敗（`Access token not provided`）。**結論：雲端無法執行遠端備份與真正 dry-run（即使有 token，CLI 的 db 指令仍需走被攔截的 Postgres 連線）。備份＋dry-run 的唯一可行執行環境仍是你的 Mac（已登入 CLI、直連 Postgres 正常）。2026-12-02 18:04 你已重設資料庫密碼，先前兩組密碼均已失效；請用重設後的新密碼重試第 3–5 步。**禁止繞過攔截（隧道、降級 TLS 皆不准）。密碼只經由主對話 stdin 一次性傳遞，未寫入任何檔案；雲端暫存目錄 `remote-run/` 只有 migration 副本（已核對與分支一致），備份檔未產生。
-> 待套用 migration：0001–0012 共 12 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後）
+> 待套用 migration：0001–0013 共 13 檔（0007 授權須在 0001–0006 之後，0008–0012 依序最後，0013 最後；**D-7 未定**：0013 是否與 0001–0012 同批首次遠端套用，留待部署決策；dry-run 預期檔數同批為 13、另批為 12）
 >
-> **預檢基準鎖定規則（2026-12-03，V02-SEC-07，P07-10）**：本指引鎖定於分支 `v0.2-accounts-sync` HEAD `cfa4b438`、migration 0001–0012（SHA 見本文件開頭、物件預期值見第 6.3 節）。若政策定案須修改任何 migration 檔案，預檢基準即失效：須待新版 migration 在本機完成完整回歸驗收後，由協調員重新核對 SHA、重算物件預期值並更新本文件與 ROLLBACK.md，重新鎖定基準並註明新 HEAD，方可執行 link／備份／dry-run／套用；基準鎖定前，Mac 端不得依舊版指引執行任何步驟；以舊版 migration 為準的備份與 dry-run 輸出一律作廢重做。僅改文件文字（不改 migration 內容）不觸發本規則。
+> **預檢基準鎖定規則（2026-12-03，V02-SEC-07，P07-10）**：本指引鎖定於分支 `v0.2-accounts-sync` HEAD `cfa4b438`、migration 0001–0012（SHA 見本文件開頭、物件預期值見第 6.3 節）。**更新（2026-12-03，V02-SEC-08）**：新增 migration 0013 後，舊基準（`cfa4b438`／0001–0012）**已失效**，不得依舊版指引執行任何步驟；新基準須待 V02-SEC-08 推送後重新鎖定（以推送後 HEAD 為準、migration 0001–0013、SHA 與物件預期值見本文件更新後版本），重新鎖定前，Mac 端不得執行 link／備份／dry-run／套用；以舊版 migration 為準的備份與 dry-run 輸出一律作廢重做。僅改文件文字（不改 migration 內容）不觸發本規則。
 >
 > 各檔 SHA（`git hash-object`，2026-12-02 合併時核對；推送前須重核）：
 > ```
@@ -25,15 +25,18 @@
 > 0010 account_deletion_jobs       99a003caa8d331b6dff61a27ffb3a65ce88df47e
 > 0011 log_retention               58ee58b5b7f601dbc0d40b1ede58ec9d216c5b05
 > 0012 favorite_snapshots          51c15884792c0540dff7fe0664f9e126906cf7cb
+> 0013 pair_limit_reviews_pause    2c4398f992033d60b6cf5f04d3bb9629be0e95f1
 > ```
+>
+> **註（2026-12-03，V02-SEC-08）**：0013 為新增 migration（情境化 F-14-PAIR 守衛＋F-09 一句 REVOKE，255 行）；0001–0012 SHA 與上列一致，未動。0013 是否與 0001–0012 同批首次遠端套用（D-7）留待部署決策，未定。
 
 ---
 
 ## 0. 開始之前：先確認兩件事
 
 1. **你已登入 Supabase Dashboard**（瀏覽器打開 https://supabase.com/dashboard ，能看到 `chasing-dev` 專案）。
-2. **電腦上有 CHASING 倉庫**：`v0.2-accounts-sync` 分支，裡面有 `supabase/migrations/` 資料夾（0001–0012 共 12 個檔案）。後面的 `link`／`db push` 都要在**這個倉庫資料夾裡**執行，CLI 才找得到 migration 檔案。
-   - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 12 個 `.sql` 檔案。
+2. **電腦上有 CHASING 倉庫**：`v0.2-accounts-sync` 分支，裡面有 `supabase/migrations/` 資料夾（0001–0013 共 13 個檔案）。後面的 `link`／`db push` 都要在**這個倉庫資料夾裡**執行，CLI 才找得到 migration 檔案。
+   - 不確定有沒有？打開「終端機」，輸入 `ls supabase/migrations/`，應該看到 13 個 `.sql` 檔案。
 
 > 「終端機」在哪裡：點螢幕右上角的放大鏡（Spotlight），輸入 `終端機`，按 Enter。之後每一步都是在終端機裡輸入指令、按 Enter。
 >
@@ -273,7 +276,7 @@ supabase db push --remote --dry-run
 
 ### 預期看到（算通過）
 
-- 列出將要套用的 migration，檔名應為以下 12 個（依序；SHA 見本文件開頭）：
+- 列出將要套用的 migration，檔名應為以下 13 個（依序；SHA 見本文件開頭；**D-7 未定**：0013 是否同批首次套用，留待部署決策——若 0013 另批，dry-run 預期為以下前 12 個）：
   ```
   20261202000001_init_profiles_preferences
   20261202000002_user_collections
@@ -287,10 +290,11 @@ supabase db push --remote --dry-run
   20261202000010_account_deletion_jobs
   20261202000011_log_retention
   20261202000012_favorite_snapshots
+  20261202000013_pair_limit_reviews_pause
   ```
 - 沒有 `ERROR`／`error` 字樣；輸出列出將套用的 migration 且未實際執行（實際結尾措辭以 CLI 顯示為準；`--help` 原文為「Print the migrations that would be applied, but don't actually apply them」，不要只認字眼）。
 - 注意：dry-run 是否寫入遠端**未確認，待 Mac 探針**（見下方「dry-run 寫入探針」）；它仍須連遠端讀取 `supabase_migrations.schema_migrations` 來比對哪些 migration 待套用；它需要先 `link` 成功，link 卡住時 dry-run 也跑不起來。
-- dry-run 的輸出除了 migration，也可能列出自訂角色（`supabase/roles.sql`）與 seed 檔——本專案本地副本沒有這兩個設定，預期只列 12 個 migration；若出現角色／seed 項目，先停下核對，不要視為正常。
+- dry-run 的輸出除了 migration，也可能列出自訂角色（`supabase/roles.sql`）與 seed 檔——本專案本地副本沒有這兩個設定，預期只列 13 個 migration（同批；0013 另批時為 12 個）；若出現角色／seed 項目，先停下核對，不要視為正常。
 - dry-run 的限制：它只比對 migration 歷史、列出待套用者，**不執行 SQL，因此 migration 內的語法錯誤不會在 dry-run 暴露**，只能在真正套用時才會報錯；dry-run 通過不等於套用一定成功。
 - 真正套用時（`supabase db push --remote`，須等批准後才跑）：CLI 會先列出要做的事（migration、自訂角色、seed 檔、Vault 密鑰）並**問一次確認**；確切措辭與預設答案**未獲 `--help` 證實，待 Mac 探針記錄**（舊版寫「預設為 No」無 `--help` 依據，已更正）；只有明確回答 yes 才會執行。**本輪 Vault 為無操作**：不新增、不修改任何 Vault 金鑰；若確認提示列出 Vault 項目，先停下回報。
 - link 連線方式待探針確認：`link` 是否預設走 6543 Transaction pooler、是否須加 `--skip-pooler` 改走直連，`--help` 未明寫；跑 link 時把完整輸出交給助理記錄。**探針記錄要求**：任何探針／dry-run 的報錯，先完整記錄原文再判斷；token 權限範圍不足的報錯（如提及 `database_write` 等 scope）不要誤判為密碼錯誤——先把原文交給助理。
@@ -300,7 +304,7 @@ supabase db push --remote --dry-run
 
 - ❌ 報錯提到 `password`／`authentication failed`：密碼錯了。重新確認 Dashboard 的資料庫密碼，不要連續試太多次。
 - ❌ 報錯提到 `migration history`／`remote migration versions`／`found X migrations` 數字不是 12：遠端 migration 歷史與本地檔案對不上。**停下，把完整輸出貼給助理。**
-- ❌ 列出的 migration 不是上面 12 個（多了、少了、或檔名不同）：**停下，把完整輸出貼給助理。**
+- ❌ 列出的 migration 不是上面 13 個（同批；0013 另批時為前 12 個）（多了、少了、或檔名不同）：**停下，把完整輸出貼給助理。**
 - ❌ 任何 `ERROR`：**停下，把完整輸出貼給助理。**
 
 ### dry-run 寫入探針（首次執行 dry-run 時必做，P07-09）
@@ -322,8 +326,8 @@ supabase db push --remote --dry-run
 - [ ] 備份已完成：roles／schema／data 三檔（或 4.3 的 `-F c` 整庫檔）皆已產生、非空、grep 數字符合第 4.2 節預期、SHA-256 校驗已做且第二份拷貝比對一致，且已複製一份離開 Supabase 平台（第二份拷貝）。
 - [ ] 試還原狀態已註明：已通過，或 **BLOCKED（備份未經還原驗證）**——BLOCKED 時不得寫成「試還原通過」。
 - [ ] Q1–Q6 唯讀核查結果已交助理，確認遠端為空庫（見第 6 節）。
-- [ ] dry-run 輸出列出 12 個 migration（檔名與第 5 節清單一致）、無 `ERROR`、無角色／seed 項目；dry-run 寫入探針已做（Q4 前後一致、Q1 表數無變）。
-- [ ] **預檢基準有效**：本指引鎖定的 HEAD `cfa4b438`、migration 0001–0012 與本地檔案 SHA 一致；若期間任何 migration 檔案被修改，基準即失效，須重新鎖定後再執行（見文件開頭「預檢基準鎖定規則」）。
+- [ ] dry-run 輸出列出 13 個 migration（同批；0013 另批時為 12 個）（檔名與第 5 節清單一致）、無 `ERROR`、無角色／seed 項目；dry-run 寫入探針已做（Q4 前後一致、Q1 表數無變）。
+- [ ] **預檢基準有效**：本指引鎖定的 HEAD（V02-SEC-08 推送後重新鎖定的 HEAD）、migration 0001–0013 與本地檔案 SHA 一致；舊基準（`cfa4b438`／0001–0012）已失效；若期間任何 migration 檔案被修改，基準即失效，須重新鎖定後再執行（見文件開頭「預檢基準鎖定規則」）。
 - [ ] **未經批准未在 Dashboard 執行 migration**：本輪未以 Dashboard SQL Editor 手動套用任何 migration（見下方「備選」段落）。
 - [ ] **未執行真正套用**：`supabase db push --remote`（不加 `--dry-run`）必須等助理確認 dry-run、且使用者正式批准後才跑；批准前不要跑、不要加 `--yes`。
 - [ ] 批准後執行真正套用時，留意 CLI 的一次確認提示（確切措辭與預設答案以探針記錄為準），確認目標是 `chasing-dev`（`arzmicnoslhdjmhpfjqk`）才回答 yes。
@@ -332,7 +336,7 @@ supabase db push --remote --dry-run
 
 **CLI 預演跑不起來時，先停下回報，不得自行改走 Dashboard。** Dashboard 手動套用繞過 CLI 的全部安全控制（無 migration 歷史比對、無 dry-run、無確認提示），與 CLI 套用**須同等批准**；未經批准擅自在 Dashboard 執行 migration，一律視為違規操作。
 
-經批准改走 Dashboard 後：依序貼上 `supabase/migrations/` 內 0001 至 0012 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下）。套用前同樣先備份（見第 4 節）。**經 Dashboard 套用後，絕對不要再跑 `db push`**：CLI 會認定 12 個 migration 皆未套用（Dashboard 不寫 `supabase_migrations` 歷史表），重跑只會報錯；後續修正一律以前向修復 migration、經同一批准流程執行（見 ROLLBACK.md 第 4.1 節第 5 條）。
+經批准改走 Dashboard 後：依序貼上 `supabase/migrations/` 內 0001 至 0013 的完整內容、每檔 Run 一次（順序不可亂；任一檔報錯即停下；**D-7 未定**：0013 是否同批，待部署決策）。套用前同樣先備份（見第 4 節）。**經 Dashboard 套用後，絕對不要再跑 `db push`**：CLI 會認定 13 個 migration 皆未套用（Dashboard 不寫 `supabase_migrations` 歷史表），重跑只會報錯；後續修正一律以前向修復 migration、經同一批准流程執行（見 ROLLBACK.md 第 4.1 節第 5 條）。
 
 ### 雲端路徑為什麼走不通（2026-12-02 核實，補充說明）
 
@@ -427,7 +431,7 @@ ORDER BY table_name;
 | Q1 `information_schema.tables` | 列出 public schema 下所有實體表，核實 18 張預期表是否真的不存在 | **0 列** |
 | Q2 `pg_stat_user_tables`（`n_live_tup`） | 各表大概行數，核實即使表存在、裡面是否真的沒有資料 | **0 列** |
 | Q3 `select count(*) from auth.users` | Auth 註冊使用者總數 | **1 列，值為 `0`** |
-| Q4 `supabase_migrations.schema_migrations` | 已套用的 migration 歷史，核實 0001–0012 是否已套用 | **0 列** |
+| Q4 `supabase_migrations.schema_migrations` | 已套用的 migration 歷史，核實 0001–0013 是否已套用 | **0 列** |
 | Q5 `storage.buckets`＋`storage.objects` 計數 | Storage bucket 與物件數 | buckets **0 列**；objects **值為 `0`** |
 | Q6（輔助）`information_schema.tables` | 補充核對 public schema 下是否還有檢視或其他物件 | **0 列** |
 
@@ -436,7 +440,7 @@ ORDER BY table_name;
 - Q2 的 `n_live_tup` 是統計估算值，不是精確計數；用來判斷「有／沒有資料」已足夠。
 - Q4 若報 `relation "supabase_migrations.schema_migrations" does not exist`，請截圖停下——這本身也是一條資訊（表示該專案尚未建立 migration 記錄表），不要自行改寫查詢。補充：新專案在首次 `db push` 前本來就沒有這張表（CLI 首次套用時才建立），所以這個報錯與「零 migration 已套用」是一致的；仍先停下回報，由助理確認後再繼續，不要自行認定沒問題。
 
-### 6.3 套用後 Q1–Q6 預期結果（0001–0012 套用完成後，同一組查詢重跑一次）
+### 6.3 套用後 Q1–Q6 預期結果（0001–0013 套用完成後，同一組查詢重跑一次；**D-7 未定**：0013 另批時，本節預期先按 0001–0012 核對，0013 套用後再按 13 檔重核）
 
 > 預期值與階段 B 最終全量重建實測一致（PostgreSQL 17.12，見 `dbtest/stage-b/final-object-counts.txt` 及 TEST_PLAN.md T-REV-22；舊輪次的 4／5／8／9／15 等數字全部作廢，不得照抄）。
 
@@ -445,7 +449,7 @@ ORDER BY table_name;
 | Q1 | **18 列**：account_deletion_jobs、audit_hmac_key_registry、audit_log、claim_codes、conversations、messages、notifications、posts、profiles、reports、retention_cleanup_runs、retention_exceptions、reviews、user_events、user_fanclubs、user_favorites、user_follows、user_preferences |
 | Q2 | **18 列**，每列 `approx_rows` 皆為 `0`（剛套用、尚無資料；`n_live_tup` 為估算值，0 即表示無資料） |
 | Q3 | **1 列，值為 `0`**（尚無 Auth 使用者） |
-| Q4 | **12 列**，版本依序 `20261202000001`～`20261202000012`，名稱依序 init_profiles_preferences、user_collections、posts_conversations、claims_reviews_reports、notifications_audit、storage_avatars、api_grants、account_deletion、audit_pseudonym、account_deletion_jobs、log_retention、favorite_snapshots |
+| Q4 | **13 列**（同批），版本依序 `20261202000001`～`20261202000013`，名稱依序 init_profiles_preferences、user_collections、posts_conversations、claims_reviews_reports、notifications_audit、storage_avatars、api_grants、account_deletion、audit_pseudonym、account_deletion_jobs、log_retention、favorite_snapshots、pair_limit_reviews_pause（0013 另批時先為 12 列，0013 套用後再為 13 列） |
 | Q5 | buckets **1 列**（`avatars`，`public=true`）；objects 計數 **`0`** |
 | Q6 | **18 列**，皆為 `BASE TABLE`（public 下無檢視） |
 
@@ -454,11 +458,11 @@ ORDER BY table_name;
 ```sql
 select count(*) from pg_policies where schemaname = 'public';              -- 預期 30
 select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects'; -- 預期 4
-select count(distinct trigger_name) from information_schema.triggers where trigger_schema = 'public'; -- 預期 60
-select count(*) from information_schema.triggers where trigger_schema = 'public';       -- 預期 85
-select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'; -- 預期 40
-select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef; -- 預期 16
-select count(*) from pg_indexes where schemaname = 'public';               -- 預期 49
+select count(distinct trigger_name) from information_schema.triggers where trigger_schema = 'public'; -- 預期 62
+select count(*) from information_schema.triggers where trigger_schema = 'public';       -- 預期 89
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'; -- 預期 42
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef; -- 預期 17
+select count(*) from pg_indexes where schemaname = 'public';               -- 預期 51
 select count(*) from information_schema.table_constraints where constraint_type = 'FOREIGN KEY' and table_schema = 'public'; -- 預期 29
 select count(*) from pg_tables where schemaname = 'public' and rowsecurity; -- 預期 18（RLS 全開）
 ```
@@ -475,7 +479,7 @@ select count(*) from pg_tables where schemaname = 'public' and rowsecurity; -- �
 
 **階段 B 新增的套用後唯讀核查（Dashboard SQL Editor 執行）：**
 
-- **R-85 SECURITY DEFINER 清單核查**：`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef order by 1;` 預期恰為 16 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job。
+- **R-85 SECURITY DEFINER 清單核查**：`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef order by 1;` 預期恰為 17 個：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_context_daily_limit、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job。
 - **覆核上限 365 天核查**：以管理員身份經 Data API 新增一筆 `retention_exceptions`，`review_due_at` 設為建立日＋366 天應被拒；設為建立日＋365 天內應成功（見 TEST_PLAN.md rereview2-b04 遠端項目）。
 - **0011 F-RV-06 鎖定邏輯核查**：同上，經 Data API 指定未來的 `created_at` 應成功但被覆寫為 `now()`；UPDATE `created_at` 應明確被拒。
 - **F-18 管理員流程驗證**：依 ARCHITECTURE.md「管理員設定」為測試帳號設 app_metadata `is_admin=true`，再以該帳號 JWT 驗證 reports UPDATE（改 status）與 audit_log SELECT 放行、非管理員被拒；驗證後可移除測試帳號的管理員標誌。
@@ -490,7 +494,7 @@ select count(*) from pg_tables where schemaname = 'public' and rowsecurity; -- �
 
 ## 8. 套用後回填步驟（套用完成後執行，service_role）
 
-> 8.1（B01）與 8.2（B05）互不依賴，順序可換；下面按編號先後列出。
+> 8.1（B01）與 8.2（B05）互不依賴，順序可換；8.3（0013）只在已有對話列的庫上執行，首次套用為 no-op；下面按編號先後列出。
 
 ### 8.1 回填 audit_log 假名（0009 套用後一次性執行）
 
@@ -531,6 +535,21 @@ select count(*) from pg_tables where schemaname = 'public' and rowsecurity; -- �
 1. 套用 0012 後，以 service_role 執行一次 `backfill_favorite_snapshots(jsonb)`，傳入當前活動 JSON（來源欄位：title／star／date／time／location／city／address／ticket_url／tags）。只授權 service_role，普通使用者不得呼叫。
 2. 回傳含 filled／errors 計數；title 缺失／空白者計入 errors、不計 filled、不寫入。核對 filled＋errors 數與現有收藏數一致。
 3. 重跑安全：已有值的快照欄位不覆蓋（欄位粒度、首次為準）；`snapshot_taken_at` 回填時改寫為收藏列的 `created_at`。
+
+### 8.3 回填對話情境鍵（0013 套用時，已有對話列的庫才須執行）
+
+> **首次套用時預期為 no-op**：0013 首次套用時遠端為空庫、尚無任何對話列，
+> `context_key NOT NULL` 可直接收緊，無須回填。以下步驟只在 0013 日後
+> 套用在**已有對話列**的庫上時執行（0013 檔頭 L22–24 與 L230–232 亦載明）。
+
+1. 套用 0013 前，先以 service_role 執行回填：按當下 `posts.event_id` 派生
+   舊列的 `context_key`——已連結活動者為 `'evt:' || event_id`，未連結者
+   為 `'standalone:' || post_id`。
+2. 回填完成、核對全部對話列的 `context_key` 皆非 NULL 後，再收緊
+   `ALTER TABLE public.conversations ALTER COLUMN context_key SET NOT NULL`；
+   未回填即收緊會失敗（NOT NULL 違反）。
+3. 回填不溯及計數：回填只補鍵值，不重算歷史額度；管理員事後改
+   `posts.event_id` 亦不溯及已建立對話的 `context_key`（見 `sec08/01-context-model.md` §4.2）。
 
 ---
 

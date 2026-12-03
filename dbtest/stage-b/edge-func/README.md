@@ -82,9 +82,17 @@ $DENO test --allow-env --allow-net --allow-read dbtest/stage-b/edge-func/
   階段狀態還原，或報 `MAX_ATTEMPTS_EXCEEDED`），故 handler 尾端對
   `failed` 狀態的 fall-through 在現行 RPC 下不可到達——無「失敗任務
   被謊報成功」路徑（以 migration 0010 原文核對，非僅推測）。
-- CORS `Access-Control-Allow-Origin: *`：屬觀察項，未改。Bearer token
-  存於前端 localStorage、非 cookie，跨站無法讀取 token；收緊來源
-  屬部署／產品決策，不在本輪小修範圍，留待協調員決定。
+- CORS 已收緊為白名單反射（V02-SEC-08，2026-12-03 已實作，尚未部署）：
+  正式僅 `https://laicheukwan.github.io` 精確比對（解析後 `.origin` 逐條
+  `===`，禁用前綴／後綴比對）；開發來源 `http://localhost:8000`／
+  `http://127.0.0.1:8000` 須 `ALLOW_DEV_ORIGINS` 明確為 `"true"` 才生效
+  （預設關）；全部回應（含錯誤回應、白名單外來源、無 `Origin` 請求）皆帶
+  `Vary: Origin`；實際回應已移除 `Access-Control-Allow-Headers`，OPTIONS
+  補齊 `authorization, x-client-info, apikey, content-type` 並帶
+  `Access-Control-Max-Age: 86400`。Bearer token 存於前端 localStorage、
+  非 cookie，跨站無法讀取 token。真實瀏覽器預檢仍為 REMOTE TEST REQUIRED
+  （R-01～R-06，見 `sec08/04-cors-design.md` §5.3），mock 測試 CORS-01～17
+  覆蓋本地行為（52／52），不能代替遠端驗證。
 
 ## REMOTE TEST REQUIRED（需真實 Supabase 驗證，mock 不能代替）
 
