@@ -1,0 +1,2075 @@
+{
+  "artists": [
+    {
+      "aliases": [
+        "아이브",
+        "IVE"
+      ],
+      "artist_id": "ive",
+      "date_of_birth": null,
+      "debut_date": null,
+      "debut_date_candidates": [
+        "2021-12-01",
+        "2021-11-02"
+      ],
+      "debut_date_note": "Wikidata P571（inception）有兩個值 2021-12-01 與 2021-11-02，須人工判定，留空不猜。MusicBrainz life-span.begin 為 2021-11-01（出道前公布期），不可直接當出道日。",
+      "external_ids": {
+        "apple_music_artist_id": "1594159996",
+        "instagram_handle": "IVEstarship",
+        "melon_artist_id": "3055146",
+        "musicbrainz_mbid": "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196",
+        "spotify_artist_id": "6RHTUrRF63xao58xh9FXYJ",
+        "wikidata_qid": "Q109375061",
+        "x_handle": "IVEstarship",
+        "youtube_channel_id": "UC-Fnix71vRP64WXeo0ikd0Q"
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、團名、aliases、url-rels 屬 MusicBrainz 核心數據，CC0，可商用。Wikidata Q 號與結構化事實 CC0。",
+      "member_of": [],
+      "member_since": null,
+      "members": [
+        "aedcfac7-7016-4e6b-a1f3-67cdd6784bba",
+        "a407dc12-5774-441d-8e92-d43190abed2c",
+        "525d91b9-6238-44d9-a597-26125237356b",
+        "ee1de04d-5064-4017-8663-9ccc9a66b048",
+        "e861d2ce-a42e-47ca-b99d-efe3f5a62efa",
+        "80ca3b72-1148-4f79-9839-a4e16260fa8e"
+      ],
+      "names": {
+        "en": "IVE",
+        "ko": "아이브",
+        "sort_name": "IVE",
+        "zh": "IVE"
+      },
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109375061&props=claims&format=json"
+      ],
+      "status": "active",
+      "type": "group",
+      "uuid": "6a5d3421-d604-446d-9d8b-e2d5de08166a",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109375061&props=claims&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [],
+          "verified_count": 4,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "Berriz communityId 沿用 2026-12-01 驗證；Weverse／FANS 不在籍沿用 R06-04。",
+          "sources": [
+            "https://svc-api.berriz.in/service/v1/calendar/schedule?communityId=7&year=2026&month=12&timeZone=Asia/Seoul&languageCode=en"
+          ]
+        }
+      },
+      "layer3": {
+        "berriz_community_id": "7",
+        "berriz_note": "VERIFIED：Berriz IVE communityId=7（2026-12-01 驗證；本輪日曆端點公開抓取曾返 403，見 R07-06 §4.2，端點即時狀態 UNVERIFIED，社區身份本身不變）。",
+        "weverse_community_slug": null,
+        "weverse_note": "已驗證不在 Weverse（IVE 未入駐，R06-04）。",
+        "fans_community_slug": null,
+        "fans_note": "已驗證不在 FANS（R06-04）。",
+        "status": "verified"
+      },
+      "layer3_note": "Layer 3 欄位置於團體筆；成員筆 layer3 為 null（not_applicable）。"
+    },
+    {
+      "aliases": [
+        "Yujin",
+        "유진",
+        "ANYUJIN",
+        "ユジン"
+      ],
+      "artist_id": "anyujin",
+      "date_of_birth": "2003-09-01",
+      "date_of_birth_source": "Wikidata Q55694622 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": null,
+        "instagram_handle": "_yujin_an",
+        "melon_artist_id": "2399726",
+        "musicbrainz_mbid": "d66ad998-f9a5-4a41-a16a-85f14370bf6d",
+        "spotify_artist_id": "3schR1HLbYu3RqqPDiDFrE",
+        "wikidata_qid": "Q55694622",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "names": {
+        "en": "ANYUJIN",
+        "full_name_ko": "안유진",
+        "ko": "안유진",
+        "sort_name": "An, Yu-jin",
+        "zh": "安俞真"
+      },
+      "previous_groups": [
+        "IZ*ONE"
+      ],
+      "previous_groups_note": "MusicBrainz disambiguation 註明「IVE, IZ*ONE」；IZ*ONE 期間 2018–2021 未在本輪逐項核實，僅作備註，不寫入正式欄位。",
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q55694622&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "aedcfac7-7016-4e6b-a1f3-67cdd6784bba",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q55694622&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null,
+      "layer2_note": "MB twitter rel 指向團體帳號 IVEstarship，已排除，不當個人 x_handle。"
+    },
+    {
+      "aliases": [
+        "Gaeul",
+        "가을"
+      ],
+      "artist_id": "gaeul",
+      "date_of_birth": "2002-09-24",
+      "date_of_birth_source": "Wikidata Q109420011 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": null,
+        "instagram_handle": "fallingin__fall",
+        "melon_artist_id": "3055166",
+        "musicbrainz_mbid": "eda711be-0f0f-4573-8af0-8f1458c92efe",
+        "spotify_artist_id": null,
+        "wikidata_qid": "Q109420011",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "names": {
+        "en": "GAEUL",
+        "full_name_ko": "김가을",
+        "ko": "가을",
+        "sort_name": "Gaeul",
+        "zh": "秋天"
+      },
+      "previous_groups": [],
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109420011&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "a407dc12-5774-441d-8e92-d43190abed2c",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109420011&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "aliases": [
+        "Jang Won-young",
+        "장원영",
+        "Wonyoung"
+      ],
+      "artist_id": "wonyoung",
+      "date_of_birth": "2004-08-31",
+      "date_of_birth_source": "Wikidata Q56476186 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": null,
+        "instagram_handle": "for_everyoung10",
+        "melon_artist_id": null,
+        "musicbrainz_mbid": "0391efc7-0105-4c87-a0ac-4665e1119ba8",
+        "spotify_artist_id": "2ZoHusq9SCsHGbe105EvSw",
+        "wikidata_qid": "Q56476186",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。注意：Wikidata 另有同名演員 Q12614632（Jang Won-young），須以描述與 P463 區分，不可只憑名字匹配。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "names": {
+        "en": "WONYOUNG",
+        "full_name_ko": "장원영",
+        "ko": "장원영",
+        "sort_name": "Jang, Won-young",
+        "zh": "張員瑛"
+      },
+      "previous_groups": [
+        "IZ*ONE"
+      ],
+      "previous_groups_note": "與安俞真同為 IZ*ONE 出身；期間細節未在本輪逐項核實，僅作備註。",
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q56476186&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "525d91b9-6238-44d9-a597-26125237356b",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q56476186&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "aliases": [
+        "Liz",
+        "리즈"
+      ],
+      "artist_id": "liz",
+      "date_of_birth": "2004-11-21",
+      "date_of_birth_source": "Wikidata Q109420139 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": "1715995704",
+        "instagram_handle": "liz.yeyo",
+        "melon_artist_id": "3055170",
+        "musicbrainz_mbid": "0cce4ad9-35d3-486e-b325-98b7afc2bce9",
+        "spotify_artist_id": "2Cl2zS9nttS8xQeCp7zYT1",
+        "wikidata_qid": "Q109420139",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。注意：名字搜尋「Liz」前三名皆非正確成員，須以 MBID／Q 號為準，不可只憑名字匹配。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "names": {
+        "en": "LIZ",
+        "full_name_ko": "김지원",
+        "ko": "리즈",
+        "sort_name": "Liz",
+        "zh": "LIZ"
+      },
+      "previous_groups": [],
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109420139&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "ee1de04d-5064-4017-8663-9ccc9a66b048",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109420139&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id"
+          ],
+          "verified_count": 3,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "aliases": [
+        "Rei",
+        "レイ",
+        "나오이 레이"
+      ],
+      "artist_id": "rei",
+      "date_of_birth": "2004-02-03",
+      "date_of_birth_source": "Wikidata Q109571132 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": "1710310413",
+        "instagram_handle": "reinyourheart",
+        "melon_artist_id": null,
+        "musicbrainz_mbid": "68c84656-b9c8-4e10-985e-e02e26da7f01",
+        "spotify_artist_id": "5s3Ys2jpFZD2t4bivtHG2q",
+        "wikidata_qid": "Q109571132",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。注意：名字搜尋「Rei」前三名皆非正確成員，「Rei IVE」搜尋回傳 0 筆，Q109571132 僅由 wbgetentities＋P527＋P434 驗證，須以 MBID／Q 號為準。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "name_discrepancy_note": "MusicBrainz 的 name 欄位為日文片假名「レイ」而非韓文 레이，屬資料小瑕疵；顯示名以韓文 레이／官方名為準。本筆 aliases 同時保留「レイ」以便搜尋對照。",
+      "names": {
+        "en": "REI",
+        "full_name_ko": "나오이 레이",
+        "ko": "레이",
+        "sort_name": "Rei",
+        "zh": "REI"
+      },
+      "previous_groups": [],
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109571132&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "e861d2ce-a42e-47ca-b99d-efe3f5a62efa",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109571132&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "aliases": [
+        "Leeseo",
+        "이서"
+      ],
+      "artist_id": "leeseo",
+      "date_of_birth": "2007-02-21",
+      "date_of_birth_source": "Wikidata Q109572155 P569（經 E1 核查）",
+      "debut_date": null,
+      "external_ids": {
+        "apple_music_artist_id": "1631504686",
+        "instagram_handle": "eeseooes",
+        "melon_artist_id": "3055172",
+        "musicbrainz_mbid": "751ec284-78ff-4913-9ff4-720925feb231",
+        "spotify_artist_id": "7Hn1uLW6kxd1Pvq83z93f8",
+        "wikidata_qid": "Q109572155",
+        "x_handle": null,
+        "youtube_channel_id": null
+      },
+      "identity_checks": {
+        "artist_id_slug_format": true,
+        "date_of_birth_valid": true,
+        "mbid_format_v4": true,
+        "mbid_present": true,
+        "qid_format": true,
+        "qid_present": true,
+        "uuid_unique": true,
+        "uuid_v4": true,
+        "members_use_uuid": true,
+        "member_of_use_uuid": true,
+        "slug_mapping_consistent": true
+      },
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "member_of": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "member_since": null,
+      "member_since_note": "MusicBrainz artist-rels 只記錄入團日期範圍 2021-11-02 至 2021-11-07，未逐人對照，留空。",
+      "members": [],
+      "names": {
+        "en": "LEESEO",
+        "full_name_ko": "이현서",
+        "ko": "이서",
+        "sort_name": "Leeseo",
+        "zh": "李瑞"
+      },
+      "previous_groups": [],
+      "previous_ids": [],
+      "redirects": [],
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109572155&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "status": "active",
+      "type": "person",
+      "uuid": "80ca3b72-1148-4f79-9839-a4e16260fa8e",
+      "verification_status": "verified",
+      "verified_at": "2026-12-03",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-03",
+          "method": "沿用 artists-v3.json（RES-002／E1；MB＋Wikidata 交叉核對）。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109572155&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ]
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id"
+          ],
+          "verified_count": 3,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3（粉絲平台社區）為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "aespa",
+      "uuid": "0f0b51bd-b02e-4cda-b181-692c87637d2c",
+      "type": "group",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [
+        "36e7f93b-d0d7-4e8c-be64-89586a3325e3",
+        "f75ee4b6-cb05-4a55-b4a1-d3bedabe2243",
+        "bc8f514f-1707-4d7b-a407-3594c845bd9e",
+        "bb70ee82-f61c-4ce1-bd62-56bc3a931441"
+      ],
+      "member_of": [],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": null,
+      "names": {
+        "en": "aespa",
+        "ko": "에스파",
+        "zh": "aespa",
+        "sort_name": "aespa"
+      },
+      "aliases": [
+        "æspa",
+        "에스파"
+      ],
+      "debut_date_candidates": [
+        "2020-10-26"
+      ],
+      "debut_date_note": "Wikidata P571（inception）單值 2020-10-26；該日為團體成立／公布日，非出道單曲發行日，debut_date 留空不猜。Weverse 社區簡介截句「Debut Date: November 17, 20…」年份遭截斷，未用作證據。",
+      "member_since_note": null,
+      "external_ids": {
+        "musicbrainz_mbid": "b51c672b-85e0-48fe-8648-470a2422229f",
+        "wikidata_qid": "Q100877982",
+        "spotify_artist_id": "6YVMFz59CuY7ngCxTxjpxE",
+        "apple_music_artist_id": "1540251304",
+        "youtube_channel_id": "UC9GtSLeksfK4yuJ_g1lgQbg",
+        "melon_artist_id": "2899555",
+        "instagram_handle": "aespa_official",
+        "x_handle": "aespa_official"
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b51c672b-85e0-48fe-8648-470a2422229f?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q100877982&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、團名、aliases、url-rels 屬 MusicBrainz 核心數據，CC0，可商用。Wikidata Q 號與結構化事實 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b51c672b-85e0-48fe-8648-470a2422229f?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q100877982&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；P527 成員 QID 與 MB artist-rels 成員 MBID 一一對應。"
+        },
+        "layer2": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [],
+          "verified_count": 4,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "公開頁面直接讀取（免登入）＋ R06-04／R07-06 沿用核查。",
+          "sources": [
+            "https://weverse.io/aespa/feed",
+            "https://weverse.io/aespa/notice/36692"
+          ]
+        }
+      },
+      "layer3": {
+        "berriz_community_id": null,
+        "berriz_note": "已驗證不在 Berriz（R06-04 §3.2.5）。",
+        "weverse_community_slug": "aespa",
+        "weverse_note": "VERIFIED：weverse.io/aespa/feed 本輪（2026-12-04）直接讀取成功，免登入；公告 notice/36692 於 R07-06 逐字重核。Weverse 數字 communityId 未公開揭露，留 UNKNOWN。",
+        "fans_community_slug": null,
+        "fans_note": "已驗證不在 FANS（R06-04）。",
+        "status": "verified"
+      }
+    },
+    {
+      "artist_id": "twice",
+      "uuid": "3ec116ff-c148-410b-a74b-edf337c4ddee",
+      "type": "group",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [
+        "cf7da976-7e12-4aa9-ba7d-08b4294dba88",
+        "34ec3c30-5a3b-4bf2-b654-8a47ee2ce155",
+        "e1a14bc8-a6e7-43b9-9570-81905eeb0fc1",
+        "38d89c0a-e874-4790-a5d4-d0075fea1c5b",
+        "b239a660-d418-4027-877d-f84d0705e5e4",
+        "df5df592-328b-4958-8885-028b16e763f5",
+        "53a94c17-8d41-45cd-a480-cf94e3fe6a38",
+        "de8e7638-ec28-4d40-b827-0cfd08013699",
+        "892bb2b5-d26c-48a3-a153-589e260db788"
+      ],
+      "member_of": [],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": null,
+      "names": {
+        "en": "TWICE",
+        "ko": "트와이스",
+        "zh": "TWICE",
+        "sort_name": "TWICE"
+      },
+      "aliases": [
+        "トゥワイス",
+        "트와이스"
+      ],
+      "debut_date_candidates": [
+        "2015-07-07"
+      ],
+      "debut_date_note": "Wikidata P571 無值；MusicBrainz life-span.begin 為 2015-07-07（SIXTEEN 終映／成團日），不可直接當出道日，debut_date 留空不猜。",
+      "member_since_note": null,
+      "external_ids": {
+        "musicbrainz_mbid": "8da127cc-c432-418f-b356-ef36210d82ac",
+        "wikidata_qid": "Q20645861",
+        "spotify_artist_id": "7n2Ycct7Beij7Dj7meI4X0",
+        "apple_music_artist_id": "1203816887",
+        "youtube_channel_id": "UCzgxx_DM2Dcb9Y1spb9mUJA",
+        "melon_artist_id": "905701",
+        "instagram_handle": "twicetagram",
+        "x_handle": "JYPETWICE"
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/8da127cc-c432-418f-b356-ef36210d82ac?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20645861&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、團名、aliases、url-rels 屬 MusicBrainz 核心數據，CC0，可商用。Wikidata Q 號與結構化事實 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/8da127cc-c432-418f-b356-ef36210d82ac?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20645861&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；P527 成員 QID 與 MB artist-rels 成員 MBID 一一對應。"
+        },
+        "layer2": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [],
+          "verified_count": 4,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "公開頁面直接讀取（免登入）＋ R06-04／R07-06 沿用核查。",
+          "sources": [
+            "https://app.fans/community/twice/notice/jozomg45lv",
+            "https://twice.jype.com/schedule"
+          ]
+        }
+      },
+      "layer3": {
+        "berriz_community_id": null,
+        "berriz_note": "已驗證不在 Berriz（R06-04 §3.3.5）。",
+        "weverse_community_slug": null,
+        "weverse_note": "UNVERIFIED：無團體社區（R06-04 §3.3.4）；僅成員 Jeongyeon 個人社區傳聞，二手來源未核實，不得以此推定全團已入駐。",
+        "fans_community_slug": "twice",
+        "fans_note": "VERIFIED（部分）：app.fans/community/twice/notice/jozomg45lv 本輪（2026-12-04）直接讀取成功，免登入；僅一則公告可讀，其餘公告是否皆免登入仍 UNVERIFIED（R07-06 §4.4）。FANS 數字 communityId 未公開揭露，留 UNKNOWN。",
+        "status": "verified"
+      },
+      "layer2_note": "YouTube 主頻道 UCzgxx_DM2Dcb9Y1spb9mUJA（@TWICE，19.6M 訂閱）；日本官方頻道 UCCRb6nYKaT8tzLA8CwDdUtw（@twicejapan_official，5.28M 訂閱）列為次要頻道，見 R08-02 §3.2。Apple Music 另有一重複條目 1718467619（僅 na 店面出現一次），未釐清前不填入，見 R08-02 §3.2。",
+      "layer3_note": "FANS 僅一則公告驗證可讀；Weverse 團體社區缺席，Jeongyeon 個人社區傳聞未核實。"
+    },
+    {
+      "artist_id": "karina",
+      "uuid": "36e7f93b-d0d7-4e8c-be64-89586a3325e3",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "0f0b51bd-b02e-4cda-b181-692c87637d2c"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "2000-04-11",
+      "names": {
+        "en": "KARINA",
+        "ko": "카리나",
+        "sort_name": "Karina",
+        "full_name_ko": "유지민"
+      },
+      "aliases": [
+        "カリナ",
+        "유지민"
+      ],
+      "member_since": "2020-10-25",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q101161002 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "38aed25b-3fe8-4b9f-b0e1-11358fca68c4",
+        "wikidata_qid": "Q101161002",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899557",
+        "instagram_handle": "katarinabluu",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/38aed25b-3fe8-4b9f-b0e1-11358fca68c4?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161002&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/38aed25b-3fe8-4b9f-b0e1-11358fca68c4?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161002&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "giselle",
+      "uuid": "f75ee4b6-cb05-4a55-b4a1-d3bedabe2243",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "0f0b51bd-b02e-4cda-b181-692c87637d2c"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "2000-10-30",
+      "names": {
+        "en": "GISELLE",
+        "ko": "지젤",
+        "sort_name": "Giselle"
+      },
+      "aliases": [
+        "うちながえり",
+        "ジゼル"
+      ],
+      "member_since": "2020-10-25",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q101161168 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "cb8a4667-ee56-4e2e-aba7-dc54fdcb8634",
+        "wikidata_qid": "Q101161168",
+        "spotify_artist_id": "2P1id80CMwR5R5cwcyIIAi",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899559",
+        "instagram_handle": "aerichandesu",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/cb8a4667-ee56-4e2e-aba7-dc54fdcb8634?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161168&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/cb8a4667-ee56-4e2e-aba7-dc54fdcb8634?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161168&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null,
+      "full_name_note": "本名 Uchinaga Aeri 未在本輪以拉丁字母形式驗證，留空。"
+    },
+    {
+      "artist_id": "winter",
+      "uuid": "bc8f514f-1707-4d7b-a407-3594c845bd9e",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "0f0b51bd-b02e-4cda-b181-692c87637d2c"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "2001-01-01",
+      "names": {
+        "en": "WINTER",
+        "ko": "윈터",
+        "sort_name": "Winter",
+        "full_name_ko": "김민정"
+      },
+      "aliases": [
+        "ウィンター",
+        "김민정"
+      ],
+      "member_since": "2020-10-25",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q101161289 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "767bc8d7-05e0-4f6d-8afa-342ce57997e3",
+        "wikidata_qid": "Q101161289",
+        "spotify_artist_id": "3mPquBmMu97Iq9TpzQ6ayI",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899560",
+        "instagram_handle": "imwinter",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/767bc8d7-05e0-4f6d-8afa-342ce57997e3?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161289&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/767bc8d7-05e0-4f6d-8afa-342ce57997e3?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161289&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null,
+      "layer2_note": "MB 另有一 IG rel（aespa_winter__official），未經第二來源核實是否為官方帳號，不填入。"
+    },
+    {
+      "artist_id": "ningning",
+      "uuid": "bb70ee82-f61c-4ce1-bd62-56bc3a931441",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "0f0b51bd-b02e-4cda-b181-692c87637d2c"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "2002-10-23",
+      "names": {
+        "en": "NINGNING",
+        "ko": "닝닝",
+        "zh": "寧藝卓",
+        "sort_name": "Ningning",
+        "full_name_zh": "宁艺卓"
+      },
+      "aliases": [
+        "ニンニン",
+        "宁宁",
+        "宁艺卓"
+      ],
+      "member_since": "2020-10-25",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q101161499 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "f2be7907-4f89-487a-a6b8-4b1dd83ebcc4",
+        "wikidata_qid": "Q101161499",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899561",
+        "instagram_handle": "imnotningning",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/f2be7907-4f89-487a-a6b8-4b1dd83ebcc4?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161499&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/f2be7907-4f89-487a-a6b8-4b1dd83ebcc4?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161499&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null,
+      "full_name_note": "Wikidata zh 標籤為繁體「寧藝卓」；MusicBrainz alias 為簡體「宁艺卓」，兩者並列記錄。"
+    },
+    {
+      "artist_id": "nayeon",
+      "uuid": "cf7da976-7e12-4aa9-ba7d-08b4294dba88",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1995-09-22",
+      "names": {
+        "en": "NAYEON",
+        "ko": "나연",
+        "zh": "娜琏",
+        "sort_name": "Nayeon",
+        "full_name_en": "Im Nayeon"
+      },
+      "aliases": [
+        "ナヨン",
+        "임나연"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q22804243 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "e107bde8-78f0-4646-8925-68007a15880e",
+        "wikidata_qid": "Q22804243",
+        "spotify_artist_id": "1VwDG9aBflQupaFNjUru9A",
+        "apple_music_artist_id": "1625812861",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906641",
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/e107bde8-78f0-4646-8925-68007a15880e?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22804243&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/e107bde8-78f0-4646-8925-68007a15880e?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22804243&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id"
+          ],
+          "verified_count": 3,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "jeongyeon",
+      "uuid": "34ec3c30-5a3b-4bf2-b654-8a47ee2ce155",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1996-11-01",
+      "names": {
+        "en": "JEONGYEON",
+        "ko": "정연",
+        "zh": "定延",
+        "sort_name": "Jeongyeon",
+        "full_name_en": "Yoo Jeong-yeon"
+      },
+      "aliases": [
+        "ジョンヨン",
+        "유정연"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q25374501 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "03905a8e-5c66-442c-9ada-60a0f5a76783",
+        "wikidata_qid": "Q25374501",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": "1303473018",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906642",
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/03905a8e-5c66-442c-9ada-60a0f5a76783?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q25374501&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/03905a8e-5c66-442c-9ada-60a0f5a76783?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q25374501&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "momo",
+      "uuid": "e1a14bc8-a6e7-43b9-9570-81905eeb0fc1",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1996-11-09",
+      "names": {
+        "en": "MOMO",
+        "ko": "모모",
+        "zh": "平井桃",
+        "sort_name": "Momo"
+      },
+      "aliases": [
+        "MOMO (TWICE)",
+        "Mo Mo",
+        "ひらいもも",
+        "もも",
+        "モモ",
+        "平井もも"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q23779926 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "9da186a2-8c5f-42dc-ab45-291319121422",
+        "wikidata_qid": "Q23779926",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/9da186a2-8c5f-42dc-ab45-291319121422?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23779926&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/9da186a2-8c5f-42dc-ab45-291319121422?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23779926&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "unverified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "verified_count": 0,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null,
+      "full_name_note": "Wikidata en 標籤僅為「Momo」，本名 Hirai Momo 未在本輪以拉丁字母形式驗證，留空。"
+    },
+    {
+      "artist_id": "sana",
+      "uuid": "38d89c0a-e874-4790-a5d4-d0075fea1c5b",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1996-12-29",
+      "names": {
+        "en": "SANA",
+        "ko": "사나",
+        "zh": "凑崎纱夏",
+        "sort_name": "Sana",
+        "full_name_en": "Minatozaki Sana"
+      },
+      "aliases": [
+        "サナ",
+        "湊崎紗夏"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q23012025 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "0330b8ee-e1de-458e-8ca6-f2383cb29cde",
+        "wikidata_qid": "Q23012025",
+        "spotify_artist_id": "4a4zvpQq5Phxr12Pu8Akmm",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/0330b8ee-e1de-458e-8ca6-f2383cb29cde?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23012025&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/0330b8ee-e1de-458e-8ca6-f2383cb29cde?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23012025&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "jihyo",
+      "uuid": "b239a660-d418-4027-877d-f84d0705e5e4",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1997-02-01",
+      "names": {
+        "en": "JIHYO",
+        "ko": "지효",
+        "zh": "志效",
+        "sort_name": "Jihyo",
+        "full_name_en": "Park Ji-hyo"
+      },
+      "aliases": [
+        "ジヒョ",
+        "박지효"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q22774055 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "9fc92dfd-8367-4a7e-88f5-18b24baa1b70",
+        "wikidata_qid": "Q22774055",
+        "spotify_artist_id": "7F1iAHRYxR3MY7yAEuFqgL",
+        "apple_music_artist_id": "1071369936",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906645",
+        "instagram_handle": "_zyozyo",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/9fc92dfd-8367-4a7e-88f5-18b24baa1b70?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22774055&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/9fc92dfd-8367-4a7e-88f5-18b24baa1b70?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22774055&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id"
+          ],
+          "verified_count": 3,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "mina",
+      "uuid": "df5df592-328b-4958-8885-028b16e763f5",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1997-03-24",
+      "names": {
+        "en": "MINA",
+        "ko": "미나",
+        "zh": "名井南",
+        "sort_name": "Mina",
+        "full_name_en": "Mina Myoi"
+      },
+      "aliases": [
+        "MINA (TWICE)",
+        "Mina Sharon Myoui",
+        "ミナ",
+        "名井 南"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q20688186 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "773b7df1-a0cc-45ea-a96a-4fc1d79798fd",
+        "wikidata_qid": "Q20688186",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/773b7df1-a0cc-45ea-a96a-4fc1d79798fd?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688186&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/773b7df1-a0cc-45ea-a96a-4fc1d79798fd?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688186&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "unverified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id",
+            "melon_artist_id"
+          ],
+          "verified_count": 0,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "dahyun",
+      "uuid": "53a94c17-8d41-45cd-a480-cf94e3fe6a38",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1998-05-28",
+      "names": {
+        "en": "DAHYUN",
+        "ko": "다현",
+        "zh": "多贤",
+        "sort_name": "Dahyun",
+        "full_name_en": "Kim Da-hyun"
+      },
+      "aliases": [
+        "ダヒョン",
+        "김다현"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q22773838 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "9a17b57a-cbcd-45c5-ae60-15d65fc3b6df",
+        "wikidata_qid": "Q22773838",
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "906648",
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/9a17b57a-cbcd-45c5-ae60-15d65fc3b6df?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22773838&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/9a17b57a-cbcd-45c5-ae60-15d65fc3b6df?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22773838&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 1,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "chaeyoung",
+      "uuid": "de8e7638-ec28-4d40-b827-0cfd08013699",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1999-04-23",
+      "names": {
+        "en": "CHAEYOUNG",
+        "ko": "채영",
+        "zh": "彩瑛",
+        "sort_name": "Chaeyoung",
+        "full_name_en": "Son Chaeyoung"
+      },
+      "aliases": [
+        "Son Chae-young",
+        "チェヨン",
+        "손채영"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q24043625 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "b37cfe02-c667-4c78-9c8c-f96944d1dff7",
+        "wikidata_qid": "Q24043625",
+        "spotify_artist_id": "0qtqWLjAkheu9MaVCQ3FXa",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "906649",
+        "instagram_handle": "chaeyo.0",
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/b37cfe02-c667-4c78-9c8c-f96944d1dff7?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q24043625&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/b37cfe02-c667-4c78-9c8c-f96944d1dff7?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q24043625&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "apple_music_artist_id",
+            "youtube_channel_id"
+          ],
+          "verified_count": 2,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    },
+    {
+      "artist_id": "tzuyu",
+      "uuid": "892bb2b5-d26c-48a3-a153-589e260db788",
+      "type": "person",
+      "status": "active",
+      "verification_status": "verified",
+      "verified_at": "2026-12-04",
+      "members": [],
+      "member_of": [
+        "3ec116ff-c148-410b-a74b-edf337c4ddee"
+      ],
+      "previous_ids": [],
+      "redirects": [],
+      "debut_date": null,
+      "date_of_birth": "1999-06-14",
+      "names": {
+        "en": "TZUYU",
+        "ko": "쯔위",
+        "zh": "周子瑜",
+        "sort_name": "Tzuyu",
+        "full_name_en": "Chou Tzuyu"
+      },
+      "aliases": [
+        "Zeu Wi",
+        "ツウィ",
+        "周子瑜"
+      ],
+      "member_since": "2015-07-07",
+      "member_since_note": "MusicBrainz 團體 artist-rels「member of band」begin 值（逐人皆同日）；該值為 MB 社群記錄之入團關係起始日，非官方出道日。",
+      "date_of_birth_source": "Wikidata Q20688219 P569（本輪核查）",
+      "external_ids": {
+        "musicbrainz_mbid": "468eaa07-e991-4c9e-bff2-f84be07c290d",
+        "wikidata_qid": "Q20688219",
+        "spotify_artist_id": "1arCVYXeStgCY2UazBNBLK",
+        "apple_music_artist_id": "1500796338",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906650",
+        "instagram_handle": null,
+        "x_handle": null
+      },
+      "sources": [
+        "https://musicbrainz.org/ws/2/artist/468eaa07-e991-4c9e-bff2-f84be07c290d?inc=aliases&fmt=json",
+        "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688219&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+      ],
+      "license_notes": "MBID、姓名、aliases 屬 MusicBrainz 核心數據，CC0。Wikidata Q 號與出生日期 CC0。",
+      "layer_verification": {
+        "layer1": {
+          "status": "verified",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 artist（含 artist-rels）＋ Wikidata wbgetentities（P434／P527／P569 交叉核對），2026-12-04。",
+          "sources": [
+            "https://musicbrainz.org/ws/2/artist/468eaa07-e991-4c9e-bff2-f84be07c290d?inc=aliases&fmt=json",
+            "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688219&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+          ],
+          "cross_check": "Wikidata P434 MBID 與 MusicBrainz ID 一致；所屬團體 P527 含此 QID，MB artist-rels 含此 MBID。"
+        },
+        "layer2": {
+          "status": "partial",
+          "verified_at": "2026-12-04",
+          "method": "MusicBrainz ws/2 url-rels（2026-12-04），輔以 Spotify Newsroom／第三方追蹤器交叉核對團體 Spotify ID；Melon 頁面本身未直接抓取（JS／地區限制），ID 以 MB url-rels 為單一來源，見 R08-02 §3.3。",
+          "verified_fields": [
+            "spotify_artist_id",
+            "apple_music_artist_id",
+            "melon_artist_id"
+          ],
+          "unverified_fields": [
+            "youtube_channel_id"
+          ],
+          "verified_count": 3,
+          "total_slots": 4
+        },
+        "layer3": {
+          "status": "not_applicable",
+          "verified_at": null,
+          "method": "Layer 3 為團體層級，成員不單獨建社區對照。",
+          "sources": []
+        }
+      },
+      "layer3": null
+    }
+  ],
+  "association_rule": "關聯一律用 uuid（UUID v4 永久關聯鍵）。members、member_of、subunit 的 part_of、Event.artist_ids、legacy_mapping 的 uuid 及 user_follows / posts 的 star_id 值域皆為 uuid；artist_id slug、MBID、QID、alias 為映射層，只作人類可讀代碼與外部對照，不得作關聯值。（v3 變更：v2 的關聯鍵為 artist_id slug；改為 uuid 的決定見 R07-01 §2，正式採用前須 PM 定案，v3 僅為研究原型。）",
+  "based_on_schema_version": "res-007-r07-01-prototype-3",
+  "based_on_task_id": "CHASING-RES-007-A",
+  "baseline_commit": "e8edd4203a7565a552e758d0e1191840b1db66d9",
+  "branch": "research/data-sources",
+  "branch_parent_commit": "cfa4b438a829b8762be8b5335c41e051ef382f6e",
+  "external_id_policy": "MBID 與 QID 皆可為 null，兩者同時缺失仍可建檔；缺失時 verification_status 不得為 verified（兩者皆缺須為 unverified；僅其一缺失至多為 partial）。外部 ID 非空時格式須合法且全域唯一；不確定資料一律用 null，不得用空字串。",
+  "identity_scheme": "方案 B：CHASING 自有 artist_id（人類可讀 slug，一經分配永久不變）為內部主鍵；uuid 為內部唯一識別碼，與 slug 分離，僅供系統內部使用，不作顯示身份；MusicBrainz MBID 與 Wikidata QID 為外部映射，可缺省。",
+  "legacy_mapping": {
+    "mapping": [
+      {
+        "artist_id": "ive",
+        "legacy_star_id": "s1",
+        "note": "IVE 團體，唯一已驗證對照。",
+        "uuid": "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      },
+      {
+        "artist_id": "aespa",
+        "legacy_star_id": "s2",
+        "note": "未驗證：只有前端清單，尚無 MBID／Q 號實查，不可當成已驗證身份寫入 data/artists.json。",
+        "uuid": "0f0b51bd-b02e-4cda-b181-692c87637d2c",
+        "uuid_note": "RES-008 已驗證（MBID／QID 實查），UUID 首次分配，見 artists-v4.json。"
+      },
+      {
+        "artist_id": "blackpink",
+        "legacy_star_id": "s3",
+        "note": "未驗證，同上。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "twice",
+        "legacy_star_id": "s4",
+        "note": "未驗證，同上。",
+        "uuid": "3ec116ff-c148-410b-a74b-edf337c4ddee",
+        "uuid_note": "RES-008 已驗證（MBID／QID 實查），UUID 首次分配，見 artists-v4.json。"
+      },
+      {
+        "artist_id": "seventeen",
+        "legacy_star_id": "s5",
+        "note": "未驗證，同上。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "newjeans",
+        "legacy_star_id": "s6",
+        "note": "未驗證，同上；另注意改名議題（NewJeans／NJZ），artist_id 不跟改名。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "stray-kids",
+        "legacy_star_id": "s7",
+        "note": "未驗證，同上。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "gidle",
+        "legacy_star_id": "s8",
+        "note": "未驗證，同上；(G)I-DLE 的 slug 化規則尚未定案（含括號與連字號），見待確認事項。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "itzy",
+        "legacy_star_id": "s9",
+        "note": "未驗證，同上。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      },
+      {
+        "artist_id": "le-sserafim",
+        "legacy_star_id": "s10",
+        "note": "未驗證，同上。",
+        "uuid": null,
+        "uuid_note": "未驗證佔位：該團尚未實查 MBID／QID，未分配 uuid，不得寫入正式 data/artists.json。"
+      }
+    ],
+    "members_have_no_legacy_id": true,
+    "members_note": "六名成員在舊體系中沒有任何 s 代碼；舊體系只有團體層級。成員的 artist_id（anyujin、gaeul、wonyoung、liz、rei、leeseo）為本原型首次分配。",
+    "note": "舊 s1–s10 是寫死在前端 index.html 第 1474–1483 行的團體序號，不是成員 ID；增刪藝人時序號會位移（migration 檔頭註解已明言），不可再新增。對照表只作遷移期備查。",
+    "r06_01_note": "R06-01 補正：legacy_mapping 的 artist_id 欄位值域為 artist_id slug，legacy_star_id 僅為遷移期對照鍵，不得反向用作藝人身份；s2–s10 的 artist_id 不在 artists 陣列內，屬未驗證佔位，不得寫入正式 data/artists.json。",
+    "r07_01_note": "R07-01 補正：legacy_mapping 每條補 uuid 欄位（已驗證者填入，s2-s10 未驗證者為 null）；artist_id 欄位保留為 slug 顯示標籤，值域仍為 slug；遷移時以 uuid 為準，legacy_star_id 只作遷移期對照鍵。",
+    "r08_02_note": "R08-02 補正：legacy_mapping 的 aespa（s2）與 twice（s4）已驗證，補 uuid；其餘 s3、s5–s10 仍為未驗證佔位，uuid 為 null，不得寫入正式 data/artists.json。"
+  },
+  "license_summary": {
+    "api_terms": "MusicBrainz Web Service 免費免 key，限流平均 1 req／秒／IP，須帶有意義的 User-Agent；商業使用 Web Service 須聯絡 MetaBrainz Foundation。Wikidata wbgetentities 免費免 key，每次最多 50 個 id。",
+    "image_license": "本原型不含任何圖片；藝人圖片授權須另行逐張核實（Kuromi photos 標 CC BY 4.0 僅為其一來源，未列入本原型），不可假設可自由使用。",
+    "musicbrainz_core_data": "CC0，可商用、無需署名（藝人、MBID、aliases、url-rels 等核心數據）。",
+    "musicbrainz_supplementary_data": "CC BY-NC-SA 3.0，僅限非商業使用（標籤、評分、註解等補充數據）。本原型未收錄補充數據。",
+    "wikidata_structured_data": "CC0，可商用（Q 號、P569 出生日期、P527 成員關係等）。"
+  },
+  "merge_and_redirect_policy": {
+    "duplicate_discovery": "若發現兩筆實為同一藝人：保留較早建立的 artist_id 為主，另一筆的 artist_id 寫入主筆的 redirects（附 merged_from、merged_at），被合併筆標記 status 為 merged，不物理刪除。",
+    "external_id_change": "外部 ID（MBID／QID）若因社群合併／拆分而變更：更新對應欄位，舊值移入 previous_ids（附 change_date、reason、source），不刪除歷史。",
+    "principle": "artist_id 一經分配永久不變；合併與更正只改外部映射欄位，不改主鍵。",
+    "r06_01_note": "R06-01 補正：status 為每筆必填欄位（active / merged / disbanded）；redirects 每項須含 redirect_to 且不得自我指向、不得成環；被合併筆的 MBID / QID 須清空並移入 previous_ids，否則唯一性檢查仍會攔下。",
+    "rename": "改名不改 artist_id；舊名移入 aliases，names.en／names.ko 可改。",
+    "subunit": "小分隊獨立建檔（type: subunit，part_of 指回團體，members 列成員）。REI & LIZ 小分隊 MBID 985ff2f8-d9b8-4b3f-978c-6aa6d227e4af 已驗證（Wikidata P434＋P1810 限定語），但獨立 Wikidata Q 號尚未確認，本原型不強行建檔，列為待確認事項；建議 artist_id 為 rei-liz。",
+    "r07_01_note": "R07-01 補正：redirects 每項須含 redirect_to_uuid（關聯鍵）與 redirect_to（slug，顯示標籤），兩者須指向同一筆；merged_from 亦同（merged_from_uuid＋merged_from）。被合併筆的 uuid 永久保留、不重新分配、不刪除；其 MBID／QID 須清空並移入 previous_ids；重定向鏈終點須為現存 active 紀錄。"
+  },
+  "pending_items": [
+    "REI & LIZ 小分隊是否有獨立 Wikidata Q 號（未確認）；若無，wikidata_qid 留空建檔。",
+    "(G)I-DLE、LE SSERAFIM 等含特殊字元團名的 slug 化規則尚未定案。",
+    "六名成員各自的 member_since（入團日期）：MB 只記錄範圍 2021-11-02 至 2021-11-07，未逐人對照。",
+    "IVE 出道日：Wikidata P571 雙值 2021-12-01／2021-11-02，須人工判定。",
+    "成員的 Spotify／Apple Music／YouTube／Melon 等外部 ID 尚未逐一核實，全部留空。",
+    "IVE 的 Instagram handle 尚未逐條核對，留空。",
+    "s2–s10 各團的 MBID／Q 號尚未實查，不可直接寫入正式 data/artists.json。",
+    "UUID 作永久關聯鍵的正式採用待 PM 定案（v3 僅為研究原型；正式切換涉及 user_follows／posts／Event.artist_ids 的遷移，見 R07-01 §5）。",
+    "既有 14 個夾具的 expected_failed_rules 為 v2 規則編號（檔案凍結未改）；v3 下 FX-10／FX-11／FX-12 的觸發規則已變更，verdict 不變，見 R07-04 §2。",
+    "D05／D06「永久 UUID 契約」的定義在分支 DECISIONS.md、R02 報告、RES-006 文件中查無（SEC-09 前置關卡同一發現）；v3 的 UUID 關聯鍵規則以本任務書為依據，非已驗證 PM 決策，見 R07-01 §2。",
+    "TWICE Apple Music 重複條目 1718467619（僅 na 店面出現一次）與主條目 1203816887 的關係未釐清（地區重複／日本版／舊條目？），須以 Apple Music 官方頁或 iTunes Search API 核實。",
+    "WINTER 第二個 Instagram rel（aespa_winter__official）是否為官方帳號未核實（單一 MB rel，無第二來源），未填入。",
+    "TWICE 成員 Jeongyeon 個人 Weverse 社區是否存在未核實（僅二手社群轉述）；TWICE 團體 Weverse 社區缺席本身已驗證。",
+    "成員 Layer 2（Spotify／Apple Music／Melon／Instagram）以 MusicBrainz url-rels 為主要來源，屬社群維護數據；正式採用前建議以各平台官方頁作第二來源抽查（團體四項已交叉核對，成員 13 項未逐項第二來源核對）。",
+    "aespa 出道日：P571 單值 2020-10-26 為成立日，非出道日；Weverse 簡介截句年份遭截斷，未用作證據，debut_date 仍留空。",
+    "TWICE 出道日：P571 無值，MB life-span.begin 2015-07-07 為成團日，debut_date 仍留空。",
+    "aespa 成員入團日 MB rels begin 為 2020-10-25，比 P571 成立日 2020-10-26 早一日，兩來源日期差一日的成因未釐清（記錄差異，不改值）。",
+    "Melon 各 ID 未直接抓取 Melon 頁面驗證（JS／地區限制），以 MB url-rels 為單一來源；正式採用前建議以 Melon 公開頁抽查。",
+    "UUID 作永久關聯鍵的正式採用仍待 PM 定案（v4 僅為研究原型；D11 繼續凍結，F-14 正式身份契約不得實作）。"
+  ],
+  "r06_01_changes": [
+    "新增檔案層級 association_rule：關聯一律用 artist_id slug；uuid 不得出現在關聯欄位。",
+    "新增檔案層級 external_id_policy：MBID 與 QID 可同時為 null；雙缺須標 unverified，單缺至多 partial。",
+    "每筆新增 status 欄位（本版七筆皆為 active；R06-01 新增，非事實改寫）。",
+    "每筆新增 identity_checks 物件：記錄本輪靜態核對結果（uuid_v4、uuid_unique、MBID/QID 格式與存在、關聯欄位用 slug、出生日期為真實日期）。",
+    "merge_and_redirect_policy 與 legacy_mapping 各新增 r06_01_note，明確 redirect_to 必填、不得自指、被合併筆須清空外部 ID；legacy_mapping 值域為 artist_id slug。",
+    "未改動任何已驗證事實值：七筆的 artist_id、uuid、MBID、QID、出生日期、姓名、aliases、sources、license_notes、members / member_of 皆與 RES-005 原型逐字相同。",
+    "RES-005 原型中 members / member_of 原已使用 artist_id slug，v2 在此項無內容改動，僅以 association_rule 與 identity_checks 明確化。"
+  ],
+  "research_date": "2026-12-04",
+  "schema_version": "res-008-r08-02-prototype-4",
+  "scope": "IVE 團體＋六名成員、aespa 團體＋四名成員、TWICE 團體＋九名成員，共 22 筆。獨立靜態 JSON 原型，僅供研究與 UI 原型使用；未修改正式 data/artists.json（該檔案尚未建立），未修改任何正式 schema。",
+  "status": "RESEARCHED / PENDING REVIEW",
+  "task_id": "CHASING-RES-008-W2",
+  "uuid_role": "uuid 為永久關聯鍵：每筆必填、UUID v4、全域唯一、與藝人一一對應；一經分配永久不變，改名、合併、外部 ID 變更皆不改 uuid。所有機器關聯（members／member_of／Event.artist_ids／legacy_mapping／user_follows／posts）皆以 uuid 為值。顯示層仍用 artist_id slug 與姓名，uuid 不對外顯示為身份，但關聯欄位內不再隱藏。",
+  "validation_layers": {
+    "layer_1_format": "格式檢查：JSON 結構、slug / UUID v4 / QID 格式、日期為真實日曆日期、空字串禁令、必填欄位。可離線靜態執行，無需外部服務。",
+    "layer_2_identity": "身份核實：MBID / QID 是否指向同一真實藝人（人工比對描述、P463 / P527、artist-rels），同名消歧、合併／改名／重定向的人工判定。須人工參與，不可只靠格式通過即認定身份正確。",
+    "layer_3_api": "外部 API 實測：以 MusicBrainz ws/2 與 Wikidata wbgetentities 即時查詢核對 MBID / QID / 出生日期等值，遵守限流與 User-Agent 要求；失敗時保留上一次快照，不得寫空值。Layer 1 通過 ≠ Layer 2 / 3 通過。"
+  },
+  "benchmark_commit": "25ae56c070fbee97f96b68bcc97028e97b0fe6db",
+  "slug_role": "artist_id slug 為映射層人類可讀代碼：小寫 ASCII，一經分配原則上永久不變（改名不改 slug）；僅在 slug 化規則定案後須更正時才可變更，舊 slug 移入 redirects（附 redirect_to_uuid），uuid 不變。slug 出現在顯示、除錯、日誌與人工書寫的參照中，機器關聯一律解析為 uuid。",
+  "mapping_layer": {
+    "artist_id_slug": "映射層：人類可讀代碼，顯示／除錯用；機器關聯須解析為 uuid。",
+    "musicbrainz_mbid": "映射層：外部對照，可變更（社群合併／拆分時更新，舊值移入 previous_ids），不得作關聯值。",
+    "wikidata_qid": "映射層：外部對照，同上。",
+    "aliases": "映射層：別名／舊名，搜尋用，不得作識別碼。",
+    "legacy_star_id": "映射層：舊前端 s1-s10 序號，遷移期對照鍵，不得反向用作藝人身份。"
+  },
+  "r07_01_changes": [
+    "關聯鍵由 artist_id slug 改為 uuid：members／member_of 由 slug 改填 uuid（程式對照轉換）。",
+    "七個 UUID 由 v2 逐字繼承，未重新分配（程式斷言核對，非手打）。",
+    "新增 slug_role 與 mapping_layer：slug、MBID、QID、alias、legacy_star_id 明確為映射層。",
+    "legacy_mapping 每條補 uuid 欄位：ive 填入 6a5d3421-d604-446d-9d8b-e2d5de08166a，s2-s10 未驗證者為 null。",
+    "merge_and_redirect_policy 新增 r07_01_note：redirects 須同時含 uuid 與 slug，兩者須指向同一筆。",
+    "identity_checks：members_use_artist_id／member_of_use_artist_id 改為 members_use_uuid／member_of_use_uuid，新增 slug_mapping_consistent。",
+    "schema_version 升級為 res-007-r07-01-prototype-3，task_id 改為 CHASING-RES-007-A，新增 benchmark_commit。",
+    "未改動任何已驗證事實值：七筆的 artist_id、uuid、MBID、QID、出生日期、姓名、aliases、sources、license_notes、debut_date_candidates 皆與 v2 逐字相同。",
+    "v2 的 association_rule 原文見 R07-01 §2 對照表（已被取代，僅供追溯）。"
+  ],
+  "r08_02_changes": [
+    "新增 15 筆：aespa 團體＋4 成員、TWICE 團體＋9 成員；UUID 首次分配（UUID v4，見 res008-new-uuids.json），既有七個 IVE UUID 逐字繼承。",
+    "Layer 1：15 筆新成員／團體的 MBID／QID／出生日期皆經 MusicBrainz＋Wikidata 交叉核對（P434／P527／P569），見 res008-evidence.json。",
+    "Layer 2：22 筆的 Spotify／Apple Music／YouTube／Melon 以 MusicBrainz url-rels 核對（2026-12-04）；團體 Spotify ID 另經官方／第三方來源交叉核對；IVE 團體 Instagram（IVEstarship）本輪由 null 改為已驗證；IVE 六成員 Layer 2 首次填入。",
+    "Layer 3：團體筆新增 layer3 物件（Berriz communityId／Weverse slug／FANS slug）；IVE Berriz=7、aespa Weverse=aespa、TWICE FANS=twice 皆為已驗證；不在籍平台標已驗證不存在，TWICE Weverse 團體社區標 UNVERIFIED（Jeongyeon 個人社區傳聞未核實）。",
+    "每筆新增 layer_verification 物件（layer1／layer2／layer3 各含狀態、驗證日期、方法、來源、交叉核對說明）；Layer 2 另計 verified_count／total_slots 與 unverified_fields。",
+    "TWICE 人工覆寫（非猜測）：YouTube 主頻道 UCzgxx_DM2Dcb9Y1spb9mUJA，日本頻道列次要；Instagram 主帳號 twicetagram，日本帳號列次要；Apple Music 重複條目 1718467619 未填入（待釐清）。",
+    "未改動任何 v3 已驗證事實值：七筆 IVE 的 artist_id、uuid、MBID、QID、出生日期、姓名、aliases、sources、members／member_of 皆逐字相同（僅補 Layer 2／Layer 3 欄位）。",
+    "legacy_mapping 的 aespa（s2）、twice（s4）補 uuid；其餘未驗證佔位不變。"
+  ]
+}

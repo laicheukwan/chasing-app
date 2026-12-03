@@ -1,0 +1,725 @@
+{
+  "generated_from": "MusicBrainz ws/2 + Wikidata wbgetentities, 2026-12-04",
+  "raw_dir": "/tmp/res008/raw (本機暫存，不隨研究目錄提交)",
+  "groups": {
+    "aespa": {
+      "mbid": "b51c672b-85e0-48fe-8648-470a2422229f",
+      "mb_name": "aespa",
+      "mb_aliases": [
+        "aespa",
+        "æspa",
+        "에스파"
+      ],
+      "mb_life_span_begin": "2020-10-26",
+      "qid": "Q100877982",
+      "wd_labels": {
+        "en": null,
+        "ko": "aespa",
+        "zh": "aespa"
+      },
+      "wd_p434_mbid": [
+        "b51c672b-85e0-48fe-8648-470a2422229f"
+      ],
+      "wd_p527_member_qids": [
+        "Q101161002",
+        "Q101161168",
+        "Q101161289",
+        "Q101161499"
+      ],
+      "wd_p571_inception": [
+        "+2020-10-26T00:00:00Z"
+      ],
+      "mb_member_rels": {
+        "cb8a4667-ee56-4e2e-aba7-dc54fdcb8634": {
+          "name": "지젤",
+          "begin": "2020-10-25",
+          "end": null
+        },
+        "38aed25b-3fe8-4b9f-b0e1-11358fca68c4": {
+          "name": "카리나",
+          "begin": "2020-10-25",
+          "end": null
+        },
+        "f2be7907-4f89-487a-a6b8-4b1dd83ebcc4": {
+          "name": "닝닝",
+          "begin": "2020-10-25",
+          "end": null
+        },
+        "767bc8d7-05e0-4f6d-8afa-342ce57997e3": {
+          "name": "윈터",
+          "begin": "2020-10-25",
+          "end": null
+        }
+      },
+      "layer2": {
+        "spotify_artist_id": "6YVMFz59CuY7ngCxTxjpxE",
+        "apple_music_artist_id": "1540251304",
+        "youtube_channel_id": "UC9GtSLeksfK4yuJ_g1lgQbg",
+        "melon_artist_id": "2899555",
+        "instagram_handle": "aespa_official",
+        "x_handle": "aespa_Official",
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/b51c672b-85e0-48fe-8648-470a2422229f?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q100877982&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "twice": {
+      "mbid": "8da127cc-c432-418f-b356-ef36210d82ac",
+      "mb_name": "TWICE",
+      "mb_aliases": [
+        "TWICE",
+        "トゥワイス",
+        "트와이스"
+      ],
+      "mb_life_span_begin": "2015-07-07",
+      "qid": "Q20645861",
+      "wd_labels": {
+        "en": "Twice",
+        "ko": "트와이스",
+        "zh": "TWICE"
+      },
+      "wd_p434_mbid": [
+        "8da127cc-c432-418f-b356-ef36210d82ac"
+      ],
+      "wd_p527_member_qids": [
+        "Q22804243",
+        "Q25374501",
+        "Q23779926",
+        "Q23012025",
+        "Q22774055",
+        "Q20688186",
+        "Q22773838",
+        "Q24043625",
+        "Q20688219"
+      ],
+      "wd_p571_inception": [],
+      "mb_member_rels": {
+        "b37cfe02-c667-4c78-9c8c-f96944d1dff7": {
+          "name": "CHAEYOUNG",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "9a17b57a-cbcd-45c5-ae60-15d65fc3b6df": {
+          "name": "DAHYUN",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "03905a8e-5c66-442c-9ada-60a0f5a76783": {
+          "name": "JEONGYEON",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "9fc92dfd-8367-4a7e-88f5-18b24baa1b70": {
+          "name": "JIHYO",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "773b7df1-a0cc-45ea-a96a-4fc1d79798fd": {
+          "name": "MINA",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "9da186a2-8c5f-42dc-ab45-291319121422": {
+          "name": "MOMO",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "e107bde8-78f0-4646-8925-68007a15880e": {
+          "name": "NAYEON",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "0330b8ee-e1de-458e-8ca6-f2383cb29cde": {
+          "name": "SANA",
+          "begin": "2015-07-07",
+          "end": null
+        },
+        "468eaa07-e991-4c9e-bff2-f84be07c290d": {
+          "name": "TZUYU",
+          "begin": "2015-07-07",
+          "end": null
+        }
+      },
+      "layer2": {
+        "spotify_artist_id": "7n2Ycct7Beij7Dj7meI4X0",
+        "apple_music_artist_id": "1203816887",
+        "youtube_channel_id": "UCCRb6nYKaT8tzLA8CwDdUtw",
+        "melon_artist_id": "905701",
+        "instagram_handle": "jypetwice_japan",
+        "x_handle": "JYPETWICE",
+        "youtube_channel_id_secondary": [
+          "UCzgxx_DM2Dcb9Y1spb9mUJA",
+          "UCAq0pFGa2w9SjxOq0ZxKVIw"
+        ],
+        "instagram_handle_secondary": [
+          "twicetagram"
+        ],
+        "apple_music_artist_id_conflicts": [
+          "1718467619"
+        ]
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/8da127cc-c432-418f-b356-ef36210d82ac?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20645861&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "ive": {
+      "layer2": {
+        "spotify_artist_id": "6RHTUrRF63xao58xh9FXYJ",
+        "apple_music_artist_id": "1594159996",
+        "youtube_channel_id": "UC-Fnix71vRP64WXeo0ikd0Q",
+        "melon_artist_id": "3055146",
+        "instagram_handle": "IVEstarship",
+        "x_handle": "IVEstarship",
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1 沿用 artists-v3.json；Layer 2 為本輪新核（MB url-rels，2026-12-04）。"
+    }
+  },
+  "members": {
+    "karina": {
+      "mbid": "38aed25b-3fe8-4b9f-b0e1-11358fca68c4",
+      "mb_name": "카리나",
+      "mb_disambiguation": "aespa",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "KARINA",
+        "カリナ",
+        "유지민",
+        "카리나"
+      ],
+      "qid": "Q101161002",
+      "wd_labels": {
+        "en": null,
+        "ko": "카리나",
+        "zh": null
+      },
+      "wd_p434_mbid": [
+        "38aed25b-3fe8-4b9f-b0e1-11358fca68c4"
+      ],
+      "dob": "2000-04-11",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899557",
+        "instagram_handle": "katarinabluu",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/38aed25b-3fe8-4b9f-b0e1-11358fca68c4?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161002&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "giselle": {
+      "mbid": "cb8a4667-ee56-4e2e-aba7-dc54fdcb8634",
+      "mb_name": "지젤",
+      "mb_disambiguation": "aespa",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "GISELLE",
+        "うちながえり",
+        "ジゼル",
+        "지젤"
+      ],
+      "qid": "Q101161168",
+      "wd_labels": {
+        "en": null,
+        "ko": "지젤",
+        "zh": null
+      },
+      "wd_p434_mbid": [
+        "cb8a4667-ee56-4e2e-aba7-dc54fdcb8634"
+      ],
+      "dob": "2000-10-30",
+      "layer2": {
+        "spotify_artist_id": "2P1id80CMwR5R5cwcyIIAi",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899559",
+        "instagram_handle": "aerichandesu",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/cb8a4667-ee56-4e2e-aba7-dc54fdcb8634?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161168&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "winter": {
+      "mbid": "767bc8d7-05e0-4f6d-8afa-342ce57997e3",
+      "mb_name": "윈터",
+      "mb_disambiguation": "",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "WINTER",
+        "ウィンター",
+        "김민정",
+        "윈터"
+      ],
+      "qid": "Q101161289",
+      "wd_labels": {
+        "en": null,
+        "ko": "윈터",
+        "zh": null
+      },
+      "wd_p434_mbid": [
+        "767bc8d7-05e0-4f6d-8afa-342ce57997e3"
+      ],
+      "dob": "2001-01-01",
+      "layer2": {
+        "spotify_artist_id": "3mPquBmMu97Iq9TpzQ6ayI",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899560",
+        "instagram_handle": "imwinter",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": [
+          "aespa_winter__official"
+        ]
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/767bc8d7-05e0-4f6d-8afa-342ce57997e3?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161289&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "ningning": {
+      "mbid": "f2be7907-4f89-487a-a6b8-4b1dd83ebcc4",
+      "mb_name": "닝닝",
+      "mb_disambiguation": "",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "NINGNING",
+        "ニンニン",
+        "宁宁",
+        "宁艺卓",
+        "닝닝"
+      ],
+      "qid": "Q101161499",
+      "wd_labels": {
+        "en": "Ning Ning",
+        "ko": "닝닝",
+        "zh": "寧藝卓"
+      },
+      "wd_p434_mbid": [
+        "f2be7907-4f89-487a-a6b8-4b1dd83ebcc4"
+      ],
+      "dob": "2002-10-23",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2899561",
+        "instagram_handle": "imnotningning",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/f2be7907-4f89-487a-a6b8-4b1dd83ebcc4?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q101161499&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "nayeon": {
+      "mbid": "e107bde8-78f0-4646-8925-68007a15880e",
+      "mb_name": "NAYEON",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "NAYEON",
+        "ナヨン",
+        "나연",
+        "임나연"
+      ],
+      "qid": "Q22804243",
+      "wd_labels": {
+        "en": "Im Nayeon",
+        "ko": "나연",
+        "zh": "娜琏"
+      },
+      "wd_p434_mbid": [
+        "e107bde8-78f0-4646-8925-68007a15880e"
+      ],
+      "dob": "1995-09-22",
+      "layer2": {
+        "spotify_artist_id": "1VwDG9aBflQupaFNjUru9A",
+        "apple_music_artist_id": "1625812861",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906641",
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/e107bde8-78f0-4646-8925-68007a15880e?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22804243&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "jeongyeon": {
+      "mbid": "03905a8e-5c66-442c-9ada-60a0f5a76783",
+      "mb_name": "JEONGYEON",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "JEONGYEON",
+        "ジョンヨン",
+        "유정연",
+        "정연"
+      ],
+      "qid": "Q25374501",
+      "wd_labels": {
+        "en": "Yoo Jeong-yeon",
+        "ko": "정연",
+        "zh": "定延"
+      },
+      "wd_p434_mbid": [
+        "03905a8e-5c66-442c-9ada-60a0f5a76783"
+      ],
+      "dob": "1996-11-01",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": "1303473018",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906642",
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/03905a8e-5c66-442c-9ada-60a0f5a76783?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q25374501&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "momo": {
+      "mbid": "9da186a2-8c5f-42dc-ab45-291319121422",
+      "mb_name": "MOMO",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "MOMO",
+        "MOMO (TWICE)",
+        "Mo Mo",
+        "ひらいもも",
+        "もも",
+        "モモ",
+        "平井もも",
+        "모모"
+      ],
+      "qid": "Q23779926",
+      "wd_labels": {
+        "en": "Momo",
+        "ko": "모모",
+        "zh": "平井桃"
+      },
+      "wd_p434_mbid": [
+        "9da186a2-8c5f-42dc-ab45-291319121422"
+      ],
+      "dob": "1996-11-09",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/9da186a2-8c5f-42dc-ab45-291319121422?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23779926&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "sana": {
+      "mbid": "0330b8ee-e1de-458e-8ca6-f2383cb29cde",
+      "mb_name": "SANA",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "SANA",
+        "サナ",
+        "湊崎紗夏",
+        "사나"
+      ],
+      "qid": "Q23012025",
+      "wd_labels": {
+        "en": "Minatozaki Sana",
+        "ko": "사나",
+        "zh": "凑崎纱夏"
+      },
+      "wd_p434_mbid": [
+        "0330b8ee-e1de-458e-8ca6-f2383cb29cde"
+      ],
+      "dob": "1996-12-29",
+      "layer2": {
+        "spotify_artist_id": "4a4zvpQq5Phxr12Pu8Akmm",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/0330b8ee-e1de-458e-8ca6-f2383cb29cde?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q23012025&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "jihyo": {
+      "mbid": "9fc92dfd-8367-4a7e-88f5-18b24baa1b70",
+      "mb_name": "JIHYO",
+      "mb_disambiguation": "",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "JIHYO",
+        "ジヒョ",
+        "박지효",
+        "지효"
+      ],
+      "qid": "Q22774055",
+      "wd_labels": {
+        "en": "Park Ji-hyo",
+        "ko": "지효",
+        "zh": "志效"
+      },
+      "wd_p434_mbid": [
+        "9fc92dfd-8367-4a7e-88f5-18b24baa1b70"
+      ],
+      "dob": "1997-02-01",
+      "layer2": {
+        "spotify_artist_id": "7F1iAHRYxR3MY7yAEuFqgL",
+        "apple_music_artist_id": "1071369936",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906645",
+        "instagram_handle": "_zyozyo",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/9fc92dfd-8367-4a7e-88f5-18b24baa1b70?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22774055&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "mina": {
+      "mbid": "773b7df1-a0cc-45ea-a96a-4fc1d79798fd",
+      "mb_name": "MINA",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "MINA",
+        "MINA (TWICE)",
+        "Mina Sharon Myoui",
+        "ミナ",
+        "名井 南",
+        "미나"
+      ],
+      "qid": "Q20688186",
+      "wd_labels": {
+        "en": "Mina Myoi",
+        "ko": "미나",
+        "zh": "名井南"
+      },
+      "wd_p434_mbid": [
+        "773b7df1-a0cc-45ea-a96a-4fc1d79798fd"
+      ],
+      "dob": "1997-03-24",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/773b7df1-a0cc-45ea-a96a-4fc1d79798fd?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688186&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "dahyun": {
+      "mbid": "9a17b57a-cbcd-45c5-ae60-15d65fc3b6df",
+      "mb_name": "DAHYUN",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "DAHYUN",
+        "ダヒョン",
+        "김다현",
+        "다현"
+      ],
+      "qid": "Q22773838",
+      "wd_labels": {
+        "en": "Kim Da-hyun",
+        "ko": "다현",
+        "zh": "多贤"
+      },
+      "wd_p434_mbid": [
+        "9a17b57a-cbcd-45c5-ae60-15d65fc3b6df"
+      ],
+      "dob": "1998-05-28",
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "906648",
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/9a17b57a-cbcd-45c5-ae60-15d65fc3b6df?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22773838&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "chaeyoung": {
+      "mbid": "b37cfe02-c667-4c78-9c8c-f96944d1dff7",
+      "mb_name": "CHAEYOUNG",
+      "mb_disambiguation": "TWICE",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "CHAEYOUNG",
+        "Son Chae-young",
+        "チェヨン",
+        "손채영",
+        "채영"
+      ],
+      "qid": "Q24043625",
+      "wd_labels": {
+        "en": "Son Chaeyoung",
+        "ko": "채영",
+        "zh": "彩瑛"
+      },
+      "wd_p434_mbid": [
+        "b37cfe02-c667-4c78-9c8c-f96944d1dff7"
+      ],
+      "dob": "1999-04-23",
+      "layer2": {
+        "spotify_artist_id": "0qtqWLjAkheu9MaVCQ3FXa",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "906649",
+        "instagram_handle": "chaeyo.0",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/b37cfe02-c667-4c78-9c8c-f96944d1dff7?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q24043625&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "tzuyu": {
+      "mbid": "468eaa07-e991-4c9e-bff2-f84be07c290d",
+      "mb_name": "TZUYU",
+      "mb_disambiguation": "",
+      "mb_type": "Person",
+      "mb_country": "KR",
+      "mb_aliases": [
+        "TZUYU",
+        "Zeu Wi",
+        "ツウィ",
+        "周子瑜",
+        "쯔위"
+      ],
+      "qid": "Q20688219",
+      "wd_labels": {
+        "en": "Chou Tzuyu",
+        "ko": "쯔위",
+        "zh": "周子瑜"
+      },
+      "wd_p434_mbid": [
+        "468eaa07-e991-4c9e-bff2-f84be07c290d"
+      ],
+      "dob": "1999-06-14",
+      "layer2": {
+        "spotify_artist_id": "1arCVYXeStgCY2UazBNBLK",
+        "apple_music_artist_id": "1500796338",
+        "youtube_channel_id": null,
+        "melon_artist_id": "906650",
+        "instagram_handle": null,
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "mb_url": "https://musicbrainz.org/ws/2/artist/468eaa07-e991-4c9e-bff2-f84be07c290d?inc=aliases&fmt=json",
+      "wd_url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q20688219&props=labels|descriptions|claims&languages=en|ko|zh&format=json"
+    },
+    "anyujin": {
+      "layer2": {
+        "spotify_artist_id": "3schR1HLbYu3RqqPDiDFrE",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "2399726",
+        "instagram_handle": "_yujin_an",
+        "x_handle": "IVEStarship",
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    },
+    "gaeul": {
+      "layer2": {
+        "spotify_artist_id": null,
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": "3055166",
+        "instagram_handle": "fallingin__fall",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    },
+    "wonyoung": {
+      "layer2": {
+        "spotify_artist_id": "2ZoHusq9SCsHGbe105EvSw",
+        "apple_music_artist_id": null,
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": "for_everyoung10",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    },
+    "liz": {
+      "layer2": {
+        "spotify_artist_id": "2Cl2zS9nttS8xQeCp7zYT1",
+        "apple_music_artist_id": "1715995704",
+        "youtube_channel_id": null,
+        "melon_artist_id": "3055170",
+        "instagram_handle": "liz.yeyo",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    },
+    "rei": {
+      "layer2": {
+        "spotify_artist_id": "5s3Ys2jpFZD2t4bivtHG2q",
+        "apple_music_artist_id": "1710310413",
+        "youtube_channel_id": null,
+        "melon_artist_id": null,
+        "instagram_handle": "reinyourheart",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    },
+    "leeseo": {
+      "layer2": {
+        "spotify_artist_id": "7Hn1uLW6kxd1Pvq83z93f8",
+        "apple_music_artist_id": "1631504686",
+        "youtube_channel_id": null,
+        "melon_artist_id": "3055172",
+        "instagram_handle": "eeseooes",
+        "x_handle": null,
+        "youtube_channel_id_secondary": null,
+        "instagram_handle_secondary": null
+      },
+      "note": "Layer 1（MBID/QID/DOB）沿用 artists-v3.json，本輪未重查；Layer 2 為本輪新核。"
+    }
+  }
+}

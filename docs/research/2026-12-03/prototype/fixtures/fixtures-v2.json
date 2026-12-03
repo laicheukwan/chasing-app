@@ -1,0 +1,871 @@
+{
+  "fixtures_version": "r08-01-fixtures-v2",
+  "description": "CHASING-RES-008-R08-01 新版身份夾具：v3 規則下撰寫，16 案。FX-01～FX-14 的 dataset 與舊版 fixtures.json（r06-01-fixtures-1，凍結）逐字相同，僅 title／purpose／reason 與 expected_failed_rules 改為 v3；FX-11 依 RES-007 A-3 改寫語義；FX-15／FX-16 為新增（slug 即 FAIL／已登錄 uuid 即 PASS 的成對案例）。所有人名、團名皆為虛構，與真實藝人無關。",
+  "based_on": "prototype/fixtures/fixtures.json（r06-01-fixtures-1，凍結未改）",
+  "based_on_sha256": "83e028e23305be84b317fcaf7b790777f3f86612f41b1f0bd4cf314c74cd84cb",
+  "note": "每個 case 為一個小型獨立 dataset（artists 陣列，必要時附 legacy_mapping／events）。expected 為該 dataset 依 v3 驗證規則的預期整體 verdict；expected_failed_rules 列出預期觸發的 v3 規則基礎編號（驗證腳本以字面比對，實跑規則的 [..] 後綴只作定位用）。預期 FAIL 者為負向測試，實跑 FAIL 即為通過。夾具內 sources 一律為 https://example.invalid/fixture-source（夾具專用佔位符，非真實來源）；verified 筆的 verified_at 一律為夾具日期 2026-12-03（非真實核實日期），unverified 筆為 null。",
+  "expected_summary": {
+    "pass": 5,
+    "fail": 11,
+    "total": 16
+  },
+  "cases": [
+    {
+      "case_id": "FX-01",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "mina-a",
+            "date_of_birth": "2001-05-10",
+            "external_ids": {
+              "musicbrainz_mbid": "11111111-1111-4111-8111-111111111111",
+              "wikidata_qid": "Q100000001"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "MINA",
+              "ko": "미나"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "aaaaaaaa-0001-4aaa-8aaa-aaaaaaaaaaa1",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          },
+          {
+            "aliases": [],
+            "artist_id": "mina-b",
+            "date_of_birth": "1999-11-02",
+            "external_ids": {
+              "musicbrainz_mbid": "22222222-2222-4222-8222-222222222222",
+              "wikidata_qid": "Q100000002"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "MINA",
+              "ko": "미나"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "bbbbbbbb-0002-4bbb-8bbb-bbbbbbbbbbb2",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          }
+        ]
+      },
+      "expected": "PASS",
+      "expected_failed_rules": [],
+      "purpose": "名字不得作識別碼；同名不同人只要 artist_id / uuid / MBID / QID 皆不同即合法。",
+      "reason": "names.en / names.ko 完全相同，但 artist_id、uuid、MBID、QID 四者皆不同且格式合法；同名不觸發任何唯一性規則。",
+      "title": "同名兩人（虛構）"
+    },
+    {
+      "case_id": "FX-02",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [
+              "OldName"
+            ],
+            "artist_id": "nova",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "33333333-3333-4333-8333-333333333333",
+              "wikidata_qid": "Q100000003"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "NOVA2",
+              "ko": "노바"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "cccccccc-0003-4ccc-8ccc-ccccccccccc3",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          }
+        ]
+      },
+      "expected": "PASS",
+      "expected_failed_rules": [],
+      "purpose": "改名不改 artist_id；舊名移入 aliases，names.en 可改。",
+      "reason": "artist_id 仍為 nova，未跟隨改名；舊名 OldName 在 aliases 內；MBID / QID 不變，符合 R-rename 規則。",
+      "title": "改名（虛構團體改名，artist_id 不變）"
+    },
+    {
+      "case_id": "FX-03",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "luna",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "44444444-4444-4444-8444-444444444444",
+              "wikidata_qid": "Q100000004"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "LUNA",
+              "ko": "루나"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "dddddddd-0004-4ddd-8ddd-ddddddddddd4",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          },
+          {
+            "aliases": [],
+            "artist_id": "luna-dup",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "44444444-4444-4444-8444-444444444444",
+              "wikidata_qid": "Q100000005"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "LUNA",
+              "ko": "루나"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "eeeeeeee-0005-4eee-8eee-eeeeeeeeeee5",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-mbid-unique"
+      ],
+      "purpose": "重複 MBID 必須被攔下；合併前不得兩筆同時 active。",
+      "reason": "兩筆 status 皆為 active 卻共用同一 MBID，違反非空 MBID 全域唯一；須走合併流程（見 FX-04），不得直接並存。",
+      "title": "合併未處理：兩筆 active 紀錄共用同一 MBID"
+    },
+    {
+      "case_id": "FX-04",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "luna",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "44444444-4444-4444-8444-444444444444",
+              "wikidata_qid": "Q100000004"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "LUNA",
+              "ko": "루나"
+            },
+            "previous_ids": [],
+            "redirects": [
+              {
+                "merged_at": "2026-12-03",
+                "merged_from": "luna-dup",
+                "redirect_to": "luna"
+              }
+            ],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "dddddddd-0004-4ddd-8ddd-ddddddddddd4",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          },
+          {
+            "aliases": [],
+            "artist_id": "luna-dup",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "LUNA",
+              "ko": "루나"
+            },
+            "previous_ids": [
+              {
+                "change_date": "2026-12-03",
+                "field": "musicbrainz_mbid",
+                "id": "44444444-4444-4444-8444-444444444444",
+                "reason": "merged into luna",
+                "source": "manual review"
+              },
+              {
+                "change_date": "2026-12-03",
+                "field": "wikidata_qid",
+                "id": "Q100000005",
+                "reason": "merged into luna",
+                "source": "manual review"
+              }
+            ],
+            "redirects": [
+              {
+                "merged_at": "2026-12-03",
+                "merged_from": "luna-dup",
+                "redirect_to": "luna"
+              }
+            ],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "merged",
+            "type": "group",
+            "uuid": "eeeeeeee-0005-4eee-8eee-eeeeeeeeeee5",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "PASS",
+      "expected_failed_rules": [],
+      "purpose": "合併後被合併筆不物理刪除，但不得再佔用 MBID；主筆 redirects 記載去向。",
+      "reason": "被合併筆 status=merged 且 MBID／QID 已清空（舊值留檔於 previous_ids），不再與主筆衝突；主筆 redirects 有 merged_from 與 redirect_to 記載。注意：此 PASS 依賴 R06-01 新增的 per-record status 欄位；RES-005 原型無此欄位，合併狀態無法以機器檢查表達，是原型缺口之一。",
+      "title": "合併已處理：被合併筆標 merged、MBID 移入 previous_ids、redirects 指回主筆"
+    },
+    {
+      "case_id": "FX-05",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "some-new-group",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "SOME NEW GROUP",
+              "ko": "썸뉴그룹"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "ffffffff-0006-4fff-8fff-fffffffffff6",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "PASS",
+      "expected_failed_rules": [],
+      "purpose": "外部 ID 雙缺不是錯誤；建檔條件是自有 artist_id + uuid 合法，狀態須為 unverified。",
+      "reason": "MBID 與 QID 皆為 null，但 artist_id / uuid 合法、verification_status 誠實標 unverified；符合『缺外部 ID 仍可建檔』規則（R-empty-external-ids）。若此筆誤標 verified 則應 FAIL（見 R-status-consistency）。",
+      "title": "MBID 與 QID 同時缺失仍可建檔（虛構新出道團體）"
+    },
+    {
+      "case_id": "FX-06",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "bad-uuid-artist",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "BAD UUID",
+              "ko": "배드"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "123e4567-e89b-12d3-a456-426614174000",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-uuid-v4"
+      ],
+      "purpose": "uuid 必須是 UUID v4，不只是 36 字元十六進位格式；RES-005 腳本的正則不檢查版本位，此案可揭露該缺口。",
+      "reason": "uuid 第 3 組為 12d3（版本 1），非 v4（須為 4xxx）；且第 4 組 a456 雖符合 variant，但版本位已失敗。RES-005 validate_artists.py 的 UUID_RE 只檢查十六進位格式，會誤放此案。",
+      "title": "非法 UUID：版本非 v4（第 3 組首字非 4）"
+    },
+    {
+      "case_id": "FX-07",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "star-one",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "STAR ONE",
+              "ko": "스타원"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "12121212-1212-4121-8121-212121212121",
+            "verification_status": "unverified",
+            "verified_at": null
+          },
+          {
+            "aliases": [],
+            "artist_id": "star-two",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "STAR TWO",
+              "ko": "스타투"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "12121212-1212-4121-8121-212121212121",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-uuid-artist-id-1to1",
+        "R-uuid-unique"
+      ],
+      "purpose": "uuid 全域唯一，且須與 artist_id 一一對應；重複即身份混淆。",
+      "reason": "兩個不同 artist_id 共用同一 uuid，違反 uuid 全域唯一與 uuid↔artist_id 一一對應。",
+      "title": "重複 uuid：兩筆不同 artist_id 共用同一 uuid"
+    },
+    {
+      "case_id": "FX-08",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "orphan-member",
+            "date_of_birth": "2000-01-01",
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [
+              "ghost-group"
+            ],
+            "members": [],
+            "names": {
+              "en": "ORPHAN",
+              "ko": "오펀"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "34343434-3434-4343-8343-434343434343",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-assoc-target-exists",
+        "R-assoc-uses-uuid"
+      ],
+      "purpose": "v3 下關聯欄位須填已登錄藝人 uuid；slug 既非 UUID 格式、亦不在登錄表內，兩條規則同時觸發。",
+      "reason": "member_of 含 ghost-group：非 UUID v4 格式（R-assoc-uses-uuid），且不在 artists 的 uuid 值域內（R-assoc-target-exists）。dataset 與 v1 相同，僅 title／purpose／reason 與 expected_failed_rules 改為 v3 文字。",
+      "title": "member_of 填入未登錄的 slug（類型錯誤＋懸空參照）"
+    },
+    {
+      "case_id": "FX-09",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "bad-date",
+            "date_of_birth": "2004-13-40",
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "BAD DATE",
+              "ko": "배드데이트"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "56565656-5656-4565-8565-656565656565",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-date-valid"
+      ],
+      "purpose": "日期須為 YYYY-MM-DD 且為真實日曆日期；正則通過不代表日期合法（如 13 月、2 月 30 日）。",
+      "reason": "2004-13-40 符合 ^\\d{4}-\\d{2}-\\d{2}$ 正則，但 13 月 40 日不是真實日期；須以日曆解析（而非僅正則）驗證。同理 2004/02/03、2004-2-3、空字串亦 FAIL。",
+      "title": "日期格式錯誤：date_of_birth 非 ISO 日曆日期"
+    },
+    {
+      "case_id": "FX-10",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "duo",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [
+              "duo-member"
+            ],
+            "names": {
+              "en": "DUO",
+              "ko": "듀오"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "78787878-7878-4787-8787-878787878787",
+            "verification_status": "unverified",
+            "verified_at": null
+          },
+          {
+            "aliases": [],
+            "artist_id": "duo-member",
+            "date_of_birth": "2002-06-15",
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "DUO MEMBER",
+              "ko": "듀오멤버"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "89898989-8989-4898-8898-989898989898",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-assoc-target-exists",
+        "R-assoc-uses-uuid",
+        "R-members-bidirectional"
+      ],
+      "purpose": "v3 下 members 須填已登錄藝人 uuid；填 slug 同時違反類型規則、目標存在規則，且以 uuid 比對時雙向亦不一致。",
+      "reason": "團體 members 列出 duo-member（slug）：非 UUID（R-assoc-uses-uuid）、不在 uuid 值域內（R-assoc-target-exists）；且以 uuid 比對雙向時，成員 uuid 不在團體 members 內（R-members-bidirectional）。dataset 與 v1 相同，僅文字與預期規則改為 v3。",
+      "title": "members 填 slug 且與 member_of 不一致（v3：三重違規）"
+    },
+    {
+      "case_id": "FX-11",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "crew",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [
+              "78787878-7878-4787-8787-878787878787"
+            ],
+            "names": {
+              "en": "CREW",
+              "ko": "크루"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "13131313-1313-4131-8131-313131313131",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-assoc-target-exists"
+      ],
+      "purpose": "v3 下關聯欄位須填 uuid；但該 uuid 必須是已登錄藝人的 uuid，未登錄即懸空參照，須攔下。本案改寫自 v2 FX-11：dataset 不變（members 內仍為 78787878-7878-4787-8787-878787878787），語義由「誤用 uuid」改為「uuid 未登錄」。",
+      "reason": "members 內的 uuid（78787878-7878-4787-8787-878787878787）格式為合法 UUID v4，故不觸發 R-assoc-uses-uuid；但該 dataset 唯一登錄藝人的 uuid 為 13131313-...，該值不在登錄表內，故觸發 R-assoc-target-exists（懸空參照）。verdict FAIL 保留，理由由 v2 的「類型錯誤」改為 v3 的「目標不存在」。見 RES-007 報告 A-3、R07-04 §2.2。",
+      "title": "members 內 uuid 未登錄（懸空參照）"
+    },
+    {
+      "case_id": "FX-12",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "crew",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "99999999-9999-4999-8999-999999999999",
+              "wikidata_qid": "Q100000009"
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "CREW",
+              "ko": "크루"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "13131313-1313-4131-8131-313131313131",
+            "verification_status": "verified",
+            "verified_at": "2026-12-03"
+          }
+        ],
+        "events": [
+          {
+            "artist_ids": [
+              "99999999-9999-4999-8999-999999999999"
+            ],
+            "event_id": "evt-fx12-001",
+            "title": "虛構行程"
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-event-artist-ids-uses-uuid"
+      ],
+      "purpose": "行程的 artist_ids 亦一律填已登錄藝人 uuid；MBID／QID／slug 皆不得作行程關聯值。",
+      "reason": "events[0].artist_ids 填入 MBID（99999999-9999-4999-8999-999999999999）：外形雖為 UUID v4，但不是已登錄藝人的 uuid，故觸發 R-event-artist-ids-uses-uuid。UUID 形狀正確 ≠ 身份正確，須以登錄表比對。dataset 與 v1 相同，僅文字與預期規則改為 v3。",
+      "title": "Event.artist_ids 誤用 MBID 而非藝人 uuid"
+    },
+    {
+      "case_id": "FX-13",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "loop-group",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "LOOP",
+              "ko": "루프"
+            },
+            "previous_ids": [],
+            "redirects": [
+              {
+                "merged_at": "2026-12-03",
+                "merged_from": "loop-group",
+                "redirect_to": "loop-group"
+              }
+            ],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "merged",
+            "type": "group",
+            "uuid": "15151515-1515-4151-8151-515151515151",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-merge",
+        "R-merge-previous-ids-complete",
+        "R-redirect-chain-terminates",
+        "R-redirect-no-self-loop"
+      ],
+      "purpose": "redirects 的 merged_from / redirect_to 不得指向自己；重定向鏈不得成環。",
+      "reason": "merged_from 與 redirect_to 皆為自身 loop-group，自我重定向無意義且會造成查詢迴圈；合法的重定向必須指向另一筆現存 active 紀錄。",
+      "title": "redirects 自我指向（重定向迴圈）"
+    },
+    {
+      "case_id": "FX-14",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "empty-string",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": "",
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [],
+            "names": {
+              "en": "EMPTY",
+              "ko": "엠프티"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "17171717-1717-4171-8171-717171717171",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-mbid-format",
+        "R-no-empty-string"
+      ],
+      "purpose": "不確定資料一律用 null，不得用空字串假裝有值；空字串會讓『缺失』與『有值』無法區分。",
+      "reason": "musicbrainz_mbid 為空字串 ''，不是 null 也不是合法 MBID；RES-005 腳本已有此檢查（external_id_not_empty_string），本夾具保留作回歸案例。",
+      "title": "外部 ID 用空字串而非 null"
+    },
+    {
+      "case_id": "FX-15",
+      "title": "關聯欄位填入 artist_id slug 即 FAIL（v3：關聯須填 uuid）",
+      "purpose": "v3 下 members／member_of 一律填已登錄藝人 uuid；slug 是映射層，不得作關聯值。本案與 FX-11 成對：FX-11 是「uuid 格式正確但未登錄」，FX-15 是「值已登錄但用了 slug」——兩種錯誤以不同規則區分。",
+      "reason": "團體 members 列出 trio-member（slug）：非 UUID v4 格式（R-assoc-uses-uuid），且不在 uuid 值域內（R-assoc-target-exists）；以 uuid 比對雙向時，成員 uuid 亦不在團體 members 內（R-members-bidirectional）。三條規則指向同一缺陷的不同面向。",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "trio",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [
+              "trio-member"
+            ],
+            "names": {
+              "en": "TRIO",
+              "ko": "트리오"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "20202020-2020-4202-8202-020202020202",
+            "verification_status": "unverified",
+            "verified_at": null
+          },
+          {
+            "aliases": [],
+            "artist_id": "trio-member",
+            "date_of_birth": "2001-01-01",
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [
+              "20202020-2020-4202-8202-020202020202"
+            ],
+            "members": [],
+            "names": {
+              "en": "TRIO MEMBER",
+              "ko": "트리오멤버"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "21212121-2121-4212-8212-121212121212",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "FAIL",
+      "expected_failed_rules": [
+        "R-assoc-target-exists",
+        "R-assoc-uses-uuid",
+        "R-members-bidirectional"
+      ]
+    },
+    {
+      "case_id": "FX-16",
+      "title": "關聯欄位填入已登錄的 uuid 且雙向一致（v3 正確寫法）",
+      "purpose": "v3 正確寫法的正向對照：members 填成員 uuid、member_of 填團體 uuid，雙向一致即 PASS。與 FX-11／FX-15 成對，證明 uuid 為 v3 的正確關聯值、且「已登錄」是關鍵——格式正確＋已登錄＋雙向一致，三者缺一即 FAIL。",
+      "reason": "團體 members 列出成員 uuid（23232323-...），成員 member_of 指回團體 uuid（22222222-...）；兩值皆為合法 UUID v4、皆在登錄表內、雙向一致，不觸發任何規則。",
+      "dataset": {
+        "artists": [
+          {
+            "aliases": [],
+            "artist_id": "quartet",
+            "date_of_birth": null,
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [],
+            "members": [
+              "23232323-2323-4232-8232-323232323232"
+            ],
+            "names": {
+              "en": "QUARTET",
+              "ko": "쿼텟"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "group",
+            "uuid": "22222222-2222-4222-8222-222222222222",
+            "verification_status": "unverified",
+            "verified_at": null
+          },
+          {
+            "aliases": [],
+            "artist_id": "quartet-member",
+            "date_of_birth": "2000-05-05",
+            "external_ids": {
+              "musicbrainz_mbid": null,
+              "wikidata_qid": null
+            },
+            "member_of": [
+              "22222222-2222-4222-8222-222222222222"
+            ],
+            "members": [],
+            "names": {
+              "en": "QUARTET MEMBER",
+              "ko": "쿼텟멤버"
+            },
+            "previous_ids": [],
+            "redirects": [],
+            "sources": [
+              "https://example.invalid/fixture-source"
+            ],
+            "status": "active",
+            "type": "person",
+            "uuid": "23232323-2323-4232-8232-323232323232",
+            "verification_status": "unverified",
+            "verified_at": null
+          }
+        ]
+      },
+      "expected": "PASS",
+      "expected_failed_rules": []
+    }
+  ]
+}
