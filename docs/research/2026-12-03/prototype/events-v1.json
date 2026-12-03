@@ -1,0 +1,790 @@
+{
+  "schema_version": "res-007-r07-events-1",
+  "task_id": "CHASING-RES-007-A",
+  "based_on": "CHASING-RES-006-R06-05（Event Registry 設計）＋ UI-DATA-CONTRACT.md §2",
+  "research_date": "2026-12-04",
+  "status": "RESEARCHED / PENDING REVIEW",
+  "branch": "research/data-sources",
+  "baseline_commit": "868162299feda772205f27cf99b6023d06241bda",
+  "benchmark_commit": "c39e861b9d6b555f653cf67d61e9cf6e1e8b474e",
+  "scope": "Event Registry 隔離原型：14 筆原型示例事件，全部標註為原型資料、非正式事件。僅供研究與驗證腳本測試；未修改正式 data/events.json、正式採集器、Actions、前端、正式資料庫。",
+  "association_rule": "Event.artist_ids 一律填藝人 uuid（v3 永久關聯鍵）；event 自身身份為 uuid（永久關聯鍵）＋ event_id（evt-<slug>，人類可讀映射層）；source_record_ids 為 <source_id>:<來源原生 id>，多對多映射；legacy_event_ids 只作舊 id 對照，不得作關聯值。",
+  "prototype_warning": "本檔全部 14 筆皆為原型示例資料，非正式事件、非已驗證真實行程；來源編號沿用 R06-05 示例編號，source_url 一律為 example.invalid 佔位符；不得直接寫入正式 data/events.json。",
+  "events": [
+    {
+      "uuid": "7546a195-e53f-48db-8fe1-c4866ce0f876",
+      "event_id": "evt-ive-m-countdown-20261204",
+      "title": "M Countdown",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-calendar:987",
+        "berriz-notice:12345"
+      ],
+      "announced_time_raw": "18:00 KST",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-04T09:00:00Z",
+      "date": "2026-12-04",
+      "date_precision": "exact",
+      "time": "18:00 KST",
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "打歌舞台",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-calendar:987"
+        },
+        {
+          "at": "2026-12-03T10:00:00Z",
+          "change": "linked",
+          "source_record_id": "berriz-notice:12345",
+          "note": "同一活動，公告補充了售票資訊"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": "evt-ive-m-countdown-20261204-dup",
+      "merged_from_uuid": "ef60d24d-e49d-4215-8aa2-3259711e325e",
+      "redirects": [
+        {
+          "merged_from": "evt-ive-m-countdown-20261204-dup",
+          "merged_from_uuid": "ef60d24d-e49d-4215-8aa2-3259711e325e",
+          "redirect_to": "evt-ive-m-countdown-20261204",
+          "redirect_to_uuid": "7546a195-e53f-48db-8fe1-c4866ce0f876",
+          "merged_at": "2026-12-03"
+        }
+      ],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 合併案例：同一 event_id 下掛兩個 source_record_id。"
+    },
+    {
+      "uuid": "ab6fa3e6-550d-49e1-b3c1-a0dc702676f8",
+      "event_id": "evt-ive-concert-seoul-20261206-matinee",
+      "title": "IVE 演唱會首爾場（午場）",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "starship-notice:701-matinee"
+      ],
+      "announced_time_raw": "14:00 KST",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-06T05:00:00Z",
+      "date": "2026-12-06",
+      "date_precision": "exact",
+      "time": "14:00 KST",
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "演唱會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "starship-notice:701-matinee"
+        }
+      ],
+      "split_from": null,
+      "tour_id": "tour-prototype-ive-seoul-202612",
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 同日多場次案例：午場／晚場分筆，tour_id 相同；session 欄位用於去重鍵區分，不得合併為一筆。",
+      "session": "matinee"
+    },
+    {
+      "uuid": "a648d7b9-8abf-47ca-ad01-d98b744208c1",
+      "event_id": "evt-ive-concert-seoul-20261206-evening",
+      "title": "IVE 演唱會首爾場（晚場）",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "starship-notice:701-evening"
+      ],
+      "announced_time_raw": "19:00 KST",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-06T10:00:00Z",
+      "date": "2026-12-06",
+      "date_precision": "exact",
+      "time": "19:00 KST",
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "演唱會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "starship-notice:701-evening"
+        }
+      ],
+      "split_from": null,
+      "tour_id": "tour-prototype-ive-seoul-202612",
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 同日多場次案例：午場／晚場分筆，tour_id 相同；session 欄位用於去重鍵區分，不得合併為一筆。",
+      "session": "evening"
+    },
+    {
+      "uuid": "8805cf00-a765-49ba-b58b-69ac5a87edb1",
+      "event_id": "evt-ive-concert-seoul-20261219",
+      "title": "IVE 演唱會首爾場",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "starship-notice:777"
+      ],
+      "announced_time_raw": "19:00 KST",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-19T10:00:00Z",
+      "date": "2026-12-19",
+      "date_precision": "exact",
+      "time": "19:00 KST",
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "演唱會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "starship-notice:777",
+          "note": "split from starship-notice:777"
+        }
+      ],
+      "split_from": {
+        "source_record_id": "starship-notice:777",
+        "note": "一則公告含兩活動，按日期拆分；兩筆共享同一 source_record_id。"
+      },
+      "tour_id": "tour-prototype-ive-seoul-202612",
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 拆分案例之一。"
+    },
+    {
+      "uuid": "c5a80f61-59dc-432f-858f-40f9362946a7",
+      "event_id": "evt-ive-fansign-seoul-20261220",
+      "title": "IVE 簽售會",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "starship-notice:777"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-20",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "簽售會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "starship-notice:777",
+          "note": "split from starship-notice:777"
+        }
+      ],
+      "split_from": {
+        "source_record_id": "starship-notice:777",
+        "note": "一則公告含兩活動，按日期拆分；兩筆共享同一 source_record_id。"
+      },
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 拆分案例之二；時間未公布，date_precision=date_only，starts_at_utc 為 null，不得假裝有時間。"
+    },
+    {
+      "uuid": "e7229a30-96a4-4f28-81e4-a658629de284",
+      "event_id": "evt-ive-fan-concert-20261213",
+      "title": "IVE Fan Concert",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12399"
+      ],
+      "announced_time_raw": "19:00 KST",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-13T10:00:00Z",
+      "date": "2026-12-13",
+      "date_precision": "exact",
+      "time": "19:00 KST",
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "演唱會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-01T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12399",
+          "note": "原定 2026-12-06"
+        },
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "postponed",
+          "source_record_id": "berriz-notice:12399",
+          "old_date": "2026-12-06",
+          "new_date": "2026-12-13"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 延期案例：event_id 不變，舊日期保留在 history，不刪除。"
+    },
+    {
+      "uuid": "31e9a761-6758-40d5-8669-8b7b8ca0b8bb",
+      "event_id": "evt-ive-showcase-20261208",
+      "title": "IVE Showcase",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12410"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-08",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "見面會",
+      "platform": null,
+      "status": "cancelled",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-02T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12410"
+        },
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "cancelled",
+          "source_record_id": "berriz-notice:12410",
+          "note": "官方公告取消"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 取消案例：status=cancelled，不刪除，前端顯示「已取消」。"
+    },
+    {
+      "uuid": "25bd7179-971f-433d-97d6-eb2533e215c1",
+      "event_id": "evt-ive-fansign-ktown4u-20261209",
+      "title": "IVE 簽售會",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12420-ktown4u"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-09",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "簽售會",
+      "platform": "Ktown4u",
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12420-ktown4u"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 平台不同簽售案例：平台不同即不同活動，不得合併。"
+    },
+    {
+      "uuid": "ed6c6ae8-208a-403a-839a-c86475a476bb",
+      "event_id": "evt-ive-fansign-yes24-20261209",
+      "title": "IVE 簽售會",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12420-yes24"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-09",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "簽售會",
+      "platform": "YES24",
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12420-yes24"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 平台不同簽售案例：平台不同即不同活動，不得合併。"
+    },
+    {
+      "uuid": "ef60d24d-e49d-4215-8aa2-3259711e325e",
+      "event_id": "evt-ive-m-countdown-20261204-dup",
+      "title": "M Countdown",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-04",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "打歌舞台",
+      "platform": null,
+      "status": "merged",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "unverified",
+      "history": [
+        {
+          "at": "2026-12-03T08:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-calendar:555"
+        },
+        {
+          "at": "2026-12-03T11:00:00Z",
+          "change": "merged",
+          "source_record_id": "berriz-calendar:555",
+          "note": "與 evt-ive-m-countdown-20261204 為同一活動，來源已移交主筆"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": "evt-ive-m-countdown-20261204-dup",
+      "merged_from_uuid": "ef60d24d-e49d-4215-8aa2-3259711e325e",
+      "redirects": [
+        {
+          "merged_from": "evt-ive-m-countdown-20261204-dup",
+          "merged_from_uuid": "ef60d24d-e49d-4215-8aa2-3259711e325e",
+          "redirect_to": "evt-ive-m-countdown-20261204",
+          "redirect_to_uuid": "7546a195-e53f-48db-8fe1-c4866ce0f876",
+          "merged_at": "2026-12-03"
+        }
+      ],
+      "legacy_event_ids": [
+        "auto-berriz-cal-555"
+      ],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §1.4 活動合併案例：被合併筆 status=merged、uuid 保留、source_record_ids 已移交主筆（本筆為空），舊自動 id 留 legacy_event_ids。"
+    },
+    {
+      "uuid": "5547b2a6-c7e8-4d25-9c88-e1c7beb6499e",
+      "event_id": "evt-ive-gda-20270110",
+      "title": "金唱片大獎",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12500"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2027-01-10",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "頒獎禮",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12500"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 跨年撞 id 案例：人工 id ive-gda-0110 已對應 2026 年同活動（不在本原型檔內），本筆拒絕沿用，event_id 含年份；legacy_event_ids 不寫入 ive-gda-0110，以免與 2026 年筆衝突。"
+    },
+    {
+      "uuid": "ea70abc9-526f-4e0c-9741-c12e3dd353f0",
+      "event_id": "evt-ive-aaa-20261206",
+      "title": "AAA 頒獎禮",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12510"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-06",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "頒獎禮",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12510"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 團體＋成員同場案例：團體活動關聯 [ive]，成員個人主持另立一筆（下一筆），兩筆分開，不互相推導。"
+    },
+    {
+      "uuid": "f1547011-ed68-49db-8f05-ee8601fe8934",
+      "event_id": "evt-anyujin-mc-20261206",
+      "title": "安俞真主持",
+      "previous_titles": [],
+      "artist_ids": [
+        "aedcfac7-7016-4e6b-a1f3-67cdd6784bba"
+      ],
+      "source_record_ids": [
+        "berriz-notice:12511"
+      ],
+      "announced_time_raw": "未公布",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": null,
+      "date": "2026-12-06",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": false,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "主持",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "partial",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-notice:12511"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 團體＋成員同場案例：個人活動關聯 [anyujin uuid]，與團體筆分開。多藝人同台（IVE＋aespa）案例未收入：aespa 尚未註冊、無已驗證 uuid，不得編造 uuid 填入，見 R07-01 §6。"
+    },
+    {
+      "uuid": "e978f7fe-15fa-4665-a6df-0bc6ac557b20",
+      "event_id": "evt-ive-fansign-20261214",
+      "title": "IVE 簽售會",
+      "previous_titles": [],
+      "artist_ids": [
+        "6a5d3421-d604-446d-9d8b-e2d5de08166a"
+      ],
+      "source_record_ids": [
+        "berriz-calendar:1001",
+        "berriz-notice:12520"
+      ],
+      "announced_time_raw": "未公布（Berriz 日曆全日程條目，原值 15:00Z）",
+      "timezone_iana": "Asia/Seoul",
+      "starts_at_utc": "2026-12-13T15:00:00Z",
+      "date": "2026-12-14",
+      "date_precision": "date_only",
+      "time": null,
+      "is_all_day": true,
+      "venue_id": null,
+      "city": "首爾",
+      "location": "待確認",
+      "scope": "韓國",
+      "category": "Kpop",
+      "type": "簽售會",
+      "platform": null,
+      "status": "active",
+      "tags": [
+        "原型資料",
+        "待核實"
+      ],
+      "ticket_url": null,
+      "source_url": "https://example.invalid/prototype-event-source",
+      "first_seen_at": "2026-12-03T10:00:00Z",
+      "verification_status": "pending_review",
+      "history": [
+        {
+          "at": "2026-12-03T09:00:00Z",
+          "change": "created",
+          "source_record_id": "berriz-calendar:1001",
+          "note": "全日程條目：startDate 15:00Z，KST 日期 = UTC 日期 + 1 天"
+        },
+        {
+          "at": "2026-12-03T10:00:00Z",
+          "change": "linked",
+          "source_record_id": "berriz-notice:12520",
+          "note": "來源衝突：日曆場館為首爾，公告場館為待確認；不自動合併，進 pending_review"
+        }
+      ],
+      "split_from": null,
+      "tour_id": null,
+      "parent_event_id": null,
+      "merged_from": null,
+      "merged_from_uuid": null,
+      "redirects": [],
+      "legacy_event_ids": [],
+      "prototype_note": "原型示例資料，非正式事件、非已驗證真實行程。",
+      "notes": "R06-05 §2 待核實案例＋Berriz 全日程換算：is_all_day=true 時 starts_at_utc 固定 15:00Z，真實 KST 日期 = UTC 日期 + 1 天（12/13→12/14）；場館衝突未解決前 verification_status=pending_review。"
+    }
+  ]
+}
