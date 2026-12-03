@@ -23,6 +23,7 @@ insert into public.posts (id, author_id, kind, star_id, title, body, status) val
 
 -- 管理員（service_role）先發布 P1..P5；P6、P7 保持 pending
 -- （F-02：聯絡申請只能針對已發布帖子提出，對話須在發布後建立）
+-- F-14-PAIR 情境鍵見 02c-pair-context.sql（僅 B07 庫；對照庫無 event_id 欄位）。
 \c chasing_test service_role
 update public.posts set status = 'published' where id in
   ('aaaaaaaa-0001-4000-8000-000000000001','aaaaaaaa-0002-4000-8000-000000000002',

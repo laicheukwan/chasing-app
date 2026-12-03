@@ -139,15 +139,20 @@ exception when others then
   insert into public.test_results values ('R-11','FAIL','意外錯誤：'||sqlerrm);
 end $$;
 
--- ---------- 對話守衛：C6（P4 上 B→A 的新申請；P4 已發布、作者 A，
--- C4 已關閉故同一（帖子、申請人）可再申請） ----------
+-- ---------- 對話守衛：C6（P3 上 C→A 的新申請；P3 已發布、作者 A，
+-- C 在 P3 上尚無對話）
+-- F-14-PAIR（0013）：C6 原為 B→A 在 P4；C4（B→A 在 P4、accepted→closed）
+-- 同日已佔用該情境當日額度（closed 仍計），tester 同日再建即被情境守衛
+-- [F14_CTX_DAILY] 擋下，段落無法起手。改為 C→A 在 P3：P3 情境無既有
+-- 同對對話，情境守衛放行；斷言本意（申請人自接被拒、帖主接受成功、
+-- 非參與者讀／改皆 0 列）不變，只換身份（發起人 C、非參與者 B）。
 do $$
 declare v text; n int;
 begin
-  perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+  perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
   insert into public.conversations (id, post_id, initiator_id, owner_id, status)
-  values ('bbbbbbbb-0006-4000-8000-000000000006', 'aaaaaaaa-0004-4000-8000-000000000004',
-          '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
+  values ('bbbbbbbb-0006-4000-8000-000000000006', 'aaaaaaaa-0003-4000-8000-000000000003',
+          '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'pending');
   -- R-15：申請人自己接受，應被拒
   begin
     update public.conversations set status = 'accepted' where id = 'bbbbbbbb-0006-4000-8000-000000000006';
@@ -161,8 +166,8 @@ begin
   select status into v from public.conversations where id = 'bbbbbbbb-0006-4000-8000-000000000006';
   if v = 'accepted' then insert into public.test_results values ('R-16','PASS','帖主接受成功');
   else insert into public.test_results values ('R-16','FAIL','帖主接受後狀態為 '||v); end if;
-  -- R-18：非參與者 C 讀不到
-  perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
+  -- R-18：非參與者 B 讀不到
+  perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   perform set_config('app.is_admin', 'false', false);
   select count(*) into n from public.conversations where id = 'bbbbbbbb-0006-4000-8000-000000000006';
   if n = 0 then insert into public.test_results values ('R-18','PASS','非參與者讀不到對話');
@@ -177,14 +182,17 @@ exception when others then
 end $$;
 
 -- ---------- M1：直接寫入 accepted 對話（已修復：S2 應明確拒絕；舊靜默降級已移除） ----------
+-- F-14-PAIR（0013）：原為 A→B 在 P4；C4 同日已佔用該情境當日額度，情境守衛
+-- 會先於狀態守衛擋下，M1 的狀態守衛覆蓋即消失。改為 C→A 在 P1：P1 情境無
+-- 既有（C,A）對話，情境守衛放行、狀態守衛拒絕，保留 M1 覆蓋。
 do $$
 declare v text; t timestamptz;
 begin
-  perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
+  perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
   begin
     insert into public.conversations (id, post_id, initiator_id, owner_id, status, contact_revealed_at)
-    values ('bbbbbbbb-0007-4000-8000-000000000007', 'aaaaaaaa-0004-4000-8000-000000000004',
-            '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'accepted', now());
+    values ('bbbbbbbb-0007-4000-8000-000000000007', 'aaaaaaaa-0001-4000-8000-000000000001',
+            '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 'accepted', now());
     select status, contact_revealed_at into v, t from public.conversations where id = 'bbbbbbbb-0007-4000-8000-000000000007';
     if v = 'accepted' then
       insert into public.test_results values ('R-20','FAIL','M1 屬實：直接寫入 accepted 成功，contact_revealed_at='||coalesce(t::text,'NULL'));
@@ -389,53 +397,102 @@ exception when others then
 end $$;
 
 -- ---------- 評價 ----------
+-- F-09 暫停期（0013＋00b 鏡像）：tester 的 reviews INSERT 已被收回，本段
+-- 全部改為暫停期否定測試——寫入須在權限層被拒（42501，訊息含 permission
+-- denied），且無列寫入。原預期的覆蓋移交見各項註解（02 §7.1～7.3）。
 do $$
+declare n int;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   perform set_config('app.is_admin', 'false', false);
-  -- R-50：A 評價 B（C4 已關閉且曾接受），應成功
+  -- R-50：A 評價 B（C4 已關閉且曾接受）——暫停期否定測試。
+  -- 覆蓋移交：原預期「合法評價可寫入」移交 V0.4 驗收；本測試現驗證
+  -- 「連合法評價也被權限層拒絕」，即暫停本身的驗收。
   begin
     insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
     values ('bbbbbbbb-0004-4000-8000-000000000004', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 5, '準時面交');
-    insert into public.test_results values ('R-50','PASS','A 評價 B（已完成對話）成功');
+    insert into public.test_results values ('R-50','FAIL','暫停期間合法評價竟寫入成功');
   exception when others then
-    insert into public.test_results values ('R-50','FAIL','評價被拒：'||sqlerrm);
+    if sqlerrm not like '%permission denied%' then
+      insert into public.test_results values ('R-50','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+    else
+      select count(*) into n from public.reviews
+      where conversation_id = 'bbbbbbbb-0004-4000-8000-000000000004'
+        and reviewer_id = '11111111-1111-1111-1111-111111111111';
+      if n = 0 then insert into public.test_results values ('R-50','PASS','暫停期間合法評價被權限拒絕（42501），未寫入');
+      else insert into public.test_results values ('R-50','FAIL','拒絕後仍寫入 '||n||' 列'); end if;
+    end if;
   end;
-  -- R-51：重複評價同一對話，應被唯一約束拒絕
+  -- R-51：重複評價同一對話——暫停期改寫：第一筆即被權限拒絕（無第一筆，
+  -- 「重複」前提不成立）；唯一約束的覆蓋移交新增的 R-51-SR（10 號檔，
+  -- service_role 對照）。
   begin
     insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars)
     values ('bbbbbbbb-0004-4000-8000-000000000004', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 4);
-    insert into public.test_results values ('R-51','FAIL','重複評價竟成功');
+    insert into public.test_results values ('R-51','FAIL','暫停期間重複評價竟寫入成功');
   exception when others then
-    insert into public.test_results values ('R-51','PASS','重複評價被拒：'||left(sqlerrm, 60));
+    if sqlerrm not like '%permission denied%' then
+      insert into public.test_results values ('R-51','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+    else
+      select count(*) into n from public.reviews
+      where conversation_id = 'bbbbbbbb-0004-4000-8000-000000000004'
+        and reviewer_id = '11111111-1111-1111-1111-111111111111';
+      if n = 0 then insert into public.test_results values ('R-51','PASS','第一筆評價即被權限拒絕（42501），未寫入；唯一約束覆蓋由 R-51-SR 承接');
+      else insert into public.test_results values ('R-51','FAIL','拒絕後仍寫入 '||n||' 列'); end if;
+    end if;
   end;
-  -- R-52：A 評價 B（C5 declined→closed，從未接受）——F-09 收緊後應被拒
-  --（2026-12-02 階段 B 合併更新：舊預期「現行政策允許」已失效；S5 已知寬鬆已由
-  -- was_accepted 守衛關閉，未接受的對話不得評價）
+  -- R-52：A 評價 B（C5 declined→closed，從未接受）——仍被拒，拒絕層級改為
+  -- 權限層（原註解「F-09：was_accepted 守衛」已過時）。was_accepted 防線的
+  -- 覆蓋由 B07-09c／09d 承接，拒絕層級回到 RLS 的驗證由 V0.4 驗收承接。
   begin
     insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars)
     values ('bbbbbbbb-0005-4000-8000-000000000005', '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 1);
     insert into public.test_results values ('R-52','FAIL','C5（declined→closed、從未接受）評價竟成功');
   exception when others then
-    insert into public.test_results values ('R-52','PASS','C5 未接受對話的評價被拒（F-09：was_accepted 守衛）：'||left(sqlerrm, 60));
+    if sqlerrm not like '%permission denied%' then
+      insert into public.test_results values ('R-52','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+    else
+      select count(*) into n from public.reviews
+      where conversation_id = 'bbbbbbbb-0005-4000-8000-000000000005'
+        and reviewer_id = '11111111-1111-1111-1111-111111111111';
+      if n = 0 then insert into public.test_results values ('R-52','PASS','C5 未接受對話的評價被權限層拒絕（42501），未寫入');
+      else insert into public.test_results values ('R-52','FAIL','拒絕後仍寫入 '||n||' 列'); end if;
+    end if;
   end;
-  -- R-53：B 評價 A（C4），應成功
+  -- R-53：B 評價 A（C4）——暫停期否定測試。覆蓋移交同 R-50。
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   begin
     insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars)
     values ('bbbbbbbb-0004-4000-8000-000000000004', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5);
-    insert into public.test_results values ('R-53','PASS','B 評價 A 成功');
+    insert into public.test_results values ('R-53','FAIL','暫停期間合法評價竟寫入成功');
   exception when others then
-    insert into public.test_results values ('R-53','FAIL','B 評價被拒：'||sqlerrm);
+    if sqlerrm not like '%permission denied%' then
+      insert into public.test_results values ('R-53','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+    else
+      select count(*) into n from public.reviews
+      where conversation_id = 'bbbbbbbb-0004-4000-8000-000000000004'
+        and reviewer_id = '22222222-2222-2222-2222-222222222222';
+      if n = 0 then insert into public.test_results values ('R-53','PASS','暫停期間合法評價被權限拒絕（42501），未寫入');
+      else insert into public.test_results values ('R-53','FAIL','拒絕後仍寫入 '||n||' 列'); end if;
+    end if;
   end;
-  -- R-54：非參與者 C 評價 C4，應被拒
+  -- R-54：非參與者 C 評價 C4——仍被拒，拒絕層級改為權限層。非參與者拒絕的
+  -- RLS 層覆蓋由 V0.4 驗收承接（恢復後須再驗拒絕回到 RLS）。
   perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
   begin
     insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars)
     values ('bbbbbbbb-0004-4000-8000-000000000004', '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 1);
     insert into public.test_results values ('R-54','FAIL','非參與者竟能評價');
   exception when others then
-    insert into public.test_results values ('R-54','PASS','非參與者評價被拒：'||left(sqlerrm, 60));
+    if sqlerrm not like '%permission denied%' then
+      insert into public.test_results values ('R-54','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+    else
+      select count(*) into n from public.reviews
+      where conversation_id = 'bbbbbbbb-0004-4000-8000-000000000004'
+        and reviewer_id = '33333333-3333-3333-3333-333333333333';
+      if n = 0 then insert into public.test_results values ('R-54','PASS','非參與者評價被權限層拒絕（42501），未寫入');
+      else insert into public.test_results values ('R-54','FAIL','拒絕後仍寫入 '||n||' 列'); end if;
+    end if;
   end;
 exception when others then
   insert into public.test_results values ('R-50','FAIL','意外錯誤：'||sqlerrm);
@@ -551,26 +608,36 @@ exception when others then
 end $$;
 
 -- ---------- R-47：S6——declined 未關閉時擋住重新申請 ----------
+-- F-14-PAIR（0013）：C8 原由 tester 同日建立；C5（B→A 在 P5、declined→closed）
+-- 同日已佔用該情境當日額度（closed 仍計），tester 同日再建即被情境守衛
+-- [F14_CTX_DAILY] 擋下，段落無法起手。改為 service_role 以昨日日期建立 C8
+--（夾具回填，情境鍵由守衛派生為 P5 的情境鍵；service_role 建立寫入 1 列
+-- audit_log，位置在 R-35 之後，不影響其精確計數），再由 A 拒絕（不關閉）。
+-- 重申請改為正確的 B→A（原寫 initiator=A／owner=B，owner 非作者、本就被
+-- F-02 擋下，通過原因與 S6 無關）：現由情境日計數擋下（C5 當日 closed 仍計），
+-- 唯一索引退為縱深防禦；S6 跨日覆蓋（declined 未關閉、次日重申請由唯一索引
+-- 擋下）另見新增 B07-14s。
+\c chasing_test service_role
+insert into public.conversations (id, post_id, initiator_id, owner_id, status, created_at)
+values ('bbbbbbbb-0008-4000-8000-000000000008', 'aaaaaaaa-0005-4000-8000-000000000005',
+        '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending', now() - interval '1 day');
+\c chasing_test tester
 do $$
 begin
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   perform set_config('app.is_admin', 'false', false);
-  -- C8：P5 上再申請（C5 已 closed，可申請；申請人 B、帖主 A）
-  insert into public.conversations (id, post_id, initiator_id, owner_id, status)
-  values ('bbbbbbbb-0008-4000-8000-000000000008', 'aaaaaaaa-0005-4000-8000-000000000005',
-          '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
   -- A 拒絕 C8（不關閉）
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   update public.conversations set status = 'declined' where id = 'bbbbbbbb-0008-4000-8000-000000000008';
-  -- B 再申請同一帖子，應被唯一索引擋下
+  -- B 再申請同一帖子，應被擋下
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   begin
     insert into public.conversations (post_id, initiator_id, owner_id, status)
     values ('aaaaaaaa-0005-4000-8000-000000000005',
-            '11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'pending');
+            '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
     insert into public.test_results values ('R-47','FAIL','被拒後竟能立即重新申請');
   exception when others then
-    insert into public.test_results values ('R-47','PASS','被拒未關閉時重申請被擋（S6 已知行為：建議改為僅 pending／accepted 擋，或文件寫明須先關閉）：'||left(sqlerrm, 60));
+    insert into public.test_results values ('R-47','PASS','被拒未關閉時重申請被擋（情境日計數：C5 當日 closed 仍計；唯一索引為縱深防禦）：'||left(sqlerrm, 60));
   end;
 exception when others then
   insert into public.test_results values ('R-47','FAIL','意外錯誤：'||sqlerrm);

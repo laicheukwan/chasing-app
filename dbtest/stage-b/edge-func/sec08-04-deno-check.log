@@ -1,0 +1,5 @@
+SEC08-04 CORS 實作 deno check
+指令：deno check supabase/functions/delete-account/index.ts
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+---
+check exit: 0

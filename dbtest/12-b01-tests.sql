@@ -157,7 +157,12 @@ begin
     fails := fails || 'r3 雙側假名不正確；';
   end if;
   -- account_deleted：目標為假名、無原始 UUID；刪除流程本身仍可追溯
-  select * into r from public.audit_log where action = 'account_deleted' and target_pseudonym = v_expected;
+  -- 探針須唯一限定本次呼叫寫入的列：anonymize_user 步驟 (9) 寫入的本筆
+  -- actor_id 為 NULL（行為人即被刪帳號 E，假名化後為空）；14 號套件
+  -- 先執行時留存的 B04 夾具列雖經目標側假名化、target_pseudonym 亦為
+  -- E 的假名，但其行為人為合法第三方 A，actor_id 非 NULL，故加
+  -- actor_id is null 可排除夾具列，只取本次刪除留痕的列。
+  select * into r from public.audit_log where action = 'account_deleted' and target_pseudonym = v_expected and actor_id is null;
   if r is null then fails := fails || '找不到 E 的 account_deleted 假名紀錄；';
   elsif r.target_id is not null or r.actor_id is not null or r.target_type <> 'user' then
     fails := fails || 'account_deleted 紀錄仍含原始 UUID 連結；';

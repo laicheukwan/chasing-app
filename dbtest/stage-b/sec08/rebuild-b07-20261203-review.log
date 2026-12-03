@@ -1,0 +1,2295 @@
+== PostgreSQL 版本：psql (PostgreSQL) 17.12 (Ubuntu 17.12-1.pgdg24.04+1)／pg_dump (PostgreSQL) 17.12 (Ubuntu 17.12-1.pgdg24.04+1)
+== 叢集已存在：/var/lib/postgresql/testdata（PG 17）
+== 叢集已在執行中
+== 伺服器：PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg24.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+DO
+== 角色就緒：tester／service_role／anon／authenticated
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+== 資料庫 chasing_test_b07 與 chasing_test_b07_ctrl 已重建（owner：service_role）
+== migration 複本就緒（B07：/tmp/b07/mig-b07；對照：/tmp/b07/mig-ctrl，0001／0003／0004 為正本）
+== B07 版 0001／0003／0004 hash：9d8d3937473e990558916892ce2ee294de8f7007 784fb423bb1f98daae7a88ca9ba25fced581be4f 962eb1b820d31bdc71eb12b6d1bc19357d529a86 
+== 對照版 0001／0003／0004 hash：9d8d3937473e990558916892ce2ee294de8f7007 784fb423bb1f98daae7a88ca9ba25fced581be4f 962eb1b820d31bdc71eb12b6d1bc19357d529a86 
+== 測試檔複本已產生於 /tmp/b07/sql 與 /tmp/b07/sql-ctrl（DB 名已換）
+===== 建庫：chasing_test_b07_ctrl（migrations：/tmp/b07/mig-ctrl）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== [chasing_test_b07_ctrl] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/tmp/b07/mig-ctrl/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+== [chasing_test_b07_ctrl] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+== [chasing_test_b07_ctrl] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/tmp/b07/mig-ctrl/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+== [chasing_test_b07_ctrl] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+== [chasing_test_b07_ctrl] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+== [chasing_test_b07_ctrl] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/tmp/b07/mig-ctrl/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-ctrl/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-ctrl/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-ctrl/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+== [chasing_test_b07_ctrl] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+== [chasing_test_b07_ctrl] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+== [chasing_test_b07_ctrl] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== [chasing_test_b07_ctrl] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== [chasing_test_b07_ctrl] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== [chasing_test_b07_ctrl] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 5
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+INSERT 0 1
+===== 基線回歸：chasing_test_b07_ctrl
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+UPDATE 1
+INSERT 0 1
+INSERT 0 2
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "authenticated".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DELETE 2
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+UPDATE 1
+INSERT 0 3
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+psql:/tmp/b07/sql-ctrl/06-s0-tests.sql:75: NOTICE:  table "test_s0_result" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+    stage    | profiles_d | posts_d | convs_d 
+-------------+------------+---------+---------
+ s0-fixtures |          1 |       3 |       3
+(1 row)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+GRANT
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+REVOKE
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                        detail                                                                        
+---------+--------+------------------------------------------------------------------------------------------------------------------------------------------------------
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(9 rows)
+
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 4
+UPDATE 1
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+psql:/tmp/b07/sql-ctrl/08-round6-tests.sql:613: NOTICE:  table "test_r84_sr" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "authenticated".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+ test_id | status |                                                                                                                                                                                                          detail                                                                                                                                                                                                          
+---------+--------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ G-10    | PASS   | authenticated 建 bucket 被權限拒絕（42501），未寫入；讀 buckets 正常
+ G-11    | PASS   | authenticated 上傳／更新／刪除本人頭像檔案皆正常
+ G-12    | PASS   | authenticated 直接查 messages 被權限拒絕；guard_message_limit 直接呼叫被拒（trigger-only）；mask_contact_on_write 直接呼叫被拒（trigger-only）；redact_pii 直接呼叫被權限拒絕
+ G-13    | PASS   | 收回 SELECT 後 accepted 對話發訊息仍正常，第 11 條仍被守衛拒絕
+ G-14    | PASS   | 匿名讀到 A 的公開頭像 2 個（storage SELECT 授權保留）
+ G-17    | FAIL   | authenticated 對 reviews 仍有 INSERT 權限（0013 未套用或被恢復）
+ G-18    | PASS   | anon 無 reviews INSERT 權限，寫入被權限拒絕（42501），列數不變
+ G-19    | FAIL   | service_role 建對話後稽核列為 0 筆，預期 1（對照庫無 0013，屬預期差異）
+ R-71    | PASS   | owner 非作者的申請被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請
+ R-72    | PASS   | 對 pending／rejected／已軟刪帖子的申請皆被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請 / 只能向已發布帖子的作者提出聯絡申請 / 只能向已發布帖子的作者提出聯絡申請
+ R-73    | PASS   | 對作者已刪帳號帖子的申請被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請
+ R-74    | PASS   | 正常申請成功，狀態 pending、揭露時間為空
+ R-75    | PASS   | pending／declined／closed 對話發訊息皆被拒，未寫入任何訊息
+ R-76    | PASS   | accepted 對話雙方皆可發訊息
+ R-77    | PASS   | 已發布帖改標題後轉 pending、匿名不可見；自行發布與轉移作者皆被明確拒絕，錯誤訊息無結構資訊：只有管理員可以將帖子設為已發布 / 不允許轉移帖子作者
+ R-78    | PASS   | 正常下架放行：狀態 closed、deleted_at 已設
+ R-79    | PASS   | 四處 created_at 改寫皆被明確拒絕，值維持不變，錯誤訊息無結構資訊：不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位
+ R-80    | PASS   | 正常寫入不受影響：待審帖改標題、標通知已讀、改 bio 皆成功
+ R-81    | PASS   | 舉報偽造皆被拒、正常舉報放行、管理員改狀態放行、改內文／舉報人被拒；S0 匿名化流程另由 06 的 S0-02 覆蓋（service_role 經新守衛改寫 reports 通過），錯誤訊息無結構資訊：不允許自行設定舉報處理狀態 / 不允許自行設定舉報處理狀態 / 不允許修改此欄位 / 不允許修改此欄位
+ R-82    | PASS   | 帖子 body／venue／meet_where 的手機／郵箱寫入時已被遮罩，原文不可得；meet_time NULL 保持 NULL；評價寫入被權限層拒絕（42501），未寫入（評價遮罩覆蓋由 R-82-SR 承接）
+ R-82-SR | PASS   | service_role 評價手機寫入時已被遮罩，原文不可得
+ R-83    | PASS   | 正常帖子寫入不受影響，內文原樣存入；評價寫入被權限層拒絕（42501），未寫入（原樣存入覆蓋由 R-83-SR 承接）
+ R-83-SR | PASS   | service_role 正常評價內文原樣存入
+ R-84    | PASS   | service_role 寫入 contact_revealed_at 成功；正常 decline／close 不受影響（declined／closed，揭露時間皆為 NULL）；accept 由 07 的 R-66 覆蓋
+ R-85    | FAIL   | SECURITY DEFINER 函數清單不符：advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanup_audit_logs,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mask_contact_on_write,start_deletion_job；
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(34 rows)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 3
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "authenticated".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+ test_id | status |                                                                                                                                    detail                                                                                                                                     
+---------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ G-15    | PASS   | anon 查 messages 被權限拒絕（42501）；authenticated 直接查仍 42501；accepted 對話發訊息仍正常由 G-13 重跑覆蓋
+ G-16    | PASS   | authenticated 標已讀被權限拒絕（42501），屬 V0.2 已知限制（直接 API 標已讀已封閉，V0.3 由 Edge Function 負責；不帶 RETURNING 的 INSERT 仍可寫入，見 G-13）；驗證：目標訊息 read_at 仍為 NULL，未被改寫
+ R-86    | PASS   | F-21 繞過已封死：改內容＋下架即轉 pending、取消下架仍 pending、匿名不可見；純下架仍為 published；恢復顯示轉 pending；單步改內容轉 pending
+ R-87    | PASS   | 帖子 title 含手機／郵箱寫入時已被遮罩（INSERT 與 UPDATE 路徑），正常標題／內文原樣存入
+ R-88    | PASS   | profiles bio／nickname 含手機／郵箱寫入時已被遮罩，匿名只能讀到遮罩後的值；正常 bio／nickname 原樣存入；INSERT 路徑亦遮罩
+ R-89    | PASS   | 五處 created_at 改寫皆被明確拒絕，值維持不變，錯誤訊息無結構資訊：不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位；正常寫入不受影響（新增關注／收藏、改行程標題、改偏好主題皆成功）；service_role 改 created_at 不受限（已還原）
+ R-90    | PASS   | service_role 下架／恢復已發布帖不受守衛干預（狀態可恢復為 published）
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(16 rows)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+ test_id | status |                                                             detail                                                              
+---------+--------+---------------------------------------------------------------------------------------------------------------------------------
+ R-100   | PASS   | posts INSERT 自帶未來日期 2030-06-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.457005+00）
+ R-101   | PASS   | service_role 帶值 INSERT 九張表皆原值存入（2020-01-01），豁免生效
+ R-102   | PASS   | 正常不帶 created_at 的 INSERT 八張表皆寫入成功，created_at 皆為 now() 前後容許誤差內；reviews 寫入被權限層拒絕（42501），未寫入
+ R-51-SR | PASS   | service_role 重複評價被唯一約束拒絕（23505），列數仍為 1
+ R-91    | PASS   | user_follows INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.420025+00）
+ R-92    | PASS   | user_favorites INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.427949+00）
+ R-93    | PASS   | user_events INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.430412+00）
+ R-94    | PASS   | user_fanclubs INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.432665+00）
+ R-95    | PASS   | posts INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.434698+00）
+ R-96    | PASS   | conversations INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.439263+00）
+ R-97    | PASS   | messages INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.443923+00）
+ R-98    | PASS   | reports INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:45.448209+00）
+ R-99    | PASS   | 暫停期間評價被權限層拒絕（42501），未寫入（F-25 reviews 覆寫覆蓋移交 V0.4 重新開放驗收）
+(13 rows)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 5
+DELETE 4
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 0
+INSERT 0 0
+DO
+DO
+DO
+DO
+INSERT 0 3
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "authenticated".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+INSERT 0 2
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                   detail                                                                    
+---------+--------+---------------------------------------------------------------------------------------------------------------------------------------------
+ B01-01  | PASS   | 假名穩定一致（兩次相同）、格式 psn:v1:<64 位 hex>、與獨立 HMAC-SHA256 驗算相符：psn:v1:2b017…
+ B01-02  | PASS   | 不同金鑰假名不同（金鑰確實參與計算）
+ B01-03  | PASS   | 版本不同假名不同，v2 前綴正確（輪換後新舊假名可憑前綴區分）
+ B01-04  | PASS   | 假名不含原始 UUID、非 md5／sha256 無金鑰雜湊、非 UUID 格式（無金鑰者無法反推）
+ B01-05  | PASS   | 刪除後 E 的原始 UUID 連結全數移除（actor／target 皆 0 筆）；假名保留且雙側一致；非 user 目標（帖子）未動；account_deleted 以假名留痕
+ B01-06  | PASS   | authenticated 一般用戶讀 audit_log 為空（含假名化紀錄在內，全部不可見）
+ B01-06b | PASS   | anon 讀 audit_log 為空
+ B01-06c | PASS   | authenticated 角色（Data API 身份）讀 audit_log 為空
+ B01-07  | PASS   | 管理員讀到 audit_log 7 筆，其中假名化紀錄 6 筆（含假名欄位可見）
+ B01-07b | PASS   | service_role 讀到 audit_log 7 筆（bypassrls，全數可見）
+ B01-08  | PASS   | 含手機的 action 被拒：audit_log 不得寫入聯絡方式（action 含郵箱或手機）
+ B01-08b | PASS   | 含郵箱的 target_type 被拒：audit_log 不得寫入聯絡方式（target_type 含郵箱或手機）
+ B01-08c | PASS   | 正常 audit_log 寫入放行（1 筆），已清理
+ B01-09  | PASS   | tester 呼叫 audit_pseudonym 被拒（42501）
+ B01-09b | PASS   | tester 呼叫 backfill_audit_pseudonyms 被拒（42501）
+ B01-09c | PASS   | 不帶金鑰被拒（金鑰守衛），且 F 的 profiles 仍在（未刪一半）
+ B01-09d | PASS   | 金鑰為空被拒（無預設金鑰、無 fallback）
+ B01-09e | PASS   | 版本 0 被拒
+ B01-10  | PASS   | 回填完成：H 雙側＋夾具舊列皆假名化，非 user 目標保留；重跑 0／0（冪等）
+ B01-11  | PASS   | 字母開頭 UUID 寫入 action 被拒（UUID 守衛）：audit_log 不得寫入原始 UUID（action 含 UUID 格式字串）
+ B01-11b | PASS   | 第二組 UUID 寫入 action 被拒（UUID 守衛）
+ B01-11c | PASS   | 數字開頭 UUID 寫入 action 被拒（UUID 守衛，非電話誤判）
+ B01-11d | PASS   | UUID 寫入 target_type 被拒（UUID 守衛）
+ B01-11e | PASS   | UPDATE 注入 UUID 被拒（UUID 守衛）
+ B01-11f | PASS   | 含假名字串的 action 正常寫入（UUID 守衛不誤判假名）
+ B01-12  | PASS   | 假名內嵌版本與欄位不一致被拒（版本一致約束）：new row for relation "audit_log" violates check constraint "audit_log_
+ B01-12b | PASS   | target 側版本不一致被拒（版本一致約束）
+ B01-12c | PASS   | 版本一致的假名（v2／2）正常寫入，已清理
+ B01-13  | PASS   | 回填用不同金鑰（同版本 v1）被拒（指紋校驗）：HMAC 金鑰與版本不符：版本 v1 已登記為另一把金鑰（指紋 4e43957abd8862fd），同一版本必須用同一把
+ B01-13b | PASS   | 回填用非當前版本 v2 被拒（版本校驗：當前為 v1）
+ B01-13c | PASS   | 回填用同一金鑰＋當前版本 v1 正常執行（0／0 冪等，未被誤拒）
+ B01-13d | PASS   | 刪除用不同金鑰（同版本 v1）被拒（指紋校驗），且 F 的 profiles 仍在（未刪一半）
+ B01-13e | PASS   | R9 重現通過：金鑰 B 回填被拒（指紋校驗），改以金鑰 A 回填成功，F 的 4 筆紀錄收斂為同一假名（鏈未分裂）
+ B01-14  | PASS   | +886 手機寫入 action 被拒（聯絡方式守衛）
+ B01-14b | PASS   | 空格分隔手機寫入 action 被拒（聯絡方式守衛）
+ B01-14c | PASS   | +86 手機寫入 action 被拒（聯絡方式守衛）
+ B01-14d | PASS   | 連字號分隔手機寫入 action 被拒（聯絡方式守衛）
+ B01-14e | PASS   | +886 手機寫入 target_type 被拒（聯絡方式守衛）
+ B01-14f | PASS   | 含日期數字的正常 action 寫入放行（守衛不誤判）
+(39 rows)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+INSERT 0 4
+INSERT 0 2
+INSERT 0 7
+psql:/tmp/b07/sql-ctrl/13-b02-tests.sql:69: NOTICE:  table "test_b02_jobs" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+INSERT 0 1
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                                                                              detail                                                                                                                              
+---------+--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ B02-01  | PASS   | 再驗證過期／缺失／未來時間皆以 REAUTH_REQUIRED 拒絕（閾值 10 分鐘）
+ B02-02  | PASS   | 建立任務成功：status=started，attempts=1，job_id=599d7e54
+ B02-03  | PASS   | 非法轉換／狀態衝突／階段不一致皆被拒，任務仍停在 started
+ B02-04  | PASS   | 狀態機完整推進：started→sessions_revoked→anonymized→auth_deleted→avatar_cleaned→completed，四階段皆 done、時間戳齊全、頭像快照 2 條
+ B02-05  | PASS   | 同一冪等鍵重放回 completed、不建新任務（E 的任務仍為 1 筆）
+ B02-06  | PASS   | 刪除進行中：F 的收藏／關注／改 profiles／發帖／發起對話皆被明確拒絕，他人 A 寫入不受影響，錯誤訊息無結構資訊
+ B02-06b | PASS   | service_role 豁免：刪除進行中仍可寫入（anonymize／管理流程不受守衛擋）
+ B02-07  | PASS   | 不同冪等鍵的並行刪除請求以 DELETION_IN_PROGRESS 拒絕
+ B02-09  | PASS   | 失敗→同一鍵重試恢復（attempts=2）→頭像失敗轉 avatar_pending_manual→手動清理完成：他人／快照外路徑被拒，錯誤假名被拒，正確路徑＋假名完成且補 avatar_manual_cleanup 稽核 1 筆（目標為假名、無原始 UUID），錯誤碼保留
+ B02-10  | PASS   | 重試有界：同一鍵第 3 次重試以 MAX_ATTEMPTS_EXCEEDED 拒絕（上限 3）；新鍵可開新任務；頭像 avatar_attempts=3 超限以 AVATAR_MAX_ATTEMPTS_EXCEEDED 拒絕
+ B02-11  | PASS   | 頭像路徑驗證：自己路徑通過，他人前綴／絕對／遍歷／巢狀／空檔名皆拒；伺服器端派生只回自己 2 條；孤兒前綴可發現、可清理；非 service_role 查路徑被拒
+ B02-12  | PASS   | F-12 本地模擬：無金鑰 anonymize 以金鑰守衛拒絕（fail-closed）；撤銷前寫入的帖子經 anonymize 處理、無殘留參照；account_deleted 稽核以假名呈現（無原始 UUID）；重複 anonymize 以「找不到使用者檔案」拒絕（冪等信號）；任務經 auth_deleted→avatar_cleaned→completed
+ B02-12b | PASS   | 殘留 JWT 寫入被 DB 守衛擋下：i2 任務在 sessions_revoked 時，收藏與訊息寫入皆被拒（session 撤銷後的第二道防線）
+ B02-13  | PASS   | Auth 刪除不受任務列阻擋（無外鍵）；刪 Auth 後 H 的 completed 任務列仍留存供稽核
+ B02-14  | PASS   | 普通使用者讀刪除任務表為 0 列；查他人刪除狀態回 false（不洩漏）；tester 呼叫 start_deletion_job 以 42501 拒絕
+ B02-15  | PASS   | advance 任務不存在回 JOB_NOT_FOUND，使用者不符回 USER_MISMATCH
+ B02-16  | PASS   | failed 終態任務不得再以 advance 推進（STATUS_CONFLICT）；只能以同一鍵 start 恢復或以新鍵開新任務
+ B02-17  | PASS   | F-R1 DB 層前提：J 失敗→同一鍵重試恢復為 auth_deleted（attempts=2），頭像快照 1 條仍在任務列且可被 service_role 讀取，重試後可推進至 completed；K 無頭像對照：空快照恢復後仍為空陣列
+ B02-18  | PASS   | advance 三種失敗回三種互異錯誤碼（STATUS_CONFLICT／INVALID_TRANSITION／INVALID_STAGE），任務仍停在 started；TS 層可依此區分 409 與 500
+ B02-19  | PASS   | validate_avatar_path 拒絕檔名 .／..／...，正常檔名 avatar.jpg／a.／.hidden 仍通過（修復範圍精確、無過度拒絕）
+ B02-20  | PASS   | validate_avatar_path 拒絕反斜線檔名（chr(92) 實測）、允許含 % 檔名（中段／結尾皆通過），與 TS 版一致；advance 層反斜線快照回 INVALID_AVATAR_PATH、% 快照寫入成功
+ B02-21  | PASS   | avatar_pending_manual → failed 後 manual_required 保留，同一鍵重試恢復為 avatar_pending_manual（attempts=2、快照 1 條仍在），可推進至 completed 且階段保持 manual_required；start CASE 的 avatar 分支經 RPC 可到達
+(22 rows)
+
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:104: NOTICE:  table "test_b04_before" does not exist, skipping
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0006-4000-8000-000000000006）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0007-4000-8000-000000000007）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0008-4000-8000-000000000008）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0012-4000-8000-000000000012）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:646: NOTICE:  例外保留記錄（log_id=e0000000-0023-4000-8000-000000000023）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+psql:/tmp/b07/sql-ctrl/14-b04-tests.sql:729: NOTICE:  例外保留記錄（log_id=e0000000-0025-4000-8000-000000000025）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+GRANT
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+REVOKE
+You are now connected to database "chasing_test_b07_ctrl" as user "anon".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07_ctrl" as user "tester".
+DO
+  suite   | pass | fail | total 
+----------+------+------+-------
+ B05 統計 |   19 |    0 |    19
+(1 row)
+
+== 測試前：C3 中 A 的訊息數
+11111111-1111-1111-1111-111111111111
+9
+會話1 exit=0
+BEGIN
+11111111-1111-1111-1111-111111111111
+INSERT 0 1
+
+COMMIT
+會話2 exit=1
+BEGIN
+11111111-1111-1111-1111-111111111111
+ERROR:  每人每會話最多 10 條訊息
+CONTEXT:  PL/pgSQL function guard_message_limit() line 11 at RAISE
+== 測試後：C3 中 A 的訊息數
+C3 A 訊息數 = 10
+S1 已修復：上限守住（10 條），第二會話被守衛拒絕
+===== 建庫：chasing_test_b07（migrations：/tmp/b07/mig-b07）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== [chasing_test_b07] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/tmp/b07/mig-b07/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+== [chasing_test_b07] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+== [chasing_test_b07] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/tmp/b07/mig-b07/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+== [chasing_test_b07] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+== [chasing_test_b07] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+== [chasing_test_b07] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/tmp/b07/mig-b07/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-b07/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-b07/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/b07/mig-b07/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+== [chasing_test_b07] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+== [chasing_test_b07] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+== [chasing_test_b07] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== [chasing_test_b07] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+== [chasing_test_b07] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+== [chasing_test_b07] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+== [chasing_test_b07] 套用 20261202000013_pair_limit_reviews_pause.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_test_b07" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 5
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+== [chasing_test_b07] 套用 F-14-PAIR 情境夾具 02c-pair-context.sql（僅 B07 庫；對照庫無 event_id 欄位）
+UPDATE 5
+INSERT 0 1
+===== 基線回歸：chasing_test_b07
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+UPDATE 1
+INSERT 0 1
+INSERT 0 2
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "authenticated".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DELETE 2
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+UPDATE 1
+INSERT 0 3
+INSERT 0 3
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+psql:/tmp/b07/sql/06-s0-tests.sql:75: NOTICE:  table "test_s0_result" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+    stage    | profiles_d | posts_d | convs_d 
+-------------+------------+---------+---------
+ s0-fixtures |          1 |       3 |       3
+(1 row)
+
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+GRANT
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+REVOKE
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                        detail                                                                        
+---------+--------+------------------------------------------------------------------------------------------------------------------------------------------------------
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(9 rows)
+
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 4
+UPDATE 1
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+You are now connected to database "chasing_test_b07" as user "service_role".
+psql:/tmp/b07/sql/08-round6-tests.sql:613: NOTICE:  table "test_r84_sr" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "authenticated".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+ test_id | status |                                                                                                                                                                                                                                                                 detail                                                                                                                                                                                                                                                                 
+---------+--------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ G-10    | PASS   | authenticated 建 bucket 被權限拒絕（42501），未寫入；讀 buckets 正常
+ G-11    | PASS   | authenticated 上傳／更新／刪除本人頭像檔案皆正常
+ G-12    | PASS   | authenticated 直接查 messages 被權限拒絕；guard_message_limit 直接呼叫被拒（trigger-only）；mask_contact_on_write 直接呼叫被拒（trigger-only）；redact_pii 直接呼叫被權限拒絕
+ G-13    | PASS   | 收回 SELECT 後 accepted 對話發訊息仍正常，第 11 條仍被守衛拒絕
+ G-14    | PASS   | 匿名讀到 A 的公開頭像 2 個（storage SELECT 授權保留）
+ G-17    | PASS   | authenticated 無 reviews INSERT 權限，合法評價被權限拒絕（42501），列數不變
+ G-18    | PASS   | anon 無 reviews INSERT 權限，寫入被權限拒絕（42501），列數不變
+ G-19    | PASS   | service_role 寫評價成功（內文原樣、自帶日期原值存入；情境守衛豁免稽核列 1 筆），清理後三表筆數不變
+ R-71    | PASS   | owner 非作者的申請被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請
+ R-72    | PASS   | 對 pending／rejected／已軟刪帖子的申請皆被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請 / 只能向已發布帖子的作者提出聯絡申請 / 只能向已發布帖子的作者提出聯絡申請
+ R-73    | PASS   | 對作者已刪帳號帖子的申請被明確拒絕，未寫入，錯誤訊息無結構資訊：只能向已發布帖子的作者提出聯絡申請
+ R-74    | PASS   | 正常申請成功，狀態 pending、揭露時間為空
+ R-75    | PASS   | pending／declined／closed 對話發訊息皆被拒，未寫入任何訊息
+ R-76    | PASS   | accepted 對話雙方皆可發訊息
+ R-77    | PASS   | 已發布帖改標題後轉 pending、匿名不可見；自行發布與轉移作者皆被明確拒絕，錯誤訊息無結構資訊：只有管理員可以將帖子設為已發布 / 不允許轉移帖子作者
+ R-78    | PASS   | 正常下架放行：狀態 closed、deleted_at 已設
+ R-79    | PASS   | 四處 created_at 改寫皆被明確拒絕，值維持不變，錯誤訊息無結構資訊：不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位
+ R-80    | PASS   | 正常寫入不受影響：待審帖改標題、標通知已讀、改 bio 皆成功
+ R-81    | PASS   | 舉報偽造皆被拒、正常舉報放行、管理員改狀態放行、改內文／舉報人被拒；S0 匿名化流程另由 06 的 S0-02 覆蓋（service_role 經新守衛改寫 reports 通過），錯誤訊息無結構資訊：不允許自行設定舉報處理狀態 / 不允許自行設定舉報處理狀態 / 不允許修改此欄位 / 不允許修改此欄位
+ R-82    | PASS   | 帖子 body／venue／meet_where 的手機／郵箱寫入時已被遮罩，原文不可得；meet_time NULL 保持 NULL；評價寫入被權限層拒絕（42501），未寫入（評價遮罩覆蓋由 R-82-SR 承接）
+ R-82-SR | PASS   | service_role 評價手機寫入時已被遮罩，原文不可得
+ R-83    | PASS   | 正常帖子寫入不受影響，內文原樣存入；評價寫入被權限層拒絕（42501），未寫入（原樣存入覆蓋由 R-83-SR 承接）
+ R-83-SR | PASS   | service_role 正常評價內文原樣存入
+ R-84    | PASS   | service_role 寫入 contact_revealed_at 成功；正常 decline／close 不受影響（declined／closed，揭露時間皆為 NULL）；accept 由 07 的 R-66 覆蓋
+ R-85    | PASS   | 無 public 視圖；SECURITY DEFINER 函數恰為核准的 17 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／cleanup_audit_logs／guard_conversation_context_daily_limit／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mask_contact_on_write／start_deletion_job），守衛函數皆非 SECURITY DEFINER
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(34 rows)
+
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 3
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "authenticated".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+ test_id | status |                                                                                                                                    detail                                                                                                                                     
+---------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ G-15    | PASS   | anon 查 messages 被權限拒絕（42501）；authenticated 直接查仍 42501；accepted 對話發訊息仍正常由 G-13 重跑覆蓋
+ G-16    | PASS   | authenticated 標已讀被權限拒絕（42501），屬 V0.2 已知限制（直接 API 標已讀已封閉，V0.3 由 Edge Function 負責；不帶 RETURNING 的 INSERT 仍可寫入，見 G-13）；驗證：目標訊息 read_at 仍為 NULL，未被改寫
+ R-86    | PASS   | F-21 繞過已封死：改內容＋下架即轉 pending、取消下架仍 pending、匿名不可見；純下架仍為 published；恢復顯示轉 pending；單步改內容轉 pending
+ R-87    | PASS   | 帖子 title 含手機／郵箱寫入時已被遮罩（INSERT 與 UPDATE 路徑），正常標題／內文原樣存入
+ R-88    | PASS   | profiles bio／nickname 含手機／郵箱寫入時已被遮罩，匿名只能讀到遮罩後的值；正常 bio／nickname 原樣存入；INSERT 路徑亦遮罩
+ R-89    | PASS   | 五處 created_at 改寫皆被明確拒絕，值維持不變，錯誤訊息無結構資訊：不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位 / 不允許修改此欄位；正常寫入不受影響（新增關注／收藏、改行程標題、改偏好主題皆成功）；service_role 改 created_at 不受限（已還原）
+ R-90    | PASS   | service_role 下架／恢復已發布帖不受守衛干預（狀態可恢復為 published）
+ S0-00   | PASS   | 刪除函數執行成功，狀態：ready_for_auth_deletion
+ S0-01   | PASS   | 私人資料全數刪除：profiles／偏好／關注／收藏／個人行程／頻道／通知／草稿 P9／待領取碼皆無殘留
+ S0-02   | PASS   | 匿名化保留正確：P8／P10／C6／C7／C8／訊息／評價／舉報／已核銷領取碼／稽核皆保留且 PII 已清除，對方資料未動
+ S0-03   | PASS   | P8 作者顯示「已刪除的使用者」，B 的 P7 仍顯示暱稱 No.1
+ S0-04   | PASS   | tester 呼叫被拒：permission denied for function anonymize_user
+ S0-05   | PASS   | JWT 角色守衛擋下 tester：只有 service_role 可以執行帳號刪除（anonymize_user）
+ S0-06   | PASS   | 無孤立紀錄：全部 16 張表皆無指向 D 的外鍵殘留（audit_log 的 actor／target 原始 UUID 連結已移除、改寫假名）
+ S0-07   | PASS   | auth.users 仍在（待 Edge Function 以 Admin API 刪除）；回傳狀態與計數正確；頭像列已刪、路徑已回傳；account_deleted 稽核已寫入（假名化、無原始 UUID）
+ S0-08   | PASS   | 重複執行被拒：找不到使用者檔案：可能已刪除或尚未建立：44444444-4444-4444-4444-444444444444
+(16 rows)
+
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+ test_id | status |                                                             detail                                                              
+---------+--------+---------------------------------------------------------------------------------------------------------------------------------
+ R-100   | PASS   | posts INSERT 自帶未來日期 2030-06-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.624508+00）
+ R-101   | PASS   | service_role 帶值 INSERT 九張表皆原值存入（2020-01-01），豁免生效
+ R-102   | PASS   | 正常不帶 created_at 的 INSERT 八張表皆寫入成功，created_at 皆為 now() 前後容許誤差內；reviews 寫入被權限層拒絕（42501），未寫入
+ R-51-SR | PASS   | service_role 重複評價被唯一約束拒絕（23505），列數仍為 1
+ R-91    | PASS   | user_follows INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.584982+00）
+ R-92    | PASS   | user_favorites INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.593212+00）
+ R-93    | PASS   | user_events INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.595873+00）
+ R-94    | PASS   | user_fanclubs INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.598067+00）
+ R-95    | PASS   | posts INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.600014+00）
+ R-96    | PASS   | conversations INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.605349+00）
+ R-97    | PASS   | messages INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.611784+00）
+ R-98    | PASS   | reports INSERT 自帶 2020-01-01 已被覆寫為 now()（存入 2026-12-03 02:21:50.615566+00）
+ R-99    | PASS   | 暫停期間評價被權限層拒絕（42501），未寫入（F-25 reviews 覆寫覆蓋移交 V0.4 重新開放驗收）
+(13 rows)
+
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 5
+DELETE 4
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 0
+INSERT 0 0
+DO
+DO
+DO
+DO
+INSERT 0 3
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "authenticated".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+INSERT 0 2
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                   detail                                                                    
+---------+--------+---------------------------------------------------------------------------------------------------------------------------------------------
+ B01-01  | PASS   | 假名穩定一致（兩次相同）、格式 psn:v1:<64 位 hex>、與獨立 HMAC-SHA256 驗算相符：psn:v1:2b017…
+ B01-02  | PASS   | 不同金鑰假名不同（金鑰確實參與計算）
+ B01-03  | PASS   | 版本不同假名不同，v2 前綴正確（輪換後新舊假名可憑前綴區分）
+ B01-04  | PASS   | 假名不含原始 UUID、非 md5／sha256 無金鑰雜湊、非 UUID 格式（無金鑰者無法反推）
+ B01-05  | PASS   | 刪除後 E 的原始 UUID 連結全數移除（actor／target 皆 0 筆）；假名保留且雙側一致；非 user 目標（帖子）未動；account_deleted 以假名留痕
+ B01-06  | PASS   | authenticated 一般用戶讀 audit_log 為空（含假名化紀錄在內，全部不可見）
+ B01-06b | PASS   | anon 讀 audit_log 為空
+ B01-06c | PASS   | authenticated 角色（Data API 身份）讀 audit_log 為空
+ B01-07  | PASS   | 管理員讀到 audit_log 13 筆，其中假名化紀錄 6 筆（含假名欄位可見）
+ B01-07b | PASS   | service_role 讀到 audit_log 13 筆（bypassrls，全數可見）
+ B01-08  | PASS   | 含手機的 action 被拒：audit_log 不得寫入聯絡方式（action 含郵箱或手機）
+ B01-08b | PASS   | 含郵箱的 target_type 被拒：audit_log 不得寫入聯絡方式（target_type 含郵箱或手機）
+ B01-08c | PASS   | 正常 audit_log 寫入放行（1 筆），已清理
+ B01-09  | PASS   | tester 呼叫 audit_pseudonym 被拒（42501）
+ B01-09b | PASS   | tester 呼叫 backfill_audit_pseudonyms 被拒（42501）
+ B01-09c | PASS   | 不帶金鑰被拒（金鑰守衛），且 F 的 profiles 仍在（未刪一半）
+ B01-09d | PASS   | 金鑰為空被拒（無預設金鑰、無 fallback）
+ B01-09e | PASS   | 版本 0 被拒
+ B01-10  | PASS   | 回填完成：H 雙側＋夾具舊列皆假名化，非 user 目標保留；重跑 0／0（冪等）
+ B01-11  | PASS   | 字母開頭 UUID 寫入 action 被拒（UUID 守衛）：audit_log 不得寫入原始 UUID（action 含 UUID 格式字串）
+ B01-11b | PASS   | 第二組 UUID 寫入 action 被拒（UUID 守衛）
+ B01-11c | PASS   | 數字開頭 UUID 寫入 action 被拒（UUID 守衛，非電話誤判）
+ B01-11d | PASS   | UUID 寫入 target_type 被拒（UUID 守衛）
+ B01-11e | PASS   | UPDATE 注入 UUID 被拒（UUID 守衛）
+ B01-11f | PASS   | 含假名字串的 action 正常寫入（UUID 守衛不誤判假名）
+ B01-12  | PASS   | 假名內嵌版本與欄位不一致被拒（版本一致約束）：new row for relation "audit_log" violates check constraint "audit_log_
+ B01-12b | PASS   | target 側版本不一致被拒（版本一致約束）
+ B01-12c | PASS   | 版本一致的假名（v2／2）正常寫入，已清理
+ B01-13  | PASS   | 回填用不同金鑰（同版本 v1）被拒（指紋校驗）：HMAC 金鑰與版本不符：版本 v1 已登記為另一把金鑰（指紋 4e43957abd8862fd），同一版本必須用同一把
+ B01-13b | PASS   | 回填用非當前版本 v2 被拒（版本校驗：當前為 v1）
+ B01-13c | PASS   | 回填用同一金鑰＋當前版本 v1 正常執行（0／0 冪等，未被誤拒）
+ B01-13d | PASS   | 刪除用不同金鑰（同版本 v1）被拒（指紋校驗），且 F 的 profiles 仍在（未刪一半）
+ B01-13e | PASS   | R9 重現通過：金鑰 B 回填被拒（指紋校驗），改以金鑰 A 回填成功，F 的 4 筆紀錄收斂為同一假名（鏈未分裂）
+ B01-14  | PASS   | +886 手機寫入 action 被拒（聯絡方式守衛）
+ B01-14b | PASS   | 空格分隔手機寫入 action 被拒（聯絡方式守衛）
+ B01-14c | PASS   | +86 手機寫入 action 被拒（聯絡方式守衛）
+ B01-14d | PASS   | 連字號分隔手機寫入 action 被拒（聯絡方式守衛）
+ B01-14e | PASS   | +886 手機寫入 target_type 被拒（聯絡方式守衛）
+ B01-14f | PASS   | 含日期數字的正常 action 寫入放行（守衛不誤判）
+(39 rows)
+
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 4
+INSERT 0 2
+INSERT 0 7
+psql:/tmp/b07/sql/13-b02-tests.sql:69: NOTICE:  table "test_b02_jobs" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+INSERT 0 1
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+ test_id | status |                                                                                                                              detail                                                                                                                              
+---------+--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ B02-01  | PASS   | 再驗證過期／缺失／未來時間皆以 REAUTH_REQUIRED 拒絕（閾值 10 分鐘）
+ B02-02  | PASS   | 建立任務成功：status=started，attempts=1，job_id=75f80c21
+ B02-03  | PASS   | 非法轉換／狀態衝突／階段不一致皆被拒，任務仍停在 started
+ B02-04  | PASS   | 狀態機完整推進：started→sessions_revoked→anonymized→auth_deleted→avatar_cleaned→completed，四階段皆 done、時間戳齊全、頭像快照 2 條
+ B02-05  | PASS   | 同一冪等鍵重放回 completed、不建新任務（E 的任務仍為 1 筆）
+ B02-06  | PASS   | 刪除進行中：F 的收藏／關注／改 profiles／發帖／發起對話皆被明確拒絕，他人 A 寫入不受影響，錯誤訊息無結構資訊
+ B02-06b | PASS   | service_role 豁免：刪除進行中仍可寫入（anonymize／管理流程不受守衛擋）
+ B02-07  | PASS   | 不同冪等鍵的並行刪除請求以 DELETION_IN_PROGRESS 拒絕
+ B02-09  | PASS   | 失敗→同一鍵重試恢復（attempts=2）→頭像失敗轉 avatar_pending_manual→手動清理完成：他人／快照外路徑被拒，錯誤假名被拒，正確路徑＋假名完成且補 avatar_manual_cleanup 稽核 1 筆（目標為假名、無原始 UUID），錯誤碼保留
+ B02-10  | PASS   | 重試有界：同一鍵第 3 次重試以 MAX_ATTEMPTS_EXCEEDED 拒絕（上限 3）；新鍵可開新任務；頭像 avatar_attempts=3 超限以 AVATAR_MAX_ATTEMPTS_EXCEEDED 拒絕
+ B02-11  | PASS   | 頭像路徑驗證：自己路徑通過，他人前綴／絕對／遍歷／巢狀／空檔名皆拒；伺服器端派生只回自己 2 條；孤兒前綴可發現、可清理；非 service_role 查路徑被拒
+ B02-12  | PASS   | F-12 本地模擬：無金鑰 anonymize 以金鑰守衛拒絕（fail-closed）；撤銷前寫入的帖子經 anonymize 處理、無殘留參照；account_deleted 稽核以假名呈現（無原始 UUID）；重複 anonymize 以「找不到使用者檔案」拒絕（冪等信號）；任務經 auth_deleted→avatar_cleaned→completed
+ B02-12b | PASS   | 殘留 JWT 寫入被 DB 守衛擋下：i2 任務在 sessions_revoked 時，收藏與訊息寫入皆被拒（session 撤銷後的第二道防線）
+ B02-13  | PASS   | Auth 刪除不受任務列阻擋（無外鍵）；刪 Auth 後 H 的 completed 任務列仍留存供稽核
+ B02-14  | PASS   | 普通使用者讀刪除任務表為 0 列；查他人刪除狀態回 false（不洩漏）；tester 呼叫 start_deletion_job 以 42501 拒絕
+ B02-15  | PASS   | advance 任務不存在回 JOB_NOT_FOUND，使用者不符回 USER_MISMATCH
+ B02-16  | PASS   | failed 終態任務不得再以 advance 推進（STATUS_CONFLICT）；只能以同一鍵 start 恢復或以新鍵開新任務
+ B02-17  | PASS   | F-R1 DB 層前提：J 失敗→同一鍵重試恢復為 auth_deleted（attempts=2），頭像快照 1 條仍在任務列且可被 service_role 讀取，重試後可推進至 completed；K 無頭像對照：空快照恢復後仍為空陣列
+ B02-18  | PASS   | advance 三種失敗回三種互異錯誤碼（STATUS_CONFLICT／INVALID_TRANSITION／INVALID_STAGE），任務仍停在 started；TS 層可依此區分 409 與 500
+ B02-19  | PASS   | validate_avatar_path 拒絕檔名 .／..／...，正常檔名 avatar.jpg／a.／.hidden 仍通過（修復範圍精確、無過度拒絕）
+ B02-20  | PASS   | validate_avatar_path 拒絕反斜線檔名（chr(92) 實測）、允許含 % 檔名（中段／結尾皆通過），與 TS 版一致；advance 層反斜線快照回 INVALID_AVATAR_PATH、% 快照寫入成功
+ B02-21  | PASS   | avatar_pending_manual → failed 後 manual_required 保留，同一鍵重試恢復為 avatar_pending_manual（attempts=2、快照 1 條仍在），可推進至 completed 且階段保持 manual_required；start CASE 的 avatar 分支經 RPC 可到達
+(22 rows)
+
+You are now connected to database "chasing_test_b07" as user "service_role".
+psql:/tmp/b07/sql/14-b04-tests.sql:104: NOTICE:  table "test_b04_before" does not exist, skipping
+psql:/tmp/b07/sql/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0006-4000-8000-000000000006）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0007-4000-8000-000000000007）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0008-4000-8000-000000000008）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+psql:/tmp/b07/sql/14-b04-tests.sql:104: NOTICE:  例外保留記錄（log_id=e0000000-0012-4000-8000-000000000012）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+psql:/tmp/b07/sql/14-b04-tests.sql:646: NOTICE:  例外保留記錄（log_id=e0000000-0023-4000-8000-000000000023）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+psql:/tmp/b07/sql/14-b04-tests.sql:729: NOTICE:  例外保留記錄（log_id=e0000000-0025-4000-8000-000000000025）缺少理由／覆核日期／解除條件其中一項，清理時將視為無效，對應日誌仍會被清理，請補齊
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+GRANT
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+REVOKE
+You are now connected to database "chasing_test_b07" as user "anon".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+  suite   | pass | fail | total 
+----------+------+------+-------
+ B05 統計 |   19 |    0 |    19
+(1 row)
+
+== 測試前：C3 中 A 的訊息數
+11111111-1111-1111-1111-111111111111
+9
+會話1 exit=0
+BEGIN
+11111111-1111-1111-1111-111111111111
+INSERT 0 1
+
+COMMIT
+會話2 exit=1
+BEGIN
+11111111-1111-1111-1111-111111111111
+ERROR:  每人每會話最多 10 條訊息
+CONTEXT:  PL/pgSQL function guard_message_limit() line 11 at RAISE
+== 測試後：C3 中 A 的訊息數
+C3 A 訊息數 = 10
+S1 已修復：上限守住（10 條），第二會話被守衛拒絕
+===== B07 新測試：chasing_test_b07
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 3
+INSERT 0 16
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "postgres".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 4
+INSERT 0 37
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+INSERT 0 1
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+DO
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+You are now connected to database "chasing_test_b07" as user "service_role".
+UPDATE 5
+You are now connected to database "chasing_test_b07" as user "tester".
+DO
+DO
+DO
+== 前置：建立 U5 並寫入今日 34 則帖子
+== 測試前：U5 今日帖子數
+d3d3d3d3-d3d3-d3d3-d3d3-d3d3d3d3d3d3
+34
+會話1 exit=0
+BEGIN
+d3d3d3d3-d3d3-d3d3-d3d3-d3d3d3d3d3d3
+INSERT 0 1
+
+COMMIT
+會話2 exit=1
+BEGIN
+d3d3d3d3-d3d3-d3d3-d3d3-d3d3d3d3d3d3
+ERROR:  每人每日最多建立 35 則帖子
+CONTEXT:  PL/pgSQL function guard_post_daily_limit() line 14 at RAISE
+== 測試後：U5 今日帖子數
+U5 今日帖子數 = 35
+B07-PAR-01 PASS：上限守住（35 條），第二會話被守衛拒絕
+INSERT 0 1
+== PAR-02 前置：建立 U10／U11 與情境帖
+PAR-02 會話1 exit=0
+BEGIN
+a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0
+INSERT 0 1
+
+COMMIT
+PAR-02 會話2 exit=1
+BEGIN
+a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0
+ERROR:  [F14_CTX_OPEN] 同一情境已有未結束的對話
+CONTEXT:  PL/pgSQL function guard_conversation_context_daily_limit() line 69 at RAISE
+PAR-02 當日該情境計數 = 1
+B07-PAR-02 PASS：同向競態守住（恰 1 條），第二會話被拒
+INSERT 0 1
+== PAR-03 前置：建立反向情境帖（U11 帖＋U10 帖，同情境）
+PAR-03 會話1 exit=0
+BEGIN
+a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0
+INSERT 0 1
+
+COMMIT
+PAR-03 會話2 exit=1
+BEGIN
+b0b0b0b0-b0b0-b0b0-b0b0-b0b0b0b0b0b0
+ERROR:  [F14_CTX_OPEN] 同一情境已有未結束的對話
+CONTEXT:  PL/pgSQL function guard_conversation_context_daily_limit() line 69 at RAISE
+PAR-03 當日該情境計數 = 1
+B07-PAR-03 PASS：反向競態守住（恰 1 條），第二會話被拒
+INSERT 0 1
+== PAR-04 前置：建立 U12／U13 並寫入今日 9 則舉報
+PAR-04 會話1 exit=0
+BEGIN
+c0c0c0c0-c0c0-c0c0-c0c0-c0c0c0c0c0c0
+INSERT 0 1
+
+COMMIT
+PAR-04 會話2 exit=1
+BEGIN
+c0c0c0c0-c0c0-c0c0-c0c0-c0c0c0c0c0c0
+ERROR:  每人每日最多建立 10 則舉報
+CONTEXT:  PL/pgSQL function guard_report_daily_limit() line 14 at RAISE
+PAR-04 U12 今日舉報數 = 10
+B07-PAR-04 PASS：舉報競態守住（恰 10 則），第二會話被上限拒絕
+INSERT 0 1
+== PAR-05 前置：建立 16 個不同情境帖（U11）並寫入 U13 今日 14 條對話
+PAR-05 會話1 exit=0
+BEGIN
+d0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0
+INSERT 0 1
+
+COMMIT
+PAR-05 會話2 exit=1
+BEGIN
+d0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0
+ERROR:  每人每日最多建立 15 條對話
+CONTEXT:  PL/pgSQL function guard_conversation_daily_limit() line 14 at RAISE
+PAR-05 U13 今日對話數 = 15
+B07-PAR-05 PASS：對話總上限競態守住（恰 15 條），第二會話被總上限拒絕
+INSERT 0 1
+===== 對照庫 chasing_test_b07_ctrl 統計
+RLS 03+03c (R-01~R-55): 54 PASS / 0 FAIL / 共 54 項
+授權 05 (G-01~G-09＋G-17~G-20＋F09-PAUSE-02): 12 PASS / 2 FAIL / 共 14 項
+S0 06 (S0-00~S0-08): 9 PASS / 0 FAIL / 共 9 項
+S2 07 (R-56~R-70): 15 PASS / 0 FAIL / 共 15 項
+第 6 輪 08 (R-71~R-85): 16 PASS / 1 FAIL / 共 17 項
+第 6 輪 08 (G-10~G-14): 5 PASS / 0 FAIL / 共 5 項
+第 6 輪第二輪 09 (R-86~R-90): 5 PASS / 0 FAIL / 共 5 項
+第 6 輪第二輪 09 (G-15~G-16): 2 PASS / 0 FAIL / 共 2 項
+第 6 輪第三輪 10 (R-51-SR＋R-91~R-102): 13 PASS / 0 FAIL / 共 13 項
+F-23／B06 11: 43 PASS / 0 FAIL / 共 43 項
+B01 12: 39 PASS / 0 FAIL / 共 39 項
+B02 13: 22 PASS / 0 FAIL / 共 22 項
+B04 14: 29 PASS / 0 FAIL / 共 29 項
+B05 15: 19 PASS / 0 FAIL / 共 19 項
+B07 16 (B07-09/10/14/18): 0 PASS / 0 FAIL / 共 0 項
+===== B07 庫 chasing_test_b07 統計
+RLS 03+03c (R-01~R-55): 54 PASS / 0 FAIL / 共 54 項
+授權 05 (G-01~G-09＋G-17~G-20＋F09-PAUSE-02): 14 PASS / 0 FAIL / 共 14 項
+S0 06 (S0-00~S0-08): 9 PASS / 0 FAIL / 共 9 項
+S2 07 (R-56~R-70): 15 PASS / 0 FAIL / 共 15 項
+第 6 輪 08 (R-71~R-85): 17 PASS / 0 FAIL / 共 17 項
+第 6 輪 08 (G-10~G-14): 5 PASS / 0 FAIL / 共 5 項
+第 6 輪第二輪 09 (R-86~R-90): 5 PASS / 0 FAIL / 共 5 項
+第 6 輪第二輪 09 (G-15~G-16): 2 PASS / 0 FAIL / 共 2 項
+第 6 輪第三輪 10 (R-51-SR＋R-91~R-102): 13 PASS / 0 FAIL / 共 13 項
+F-23／B06 11: 43 PASS / 0 FAIL / 共 43 項
+B01 12: 39 PASS / 0 FAIL / 共 39 項
+B02 13: 22 PASS / 0 FAIL / 共 22 項
+B04 14: 29 PASS / 0 FAIL / 共 29 項
+B05 15: 19 PASS / 0 FAIL / 共 19 項
+B07 16 (B07-09/10/14/18): 47 PASS / 0 FAIL / 共 47 項
+===== B07 新測試結果
+  test_id   | status |                                                                  detail                                                                  
+------------+--------+------------------------------------------------------------------------------------------------------------------------------------------
+ B07-09a    | PASS   | declined→closed 對話評價被權限層拒絕（42501），未寫入
+ B07-09b    | PASS   | 暫停期間合法評價被權限層拒絕（42501），未寫入
+ B07-09c    | PASS   | 自帶 was_accepted=true 被明確拒絕，未寫入：不允許自行設定對話接受狀態
+ B07-09d    | PASS   | 直接改 was_accepted 被明確拒絕，值仍為 false：不允許自行設定對話接受狀態
+ B07-09e    | PASS   | 合法接受置 was_accepted=true，關閉後評價被權限層拒絕（42501），未寫入
+ B07-09f    | PASS   | service_role 寫入 was_accepted=true 成功（豁免）
+ B07-09g    | PASS   | declined→closed 新對話評價被權限層拒絕（42501），was_accepted=false，未寫入
+ B07-10a    | PASS   | 他人頭像路徑被明確拒絕，值仍為 NULL：頭像路徑必須位於自己的 avatars 資料夾
+ B07-10b    | PASS   | 外部 URL 頭像被明確拒絕，值仍為 NULL：頭像路徑必須位於自己的 avatars 資料夾
+ B07-10c    | PASS   | 自己路徑寫入成功，設 NULL 亦放行（已還原）
+ B07-10d    | PASS   | 空字串與缺檔名路徑皆被拒，值仍為 NULL
+ B07-10e    | PASS   | service_role 設他人路徑成功（豁免，已還原為 NULL）
+ B07-10f    | PASS   | B 設 A 的頭像路徑被明確拒絕，值仍為 NULL
+ B07-10g    | PASS   | 空檔名頭像路徑被明確拒絕，值仍為 NULL：頭像路徑必須位於自己的 avatars 資料夾
+ B07-10h    | PASS   | 兩種 `..` 遍歷路徑皆被拒，值仍為 NULL
+ B07-10i    | PASS   | 1045 字元路徑被拒、恰 1024 字元放行（已還原為 NULL）
+ B07-10j    | PASS   | auth.uid() 為 NULL 時被明確拒絕，值仍為 NULL：未登入時不允許設定頭像路徑
+ B07-14a    | PASS   | 第 35 條放行、第 36 條被上限拒絕，今日計數維持 35
+ B07-14b    | PASS   | 昨日 20 條不計入今日：今日 35 條放行、第 36 條被拒
+ B07-14c    | PASS   | 第 10 則放行、第 11 則被上限拒絕，今日計數維持 10
+ B07-14d    | PASS   | 第 15 條放行、第 16 條被上限拒絕，今日計數維持 15
+ B07-14e    | PASS   | service_role 超限寫入三表皆成功（posts 今日 36 則）
+ B07-14f    | PASS   | 同對同情境第 2 條被 [F14_CTX_DAILY] 拒絕，關閉不退額度，當日該情境仍為 1 條
+ B07-14g    | PASS   | 不同情境兩條皆放行（情境鍵各自獨立計數）
+ B07-14h    | PASS   | 反向申請：未結束對話時 [F14_CTX_OPEN]，關閉後同日 [F14_CTX_DAILY]（雙向共用）
+ B07-14i    | PASS   | 昨日已關閉對話不計入今日：今日重申請放行，當日該情境為 1 條
+ B07-14j    | PASS   | 昨日未結束對話（pending）跨日仍擋住重申請 [F14_CTX_OPEN]
+ B07-14k    | PASS   | 昨日被拒且關閉後，今日重申請放行，當日該情境為 1 條
+ B07-14l    | PASS   | 未連結帖子以獨立鍵放行（兩帖皆可建），同一帖第 2 條被 [F14_CTX_DAILY] 拒絕
+ B07-14m    | PASS   | 自帶情境鍵被 [F14_CTX_TAMPER] 拒絕，未寫入
+ B07-14n    | PASS   | 新增自帶／修改 event_id 皆被 [F14_CTX_TAMPER] 拒絕，值不變
+ B07-14o    | PASS   | 直接改情境鍵被 [F14_CTX_TAMPER] 拒絕；管理員改 event_id 後舊對話鍵不變（不溯及），新申請以新鍵派生放行
+ B07-14p    | PASS   | 關閉不退額度：同日同情境重申請被 [F14_CTX_DAILY] 拒絕
+ B07-14q    | PASS   | 下架不退額度：同情境另一帖／已下架帖重申請皆 [F14_CTX_DAILY]；不同對在已下架帖由 F-02 拒絕
+ B07-14r    | PASS   | service_role 同情境同日 2 條皆放行（豁免＋稽核列 2 筆、情境鍵已派生），第 3 條被唯一索引 23505 擋下；U6 今日共 14 條（未超 15 條總上限）
+ B07-14s    | PASS   | 昨日未結束對話跨日仍被唯一索引 23505 擋住（守衛豁免下索引為縱深防禦）
+ B07-14t    | PASS   | 15 個不同情境皆放行，第 16 條新情境被總上限（15 條）拒絕，非情境日上限
+ B07-18a    | PASS   | is_admin() proconfig 含 search_path=public：search_path=public
+ B07-18b    | PASS   | 管理員改舉報狀態為 reviewing 成功（is_admin 鎖定後可重現）
+ B07-18c    | PASS   | 非管理員改舉報狀態 0 列受影響，狀態仍為 open
+ B07-18d    | PASS   | 管理員讀 audit_log 66 列，非管理員 0 列
+ B07-18e    | PASS   | is_admin()：管理員 session=true、一般 session=false
+ B07-PAR-01 | PASS   | 並行第 35 帖：上限守住（35 條），第二會話被守衛拒絕
+ B07-PAR-02 | PASS   | 同向對話競態守住（恰 1 條），第二會話被拒
+ B07-PAR-03 | PASS   | 反向對話競態守住（恰 1 條），第二會話被拒
+ B07-PAR-04 | PASS   | 舉報競態守住（恰 10 則），第二會話被上限拒絕
+ B07-PAR-05 | PASS   | 對話總上限競態守住（恰 15 條），第二會話被總上限拒絕
+(47 rows)
+
+===== 兩庫基線比對（B07-％ 除外；有差異的 test_id 即為 B07 改動造成的回歸）
+ scope | test_id | detail 
+-------+---------+--------
+(0 rows)
+
+== 完成。資料庫：chasing_test_b07／chasing_test_b07_ctrl（隔離庫，不影響 chasing_test）

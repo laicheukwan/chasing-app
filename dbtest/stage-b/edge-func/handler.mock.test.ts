@@ -236,15 +236,21 @@ interface CallResult {
   status: number;
   text: string;
   json: Record<string, unknown>;
+  headers: Headers;
 }
 
 async function callHandler(opts: {
   token?: string;
   body?: unknown;
   method?: string;
+  // SEC08-04 擴充：CORS 測試須設定 Origin／預檢標頭，並讀取回應標頭。
+  origin?: string;
+  requestHeaders?: Record<string, string>;
 }): Promise<CallResult> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (opts.token !== undefined) headers["Authorization"] = `Bearer ${opts.token}`;
+  if (opts.origin !== undefined) headers["Origin"] = opts.origin;
+  if (opts.requestHeaders) Object.assign(headers, opts.requestHeaders);
   const res = await capturedHandler!(
     new Request("http://localhost/functions/v1/delete-account", {
       method: opts.method ?? "POST",
@@ -259,8 +265,22 @@ async function callHandler(opts: {
   } catch {
     // 非 JSON 回應（如 204）保持空物件。
   }
-  return { status: res.status, text, json: j };
+  return { status: res.status, text, json: j, headers: res.headers };
 }
+
+// CORS 斷言小工具：允許來源須反射正規化 origin、帶 Vary；
+// 拒絕來源須無 Allow-Origin、仍帶 Vary。
+function assertAllowedOrigin(h: Headers, expected: string, where: string): void {
+  assertEquals(h.get("Access-Control-Allow-Origin"), expected, `${where} 須反射 Allow-Origin: ${expected}`);
+  assertEquals(h.get("Vary"), "Origin", `${where} 須帶 Vary: Origin`);
+}
+
+function assertNoAllowOrigin(h: Headers, where: string): void {
+  assertEquals(h.get("Access-Control-Allow-Origin"), null, `${where} 不得帶 Allow-Origin`);
+  assertEquals(h.get("Vary"), "Origin", `${where} 須帶 Vary: Origin`);
+}
+
+const PROD_ORIGIN = "https://laicheukwan.github.io";
 
 // ---------- 六步順序＋快樂路徑 ----------
 
@@ -545,4 +565,245 @@ Deno.test("mock：快樂路徑的日誌不含密碼、token、金鑰、原始 UU
     !seen.some((l) => l.includes("old token invalidated")),
     "getUser 成功時日誌不得寫 old token invalidated",
   );
+});
+
+// ---------- CORS（V02-SEC-08 SEC08-04，設計見 sec08/04-cors-design.md §5.2） ----------
+// 本地 deno mock 測試：驗證白名單反射、Vary、OPTIONS 標頭與無副作用。
+// 真實瀏覽器預檢與遠端行為不在此覆蓋，列為 REMOTE TEST REQUIRED R-01～R-06。
+// 實際回應不得帶 Allow-Headers（D-CORS-05：只用於 OPTIONS），以下
+// 快樂路徑與錯誤回應案例一併鎖住此點。
+
+Deno.test("CORS-01：正式來源 POST 快樂路徑，六步照常完成且反射 Allow-Origin", async () => {
+  resetMock();
+  const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c01" }, origin: PROD_ORIGIN });
+  assertEquals(r.status, 200, `C-01 須回 200，實得 ${r.status}：${r.text}`);
+  assertEquals(r.json["status"], "completed", "C-01 六步須照常完成");
+  assertAllowedOrigin(r.headers, PROD_ORIGIN, "C-01");
+  assertEquals(r.headers.get("Access-Control-Allow-Headers"), null, "C-01 實際回應不得帶 Allow-Headers");
+});
+
+Deno.test("CORS-02：正式來源 OPTIONS 預檢回 204，標頭齊全", async () => {
+  resetMock();
+  const r = await callHandler({
+    method: "OPTIONS",
+    origin: PROD_ORIGIN,
+    requestHeaders: {
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization, x-client-info, apikey, content-type",
+    },
+  });
+  assertEquals(r.status, 204, `C-02 須回 204，實得 ${r.status}`);
+  assertAllowedOrigin(r.headers, PROD_ORIGIN, "C-02");
+  assertEquals(
+    r.headers.get("Access-Control-Allow-Headers"),
+    "authorization, x-client-info, apikey, content-type",
+    "C-02 Allow-Headers 須含四項",
+  );
+  assertEquals(r.headers.get("Access-Control-Allow-Methods"), "POST, OPTIONS", "C-02 Allow-Methods 須為 POST, OPTIONS");
+  assertEquals(r.headers.get("Access-Control-Max-Age"), "86400", "C-02 Max-Age 須為 86400");
+});
+
+Deno.test("CORS-03：開發來源（開關開）POST 反射 localhost 與 127.0.0.1", async () => {
+  resetMock();
+  Deno.env.set("ALLOW_DEV_ORIGINS", "true");
+  try {
+    for (const dev of ["http://localhost:8000", "http://127.0.0.1:8000"]) {
+      resetMock();
+      const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c03" }, origin: dev });
+      assertEquals(r.status, 200, `C-03 ${dev} 須回 200，實得 ${r.status}：${r.text}`);
+      assertAllowedOrigin(r.headers, dev, `C-03 ${dev}`);
+    }
+  } finally {
+    Deno.env.delete("ALLOW_DEV_ORIGINS");
+  }
+});
+
+Deno.test("CORS-04：開發來源（開關關）POST 業務照常但無 Allow-Origin", async () => {
+  resetMock();
+  Deno.env.delete("ALLOW_DEV_ORIGINS");
+  const off = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c04a" }, origin: "http://localhost:8000" });
+  assertEquals(off.status, 200, `C-04 開關未設須業務照常回 200，實得 ${off.status}：${off.text}`);
+  assertNoAllowOrigin(off.headers, "C-04 開關未設");
+
+  resetMock();
+  Deno.env.set("ALLOW_DEV_ORIGINS", "false");
+  try {
+    const f = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c04b" }, origin: "http://localhost:8000" });
+    assertEquals(f.status, 200, `C-04 開關 false 須業務照常回 200，實得 ${f.status}：${f.text}`);
+    assertNoAllowOrigin(f.headers, "C-04 開關 false");
+  } finally {
+    Deno.env.delete("ALLOW_DEV_ORIGINS");
+  }
+});
+
+Deno.test("CORS-05：偽造主機三件套皆拒絕反射，業務狀態碼不變", async () => {
+  const spoofs = [
+    "https://laicheukwan.github.io.evil.com",
+    "https://evil-laicheukwan.github.io",
+    "https://laicheukwan.github.io.attacker.com",
+  ];
+  for (const origin of spoofs) {
+    resetMock();
+    const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c05" }, origin });
+    assertEquals(r.status, 200, `C-05 ${origin} 業務須照常回 200，實得 ${r.status}：${r.text}`);
+    assertNoAllowOrigin(r.headers, `C-05 ${origin}`);
+  }
+});
+
+Deno.test("CORS-06：開發埠號未列入（3000／5500／8080／無埠）皆拒絕反射", async () => {
+  const ports = [
+    "http://localhost:3000",
+    "http://localhost:5500",
+    "http://localhost:8080",
+    "http://localhost",
+  ];
+  for (const origin of ports) {
+    resetMock();
+    const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c06" }, origin });
+    assertEquals(r.status, 200, `C-06 ${origin} 業務須照常回 200，實得 ${r.status}：${r.text}`);
+    assertNoAllowOrigin(r.headers, `C-06 ${origin}`);
+  }
+});
+
+Deno.test("CORS-07：開發來源 https 拒絕反射（開發只允 http，開關開亦然）", async () => {
+  resetMock();
+  Deno.env.set("ALLOW_DEV_ORIGINS", "true");
+  try {
+    const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c07" }, origin: "https://localhost:8000" });
+    assertEquals(r.status, 200, `C-07 業務須照常回 200，實得 ${r.status}：${r.text}`);
+    assertNoAllowOrigin(r.headers, "C-07 https://localhost:8000");
+  } finally {
+    Deno.env.delete("ALLOW_DEV_ORIGINS");
+  }
+});
+
+Deno.test("CORS-08：userinfo 詭計拒絕反射（解析後 host 為 evil.com）", async () => {
+  resetMock();
+  const r = await callHandler({
+    token: freshJwt(),
+    body: { idempotency_key: "key-c08" },
+    origin: "https://laicheukwan.github.io@evil.com",
+  });
+  assertEquals(r.status, 200, `C-08 業務須照常回 200，實得 ${r.status}：${r.text}`);
+  assertNoAllowOrigin(r.headers, "C-08 userinfo 詭計");
+});
+
+Deno.test("CORS-09：大小寫與預設埠正規化，回正規化後小寫、無埠值", async () => {
+  const cases = [
+    "HTTPS://LAICHEUKWAN.GITHUB.IO",
+    "https://laicheukwan.github.io:443",
+  ];
+  for (const origin of cases) {
+    resetMock();
+    const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c09" }, origin });
+    assertEquals(r.status, 200, `C-09 ${origin} 須回 200，實得 ${r.status}：${r.text}`);
+    assertAllowedOrigin(r.headers, PROD_ORIGIN, `C-09 ${origin}`);
+  }
+});
+
+Deno.test("CORS-10：null 與 file:// 來源拒絕反射，業務狀態碼不變", async () => {
+  resetMock();
+  const n = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c10a" }, origin: "null" });
+  assertEquals(n.status, 200, `C-10 null 業務須照常回 200，實得 ${n.status}：${n.text}`);
+  assertNoAllowOrigin(n.headers, "C-10 null");
+
+  resetMock();
+  const f = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c10b" }, origin: "file://" });
+  assertEquals(f.status, 200, `C-10 file:// 業務須照常回 200，實得 ${f.status}：${f.text}`);
+  assertNoAllowOrigin(f.headers, "C-10 file://");
+});
+
+Deno.test("CORS-11：無 Origin（curl 情境）照常執行，無 Allow-Origin、有 Vary", async () => {
+  resetMock();
+  const r = await callHandler({ token: freshJwt(), body: { idempotency_key: "key-c11" } });
+  assertEquals(r.status, 200, `C-11 無 Origin 須回 200，實得 ${r.status}：${r.text}`);
+  assertNoAllowOrigin(r.headers, "C-11 無 Origin");
+});
+
+Deno.test("CORS-12：錯誤回應帶 CORS（允許來源）：401／403／405 狀態與錯誤碼不變且反射", async () => {
+  // (a) 無 token → 401
+  resetMock();
+  const noToken = await callHandler({ body: { idempotency_key: "key-c12a" }, origin: PROD_ORIGIN });
+  assertEquals(noToken.status, 401, `C-12(a) 須回 401，實得 ${noToken.status}`);
+  assertEquals(noToken.json["error"], "REAUTH_REQUIRED", "C-12(a) 錯誤碼須為 REAUTH_REQUIRED");
+  assertAllowedOrigin(noToken.headers, PROD_ORIGIN, "C-12(a)");
+
+  // (b) 再驗證過期 → 403
+  resetMock();
+  mock.lastSignInAt = new Date(Date.now() - 11 * 60_000).toISOString();
+  const oldJwt = makeJwt(Math.floor(Date.now() / 1000) - 11 * 60);
+  const expired = await callHandler({ token: oldJwt, body: { idempotency_key: "key-c12b" }, origin: PROD_ORIGIN });
+  assertEquals(expired.status, 403, `C-12(b) 須回 403，實得 ${expired.status}`);
+  assertEquals(expired.json["error"], "REAUTH_REQUIRED", "C-12(b) 錯誤碼須為 REAUTH_REQUIRED");
+  assertAllowedOrigin(expired.headers, PROD_ORIGIN, "C-12(b)");
+
+  // (c) GET → 405
+  resetMock();
+  const get = await callHandler({ token: freshJwt(), method: "GET", origin: PROD_ORIGIN });
+  assertEquals(get.status, 405, `C-12(c) 須回 405，實得 ${get.status}`);
+  assertEquals(get.json["error"], "JOB_START_FAILED", "C-12(c) 錯誤碼須為 JOB_START_FAILED");
+  assertAllowedOrigin(get.headers, PROD_ORIGIN, "C-12(c)");
+});
+
+Deno.test("CORS-13：錯誤回應帶 CORS（拒絕來源）：401／405 狀態不變、無 Allow-Origin、有 Vary", async () => {
+  resetMock();
+  const evil = "https://evil.example.com";
+  const noToken = await callHandler({ body: { idempotency_key: "key-c13a" }, origin: evil });
+  assertEquals(noToken.status, 401, `C-13(a) 須回 401，實得 ${noToken.status}`);
+  assertEquals(noToken.json["error"], "REAUTH_REQUIRED", "C-13(a) 錯誤碼須為 REAUTH_REQUIRED");
+  assertNoAllowOrigin(noToken.headers, "C-13(a)");
+
+  resetMock();
+  const get = await callHandler({ token: freshJwt(), method: "GET", origin: evil });
+  assertEquals(get.status, 405, `C-13(b) 須回 405，實得 ${get.status}`);
+  assertNoAllowOrigin(get.headers, "C-13(b)");
+});
+
+Deno.test("CORS-14：預檢帶 apikey／x-client-info，Allow-Headers 須含兩項", async () => {
+  resetMock();
+  const r = await callHandler({
+    method: "OPTIONS",
+    origin: PROD_ORIGIN,
+    requestHeaders: {
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "apikey, x-client-info",
+    },
+  });
+  assertEquals(r.status, 204, `C-14 須回 204，實得 ${r.status}`);
+  const allowHeaders = r.headers.get("Access-Control-Allow-Headers") ?? "";
+  assert(allowHeaders.includes("apikey"), "C-14 Allow-Headers 須含 apikey");
+  assert(allowHeaders.includes("x-client-info"), "C-14 Allow-Headers 須含 x-client-info");
+  assertAllowedOrigin(r.headers, PROD_ORIGIN, "C-14");
+});
+
+Deno.test("CORS-15：預檢拒絕來源回 204（非 403）、無 Allow-Origin、無任何 RPC 呼叫", async () => {
+  resetMock();
+  const r = await callHandler({
+    method: "OPTIONS",
+    origin: "https://evil.example.com",
+    requestHeaders: {
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization, x-client-info, apikey, content-type",
+    },
+  });
+  assertEquals(r.status, 204, `C-15 須回 204（非 403），實得 ${r.status}`);
+  assertNoAllowOrigin(r.headers, "C-15");
+  assertEquals(requests.length, 0, "C-15 OPTIONS 不得呼叫任何 RPC／API");
+});
+
+Deno.test("CORS-16：預檢無 Origin 回 204、無 Allow-Origin、有 Vary、無 RPC 呼叫", async () => {
+  resetMock();
+  const r = await callHandler({ method: "OPTIONS" });
+  assertEquals(r.status, 204, `C-16 須回 204，實得 ${r.status}`);
+  assertNoAllowOrigin(r.headers, "C-16");
+  assertEquals(requests.length, 0, "C-16 OPTIONS 不得呼叫任何 RPC／API");
+});
+
+Deno.test("CORS-17：OPTIONS 不帶 Authorization 亦回 204，且不建立任務", async () => {
+  resetMock();
+  const r = await callHandler({ method: "OPTIONS", origin: PROD_ORIGIN });
+  assertEquals(r.status, 204, `C-17 須回 204，實得 ${r.status}`);
+  assertAllowedOrigin(r.headers, PROD_ORIGIN, "C-17");
+  assertEquals(reqIndex("/rpc/start_deletion_job"), -1, "C-17 OPTIONS 不得建立刪除任務");
+  assertEquals(requests.length, 0, "C-17 OPTIONS 不得呼叫任何 RPC／API");
 });

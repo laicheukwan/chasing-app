@@ -456,7 +456,7 @@ end $$;
 
 -- ---------- R-82（F-08b）：posts／reviews 寫入含聯絡方式→存入值已被遮罩、原文不可得 ----------
 do $$
-declare b text; vn text; mw text; mt text; rb text;
+declare b text; vn text; mw text; mt text; n int;
 begin
   -- 帖子：body／venue／meet_where 含手機／郵箱，meet_time 保持 NULL（驗證 NULL 不被轉為空字串）
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
@@ -486,16 +486,27 @@ begin
   update public.conversations set status = 'accepted' where id = 'bbbbbbbb-0040-4000-8000-000000000040';
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   update public.conversations set status = 'closed' where id = 'bbbbbbbb-0040-4000-8000-000000000040';
-  insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
-  values ('bbbbbbbb-0040-4000-8000-000000000040', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5, '我的電話 0987654321');
-  select body into rb from public.reviews
-  where conversation_id = 'bbbbbbbb-0040-4000-8000-000000000040' and reviewer_id = '22222222-2222-2222-2222-222222222222';
-  if rb like '%0987654321%' then
-    insert into public.test_results values ('R-82','FAIL','評價聯絡方式未遮罩：'||coalesce(rb, 'NULL'));
-  elsif rb like '%[已移除的聯絡方式]%' then
-    insert into public.test_results values ('R-82','PASS','帖子 body／venue／meet_where 與評價 body 的手機／郵箱寫入時已被遮罩，原文不可得；meet_time NULL 保持 NULL');
+  -- 評價段改為暫停期否定測試（F-09，0013）：tester 的 reviews INSERT 已被收回，
+  -- 寫入須在權限層被拒（42501，訊息含 permission denied），且無列寫入。
+  -- 評價遮罩的覆蓋移交新增的 R-82-SR（service_role 段，見本檔後段）。
+  begin
+    insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
+    values ('bbbbbbbb-0040-4000-8000-000000000040', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5, '我的電話 0987654321');
+    insert into public.test_results values ('R-82','FAIL','暫停期間評價竟寫入成功');
+    return;
+  exception when others then
+    if sqlerrm not like '%permission denied%' and sqlerrm not like '%insufficient_privilege%' then
+      insert into public.test_results values ('R-82','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+      return;
+    end if;
+  end;
+  select count(*) into n from public.reviews
+  where conversation_id = 'bbbbbbbb-0040-4000-8000-000000000040'
+    and reviewer_id = '22222222-2222-2222-2222-222222222222';
+  if n = 0 then
+    insert into public.test_results values ('R-82','PASS','帖子 body／venue／meet_where 的手機／郵箱寫入時已被遮罩，原文不可得；meet_time NULL 保持 NULL；評價寫入被權限層拒絕（42501），未寫入（評價遮罩覆蓋由 R-82-SR 承接）');
   else
-    insert into public.test_results values ('R-82','FAIL','評價遮罩標記缺失：'||coalesce(rb, 'NULL'));
+    insert into public.test_results values ('R-82','FAIL','拒絕後評價寫入了 '||n||' 列');
   end if;
 exception when others then
   insert into public.test_results values ('R-82','FAIL','寫入含聯絡方式的帖子／評價被拒：'||sqlerrm);
@@ -503,7 +514,7 @@ end $$;
 
 -- ---------- R-83（F-08b）：正常帖子／評價寫入不受影響 ----------
 do $$
-declare b text; rb text;
+declare b text; n int;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   -- 正常帖子：無聯絡方式的內文原樣存入；改標題後內文不變
@@ -524,18 +535,75 @@ begin
   update public.conversations set status = 'accepted' where id = 'bbbbbbbb-0033-4000-8000-000000000033';
   perform set_config('app.current_user', '33333333-3333-3333-3333-333333333333', false);
   update public.conversations set status = 'closed' where id = 'bbbbbbbb-0033-4000-8000-000000000033';
+  -- 評價段改為暫停期否定測試（F-09，0013）：tester 的 reviews INSERT 已被收回，
+  -- 寫入須在權限層被拒（42501，訊息含 permission denied），且無列寫入。
+  -- 正常評價原樣存入的覆蓋移交新增的 R-83-SR（service_role 段，見本檔後段）。
+  begin
+    insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
+    values ('bbbbbbbb-0033-4000-8000-000000000033', '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 5, '準時，溝通順暢');
+    insert into public.test_results values ('R-83','FAIL','暫停期間評價竟寫入成功');
+    return;
+  exception when others then
+    if sqlerrm not like '%permission denied%' and sqlerrm not like '%insufficient_privilege%' then
+      insert into public.test_results values ('R-83','FAIL','評價被拒但不是權限錯誤：'||left(sqlerrm, 80));
+      return;
+    end if;
+  end;
+  select count(*) into n from public.reviews
+  where conversation_id = 'bbbbbbbb-0033-4000-8000-000000000033'
+    and reviewer_id = '33333333-3333-3333-3333-333333333333';
+  if n = 0 then
+    insert into public.test_results values ('R-83','PASS','正常帖子寫入不受影響，內文原樣存入；評價寫入被權限層拒絕（42501），未寫入（原樣存入覆蓋由 R-83-SR 承接）');
+  else
+    insert into public.test_results values ('R-83','FAIL','拒絕後評價寫入了 '||n||' 列');
+  end if;
+exception when others then
+  insert into public.test_results values ('R-83','FAIL','正常寫入被拒：'||sqlerrm);
+end $$;
+
+-- ---------- R-82-SR／R-83-SR（F-08b／F-09 對照）：service_role 寫入評價仍走遮罩 ----------
+-- R-82／R-83 的 tester 評價段已改為暫停期否定測試；遮罩與原樣存入的覆蓋
+-- 由本段承接。重用 R-82／R-83 已建立的接受→關閉對話 0040／0033，
+-- 寫入後查核、隨後清理刪除（不留殘留列）。
+\c chasing_test service_role
+do $$
+declare rb text; n int;
+begin
+  -- R-82-SR：含聯絡方式的評價內文→存入值已被遮罩、原文不可得
+  insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
+  values ('bbbbbbbb-0040-4000-8000-000000000040', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 5, '我的電話 0987654321');
+  select body into rb from public.reviews
+  where conversation_id = 'bbbbbbbb-0040-4000-8000-000000000040' and reviewer_id = '22222222-2222-2222-2222-222222222222';
+  if rb like '%0987654321%' then
+    insert into public.test_results values ('R-82-SR','FAIL','service_role 評價聯絡方式未遮罩：'||coalesce(rb, 'NULL'));
+  elsif rb like '%[已移除的聯絡方式]%' then
+    insert into public.test_results values ('R-82-SR','PASS','service_role 評價手機寫入時已被遮罩，原文不可得');
+  else
+    insert into public.test_results values ('R-82-SR','FAIL','service_role 評價遮罩標記缺失：'||coalesce(rb, 'NULL'));
+  end if;
+  delete from public.reviews
+  where conversation_id = 'bbbbbbbb-0040-4000-8000-000000000040' and reviewer_id = '22222222-2222-2222-2222-222222222222';
+  -- R-83-SR：正常評價內文原樣存入
   insert into public.reviews (conversation_id, reviewer_id, reviewee_id, stars, body)
   values ('bbbbbbbb-0033-4000-8000-000000000033', '33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111', 5, '準時，溝通順暢');
   select body into rb from public.reviews
   where conversation_id = 'bbbbbbbb-0033-4000-8000-000000000033' and reviewer_id = '33333333-3333-3333-3333-333333333333';
   if rb = '準時，溝通順暢' then
-    insert into public.test_results values ('R-83','PASS','正常帖子／評價寫入不受影響，內文原樣存入');
+    insert into public.test_results values ('R-83-SR','PASS','service_role 正常評價內文原樣存入');
   else
-    insert into public.test_results values ('R-83','FAIL','正常評價內文被改寫為 '||coalesce(rb, 'NULL'));
+    insert into public.test_results values ('R-83-SR','FAIL','service_role 正常評價內文被改寫為 '||coalesce(rb, 'NULL'));
+  end if;
+  delete from public.reviews
+  where conversation_id = 'bbbbbbbb-0033-4000-8000-000000000033' and reviewer_id = '33333333-3333-3333-3333-333333333333';
+  select count(*) into n from public.reviews
+  where conversation_id in ('bbbbbbbb-0040-4000-8000-000000000040', 'bbbbbbbb-0033-4000-8000-000000000033');
+  if n <> 0 then
+    insert into public.test_results values ('R-83-SR','FAIL','R-82-SR／R-83-SR 清理後仍殘留 '||n||' 列評價');
   end if;
 exception when others then
-  insert into public.test_results values ('R-83','FAIL','正常寫入被拒：'||sqlerrm);
+  insert into public.test_results values ('R-82-SR','FAIL','service_role 評價對照出錯：'||sqlerrm);
 end $$;
+\c chasing_test tester
 
 -- ---------- R-84（F-01）：service_role 仍可寫入 contact_revealed_at；
 -- 正常 accept／decline／close 不受影響 ----------
@@ -606,22 +674,26 @@ begin
   -- public schema 應無任何視圖（0001–0012 未建視圖）
   select count(*) into v_views from pg_views where schemaname = 'public';
   if v_views <> 0 then v_bad := v_bad || 'public 有視圖 ' || v_views || ' 個；'; end if;
-  -- SECURITY DEFINER 函數應恰好是核准的 16 個（2026-12-02 階段 B 合併更新：
+  -- SECURITY DEFINER 函數應恰好是核准的 17 個（0013 新增
+  -- guard_conversation_context_daily_limit；2026-12-02 階段 B 合併更新：
   -- 以最終 0001–0012 全量重建實測為準；舊版 4 個只適用於 0001–0008 範圍）
   select string_agg(p.proname, ',' order by p.proname) into v_defs
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef;
-  if v_defs <> 'advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanup_audit_logs,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mask_contact_on_write,start_deletion_job' then
+  if v_defs <> 'advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanup_audit_logs,guard_conversation_context_daily_limit,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mask_contact_on_write,start_deletion_job' then
     v_bad := v_bad || 'SECURITY DEFINER 函數清單不符：' || coalesce(v_defs, 'NULL') || '；';
   end if;
   -- 守衛觸發器函數不得為 SECURITY DEFINER（避免越權寫入）
   -- 注意：三個每日上限守衛（guard_post_daily_limit／guard_conversation_daily_limit／
   -- guard_report_daily_limit）與 guard_message_limit、log_retention_exception_change、
   -- cleanup_audit_logs、backfill_favorite_snapshots 依設計即為 SECURITY DEFINER，
-  -- 故不在此檢查清單內（見上方核准清單）。
+  -- 故不在此檢查清單內（見上方核准清單）。情境守衛
+  -- guard_conversation_context_daily_limit（0013）同樣依設計為 SECURITY DEFINER
+  --（須以定義者身分讀全部對話做計數），亦不在此清單；其配對函數
+  -- guard_post_event_link（0013，純函數、依 current_user 判斷）必須在清單內。
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
              where n.nspname = 'public' and p.prosecdef
-               and p.proname in ('guard_post_status','guard_conversation_status','guard_report_fields',
+               and p.proname in ('guard_post_status','guard_conversation_status','guard_post_event_link','guard_report_fields',
                                  'protect_profile_server_fields','protect_notification_fields','protect_message_fields',
                                  'guard_avatar_path','protect_favorite_snapshot','force_favorite_snapshot_defaults',
                                  'maintain_retention_exception_updated','guard_retention_exception_renewal',
@@ -630,7 +702,7 @@ begin
     v_bad := v_bad || '守衛函數不應為 SECURITY DEFINER；';
   end if;
   if v_bad = '' then
-    insert into public.test_results values ('R-85','PASS','無 public 視圖；SECURITY DEFINER 函數恰為核准的 16 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／cleanup_audit_logs／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mask_contact_on_write／start_deletion_job），守衛函數皆非 SECURITY DEFINER');
+    insert into public.test_results values ('R-85','PASS','無 public 視圖；SECURITY DEFINER 函數恰為核准的 17 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／cleanup_audit_logs／guard_conversation_context_daily_limit／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mask_contact_on_write／start_deletion_job），守衛函數皆非 SECURITY DEFINER');
   else
     insert into public.test_results values ('R-85','FAIL',v_bad);
   end if;

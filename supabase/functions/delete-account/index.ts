@@ -61,6 +61,66 @@ const AVATAR_MAX_ATTEMPTS = 2;
 // 允許的時鐘偏差（再驗證時間比伺服器時間略早／略晚）。
 const CLOCK_SKEW_MS = 60 * 1000;
 
+// ---------- CORS（V02-SEC-08 SEC08-04，設計見 sec08/04-cors-design.md） ----------
+// 正式環境白名單（恆生效）：只列已啟用的正式來源。
+// 正式來源一律精確比對；不得加入萬用來源、null、file://、
+// 未啟用的自訂網域（chasing4u.com 啟用時再以獨立小改動加入）。
+const PROD_ORIGINS = [
+  "https://laicheukwan.github.io",
+];
+
+// 開發環境白名單（預設關閉）：只有 ALLOW_DEV_ORIGINS 明確為
+// "true" 時才生效；正式部署必須不設此 Secret。
+// 埠號逐條列出，不得改為「任意埠」前綴比對；5500（Live Server）
+// 不列入（倉庫內無此用法實證）。
+const DEV_ORIGINS = [
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+];
+
+// 預檢快取：86400 秒＝24 小時（D-CORS-03 定案）。
+const CORS_MAX_AGE = "86400";
+// 預檢允許的請求標頭：supabase-js 經 functions.invoke 實際會送
+// apikey 與 x-client-info，缺了預檢會被瀏覽器拒絕。
+// 只用於 OPTIONS 回應，實際回應不需要此標頭。
+const CORS_ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
+
+// 是否允許開發來源（精確字串比對，預設關閉）。
+// 每次請求時讀取，不得在模組載入時讀取一次，否則開關改動
+// 須重部署才生效（設計 §5.1 審查項）。
+function devOriginsEnabled(): boolean {
+  return Deno.env.get("ALLOW_DEV_ORIGINS") === "true";
+}
+
+// 解析後精確比對：以 URL 解析取 origin 再逐條 === 比對。
+// 禁用 startsWith／includes／寬鬆正則／後綴比對。
+function isAllowedOrigin(origin: string | null): boolean {
+  if (!origin) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false; // 解析失敗（如 "*"）即拒絕，不 fallback
+  }
+  if (parsed.origin === "null") return false; // file:// 等不透明來源
+  const allowed = devOriginsEnabled()
+    ? [...PROD_ORIGINS, ...DEV_ORIGINS]
+    : PROD_ORIGINS;
+  return allowed.some((entry) => new URL(entry).origin === parsed.origin);
+}
+
+// 單一 CORS 標頭產生點：全部回應（含錯誤回應）皆走此函數。
+// 白名單外不回 Allow-Origin；Vary: Origin 全部回應皆帶。
+// 回傳解析後正規化值（小寫、去預設埠），不回原始字串。
+function corsHeaders(req: Request): Record<string, string> {
+  const headers: Record<string, string> = { "Vary": "Origin" };
+  const origin = req.headers.get("Origin");
+  if (origin && isAllowedOrigin(origin)) {
+    headers["Access-Control-Allow-Origin"] = new URL(origin).origin;
+  }
+  return headers;
+}
+
 // ---------- 型別 ----------
 
 type JobStatus =
@@ -104,21 +164,21 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 // ---------- 小工具 ----------
 
-function jsonResponse(body: unknown, status: number): Response {
+function jsonResponse(body: unknown, status: number, req: Request): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "authorization, content-type",
+      ...corsHeaders(req),
     },
   });
 }
 
-function errorResponse(code: string, status: number): Response {
+function errorResponse(code: string, status: number, req: Request): Response {
   return jsonResponse(
     { error: code, message: ERROR_MESSAGES[code] ?? "刪除失敗，請稍後再試" },
     status,
+    req,
   );
 }
 
@@ -229,14 +289,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(null, {
       status: 204,
       headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "authorization, content-type",
+        ...corsHeaders(req),
+        "Access-Control-Allow-Headers": CORS_ALLOW_HEADERS,
         "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Max-Age": CORS_MAX_AGE,
       },
     });
   }
   if (req.method !== "POST") {
-    return errorResponse("JOB_START_FAILED", 405);
+    return errorResponse("JOB_START_FAILED", 405, req);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -244,7 +305,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!supabaseUrl || !serviceRoleKey) {
     // 伺服器設定缺失：不透露細節，只記步驟結果。
     console.error("delete-account: missing server configuration");
-    return errorResponse("JOB_START_FAILED", 500);
+    return errorResponse("JOB_START_FAILED", 500, req);
   }
 
   // 假名化金鑰（B01／S0-L3）：取自 Edge Function Secrets。
@@ -255,14 +316,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const hmacKeyVersion = Number(Deno.env.get("AUDIT_HMAC_KEY_VERSION") ?? "1");
   if (!hmacKey || !Number.isInteger(hmacKeyVersion) || hmacKeyVersion < 1) {
     console.error("delete-account: missing or invalid AUDIT_HMAC_KEY");
-    return errorResponse("JOB_START_FAILED", 500);
+    return errorResponse("JOB_START_FAILED", 500, req);
   }
 
   // ---- 呼叫者 JWT（絕不接受前端傳入的 user_id）----
   const authHeader = req.headers.get("Authorization") ?? "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!token) {
-    return errorResponse("REAUTH_REQUIRED", 401);
+    return errorResponse("REAUTH_REQUIRED", 401, req);
   }
 
   // 以使用者 token 驗證身份（F-R3 修復：此 client 只調
@@ -275,7 +336,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   if (!publishableKey) {
     console.error("delete-account: missing publishable key");
-    return errorResponse("JOB_START_FAILED", 500);
+    return errorResponse("JOB_START_FAILED", 500, req);
   }
   const userClient = createClient(supabaseUrl, publishableKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
@@ -284,7 +345,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
   const user = userData?.user;
   if (userError || !user) {
-    return errorResponse("REAUTH_REQUIRED", 401);
+    return errorResponse("REAUTH_REQUIRED", 401, req);
   }
   const userId = user.id;
 
@@ -314,7 +375,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const payload = decodeJwtPayload(token);
   const reauthOk = isReauthFresh(payload, user.last_sign_in_at ?? null);
   if (!reauthOk) {
-    return errorResponse("REAUTH_REQUIRED", 403);
+    return errorResponse("REAUTH_REQUIRED", 403, req);
   }
   // reauth_verified_at 以伺服器端確認的時間為準（非前端自稱）。
   const reauthVerifiedAt = new Date().toISOString();
@@ -364,10 +425,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // 以免掩蓋 bug。呼叫端一律以本函數回應推進失敗。
   const advanceErrorResponse = (adv: AdvanceResult): Response => {
     if (adv.error_code === "STATUS_CONFLICT") {
-      return errorResponse("DELETION_IN_PROGRESS", 409);
+      return errorResponse("DELETION_IN_PROGRESS", 409, req);
     }
     console.error("delete-account: advance rejected", adv.job_id, adv.error_code, adv.current_status);
-    return errorResponse("JOB_START_FAILED", 500);
+    return errorResponse("JOB_START_FAILED", 500, req);
   };
 
   const { data: jobData, error: jobError } = await admin.rpc("start_deletion_job", {
@@ -380,15 +441,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const msg = jobError?.message ?? "";
     console.error("delete-account: start job failed", msg);
     if (msg.includes("DELETION_IN_PROGRESS")) {
-      return errorResponse("DELETION_IN_PROGRESS", 409);
+      return errorResponse("DELETION_IN_PROGRESS", 409, req);
     }
     if (msg.includes("MAX_ATTEMPTS_EXCEEDED")) {
-      return errorResponse("MAX_ATTEMPTS_EXCEEDED", 409);
+      return errorResponse("MAX_ATTEMPTS_EXCEEDED", 409, req);
     }
     if (msg.includes("REAUTH_REQUIRED")) {
-      return errorResponse("REAUTH_REQUIRED", 403);
+      return errorResponse("REAUTH_REQUIRED", 403, req);
     }
-    return errorResponse("JOB_START_FAILED", 500);
+    return errorResponse("JOB_START_FAILED", 500, req);
   }
   const job = jobData as StartJobResult;
   const jobId = job.job_id;
@@ -396,7 +457,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   // 冪等重放：任務已完成，不做任何事，直接回成功。
   if (job.already_completed || job.status === "completed") {
-    return jsonResponse({ ok: true, status: "completed", already_completed: true }, 200);
+    return jsonResponse({ ok: true, status: "completed", already_completed: true }, 200, req);
   }
 
   // 依任務目前狀態決定從哪一步繼續（已完成的階段不重跑）。
@@ -474,7 +535,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         errorCode: "SESSION_REVOKE_FAILED",
         errorDetail: "signOut failed",
       });
-      return errorResponse("SESSION_REVOKE_FAILED", 500);
+      return errorResponse("SESSION_REVOKE_FAILED", 500, req);
     }
     // 驗證（僅供記錄，不作為失敗條件，理由見上方註解）。
     // 注意：getUser 成功＝舊 token 仍可驗證（未失效），失敗＝已失效；
@@ -525,7 +586,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           errorCode: "ANONYMIZE_FAILED",
           errorDetail: error.message.slice(0, 200),
         });
-        return errorResponse("ANONYMIZE_FAILED", 500);
+        return errorResponse("ANONYMIZE_FAILED", 500, req);
       }
     } else {
       anonymizeResult = data as Record<string, unknown>;
@@ -566,7 +627,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           errorCode: "AUTH_DELETE_FAILED",
           errorDetail: msg.slice(0, 200),
         });
-        return errorResponse("AUTH_DELETE_FAILED", 500);
+        return errorResponse("AUTH_DELETE_FAILED", 500, req);
       }
     }
     const adv = await advance(jobId, "anonymized", "auth_deleted", "auth", "done");
@@ -717,5 +778,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
         : "帳號已刪除",
     },
     200,
+    req,
   );
 });

@@ -6,10 +6,10 @@
 # 測試檔以 sed 複本執行（只換資料庫名，原檔不動）；02b 夾具複本另經 python 調整
 #（見下方說明），正本 02b-fixtures.sql 未動。
 #
-# 流程：叢集檢查／啟動 → 角色 → 建庫（兩庫）→ stub（00-setup）→ migrations 0001–0012
-#       （明確清單，不用 glob 展開目錄）→ 授權（00b）→ 使用者＋結果表（02a）
-#       → 夾具（02b，僅換資料庫名，不改內容）→ 儲存管理（03b）
-#       → 基線回歸（03、03c、05、06、07、08、09、10、11、12、13、14、15）
+# 流程：叢集檢查／啟動 → 角色 → 建庫（兩庫）→ stub（00-setup）→ migrations
+#       （B07 庫 0001–0013、對照庫 0001–0012，明確清單，不用 glob 展開目錄）
+#       → 授權（00b）→ 使用者＋結果表（02a）→ 夾具（02b，僅換資料庫名，不改內容）
+#       → 儲存管理（03b）→ 基線回歸（03、03c、05、06、07、08、09、10、11、12、13、14、15）
 #       → 並行（04）→ B07 新測試（16，僅 B07 庫）→ B07 並行（16-b07-concurrency.sh）
 #       → 印出 B07 結果、兩庫基線比對（差異即為 B07 改動造成的回歸）。
 #
@@ -90,8 +90,18 @@ psql -v ON_ERROR_STOP=1 -d postgres -U postgres -c "drop database if exists $CTR
 echo "== 資料庫 $DB 與 $CTRL 已重建（owner：service_role）"
 
 # ---------- 4. migration 複本：B07 庫用現行檔，對照庫的 0001／0003／0004 用改動前正本 ----------
+# 正本目錄 $TMPD/pristine：0001–0012 已凍結，現行檔即正本；若本機 /tmp 為新
+# 環境而缺失，自動以現行 0001／0003／0004 填補（與凍結前正本同一內容），
+# 對照庫自此與 B07 庫僅差 0013（舊「pre-B07 正本」語義已過時）。
+if [ ! -f "$TMPD/pristine/20261202000001_init_profiles_preferences.sql" ] || [ ! -f "$TMPD/pristine/20261202000003_posts_conversations.sql" ] || [ ! -f "$TMPD/pristine/20261202000004_claims_reviews_reports.sql" ]; then
+  echo "== 正本目錄 $TMPD/pristine 缺失或不完整，以現行 0001／0003／0004 填補（0001–0012 已凍結）"
+  mkdir -p "$TMPD/pristine"
+  cp "$D"/../supabase/migrations/20261202000001_init_profiles_preferences.sql "$D"/../supabase/migrations/20261202000003_posts_conversations.sql "$D"/../supabase/migrations/20261202000004_claims_reviews_reports.sql "$TMPD/pristine/"
+fi
 cp "$D"/../supabase/migrations/*.sql "$TMPD/mig-b07/"
 cp "$D"/../supabase/migrations/*.sql "$TMPD/mig-ctrl/"
+# 對照庫不取 0013：自複本刪除，使對照庫遷移目錄字面即 0001–0012。
+rm -f "$TMPD/mig-ctrl/20261202000013_pair_limit_reviews_pause.sql"
 cp "$TMPD/pristine/20261202000001_init_profiles_preferences.sql" "$TMPD/pristine/20261202000003_posts_conversations.sql" "$TMPD/pristine/20261202000004_claims_reviews_reports.sql" "$TMPD/mig-ctrl/"
 echo "== migration 複本就緒（B07：$TMPD/mig-b07；對照：$TMPD/mig-ctrl，0001／0003／0004 為正本）"
 echo "== B07 版 0001／0003／0004 hash：$(cd "$TMPD/mig-b07" && git hash-object 20261202000001_init_profiles_preferences.sql 20261202000003_posts_conversations.sql 20261202000004_claims_reviews_reports.sql | tr '\n' ' ')"
@@ -129,12 +139,14 @@ echo "== 測試檔複本已產生於 $TMPD/sql 與 $TMPD/sql-ctrl（DB 名已換
 cp "$TMPD/sql/02b-fixtures.sql" "$TMPD/sql-ctrl/02b-fixtures.sql"
 sed -i "s/chasing_test_b07\b/$CTRL/g" "$TMPD/sql-ctrl/02b-fixtures.sql"
 
-# ---------- 7. 建庫函式：stub → migrations 0001–0012（明確清單）→ 授權 → 使用者 → 夾具 ----------
+# ---------- 7. 建庫函式：stub → migrations（明確清單，見呼叫端第 5 參數）→ 授權 → 使用者 → 夾具 ----------
+# 遷移清單以參數傳入（B07 庫 000001–000013、對照庫 000001–000012）：
+# 舊寫死 000001–000012 的迴圈會靜默跳過 0013（02 §10.3 陷阱），已修復。
 build_db() {
-  local target_db="$1" migdir="$2" sqldir="$3" conc="$4"
+  local target_db="$1" migdir="$2" sqldir="$3" conc="$4" miglist="$5" pair_ctx="$6"
   echo "===== 建庫：$target_db（migrations：$migdir）"
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$sqldir/00-setup.sql"
-  for n in 000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012; do
+  for n in $miglist; do
     # 注意：glob 不可在變數賦值右側展開（賦值不做路徑展開），故直接寫在 for 述句中。
     for m in "$migdir"/20261202${n}*.sql; do
       echo "== [$target_db] 套用 $(basename "$m")"
@@ -144,6 +156,10 @@ build_db() {
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$D/00b-grants.sql"
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$D/02a-users.sql"
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$sqldir/02b-fixtures.sql"
+  if [ -n "$pair_ctx" ]; then
+    echo "== [$target_db] 套用 F-14-PAIR 情境夾具 $(basename "$pair_ctx")（僅 B07 庫；對照庫無 event_id 欄位）"
+    psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$pair_ctx"
+  fi
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U service_role -f "$D/03b-storage-admin.sql"
   echo "===== 基線回歸：$target_db"
   psql -v ON_ERROR_STOP=1 -d "$target_db" -U tester -f "$sqldir/03-rls-tests.sql"
@@ -162,10 +178,14 @@ build_db() {
   bash "$conc" || echo "警告：並行測試回傳非 0（見上方結論行）"
 }
 
-# 對照庫先建（基線應全綠，僅 R-85 因 0009–0012 新增 SECURITY DEFINER 函數而 FAIL，屬預期）
-build_db "$CTRL" "$TMPD/mig-ctrl" "$TMPD/sql-ctrl" "$TMPD/04-concurrency-ctrl.sh"
-# B07 庫再建
-build_db "$DB" "$TMPD/mig-b07" "$TMPD/sql" "$TMPD/04-concurrency-b07.sh"
+# 對照庫先建（基線應全綠，僅三項預期差異：R-85——0013 新增 SECURITY DEFINER
+# 函數 guard_conversation_context_daily_limit，對照庫無 0013 故清單不符；
+# G-17——0013 未套用，authenticated 仍有 reviews INSERT，寫入報 23505 而非 42501；
+# G-19——0013 未套用，service_role 建對話無情境守衛豁免稽核列。G-19 探針失敗時
+# 仍須清理探針列，否則 G-01／G-05 會被殘留的已發布帖／對話連帶拖垮。）
+build_db "$CTRL" "$TMPD/mig-ctrl" "$TMPD/sql-ctrl" "$TMPD/04-concurrency-ctrl.sh" "000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012" ""
+# B07 庫再建（含 0013＋F-14-PAIR 情境夾具 02c）
+build_db "$DB" "$TMPD/mig-b07" "$TMPD/sql" "$TMPD/04-concurrency-b07.sh" "000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012 000013" "$D/02c-pair-context.sql"
 
 # ---------- 8. B07 新測試（僅 B07 庫） ----------
 echo "===== B07 新測試：$DB"
@@ -178,8 +198,8 @@ stats() {
   psql -d "$target_db" -U service_role -At -c "
 select 'RLS 03+03c (R-01~R-55): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
 from public.test_results where test_id ~ '^R-([0-4][0-9]|5[0-5])$' or test_id = 'R-46b';
-select '授權 05 (G-01~G-09): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
-from public.test_results where test_id like 'G-%' and test_id < 'G-10';
+select '授權 05 (G-01~G-09＋G-17~G-20＋F09-PAUSE-02): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
+from public.test_results where test_id in ('G-01','G-02','G-03','G-04','G-05','G-06','G-07','G-08','G-09','G-17','G-18','G-19','G-20','F09-PAUSE-02');
 select 'S0 06 (S0-00~S0-08): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
 from public.test_results where test_id like 'S0-%';
 select 'S2 07 (R-56~R-70): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
@@ -191,9 +211,9 @@ from public.test_results where test_id like 'G-1%' and test_id <= 'G-14';
 select '第 6 輪第二輪 09 (R-86~R-90): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
 from public.test_results where test_id like 'R-%' and test_id >= 'R-86' and test_id <= 'R-90';
 select '第 6 輪第二輪 09 (G-15~G-16): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
-from public.test_results where test_id like 'G-1%' and test_id >= 'G-15';
-select '第 6 輪第三輪 10 (R-91~R-102): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
-from public.test_results where test_id ~ '^R-(9[1-9]|10[0-2])$';
+from public.test_results where test_id in ('G-15','G-16');
+select '第 6 輪第三輪 10 (R-51-SR＋R-91~R-102): ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
+from public.test_results where test_id ~ '^R-(9[1-9]|10[0-2])$' or test_id = 'R-51-SR';
 select 'F-23／B06 11: ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'
 from public.test_results where test_id like 'F23-%' or test_id like 'B06-%';
 select 'B01 12: ' || count(*) filter (where status='PASS') || ' PASS / ' || count(*) filter (where status='FAIL') || ' FAIL / 共 ' || count(*) || ' 項'

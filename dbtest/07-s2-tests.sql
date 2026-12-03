@@ -169,12 +169,17 @@ end $$;
 do $$
 declare n int; m text; bad boolean := false;
 begin
-  perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+  perform set_config('app.current_user', '44444444-4444-4444-4444-444444444444', false);
   begin
-    -- P4 已發布、作者 A：唯一拒絕理由是狀態（守衛先於其他檢查拋錯）
+    -- P1 已發布、作者 A：唯一拒絕理由是狀態（守衛先於其他檢查拋錯）
+    -- F-14-PAIR（0013）：原為 B→A 在 P4；C4 同日已佔用該情境當日額度，情境
+    -- 守衛（字母序先於狀態守衛）會先擋下，狀態守衛覆蓋即消失。改為 D→A
+    -- 在 P1：D 與 A 尚無對話（D 僅在 06 有與 B 的對話，06 結束時已清理），
+    -- P1 情境無既有（D,A）對話，情境守衛放行、狀態守衛拒絕。
+    -- P6 不可用（pending，未發布；F-02 會先於狀態守衛擋下，覆蓋即消失）。
     insert into public.conversations (id, post_id, initiator_id, owner_id, status)
-    values ('bbbbbbbb-0020-4000-8000-000000000020', 'aaaaaaaa-0004-4000-8000-000000000004',
-            '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'accepted');
+    values ('bbbbbbbb-0020-4000-8000-000000000020', 'aaaaaaaa-0001-4000-8000-000000000001',
+            '44444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 'accepted');
     insert into public.test_results values ('R-62','FAIL','直接寫入 accepted 對話竟成功');
     return;
   exception when others then
@@ -197,12 +202,14 @@ end $$;
 do $$
 declare n int; m text; bad boolean := false;
 begin
-  perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+  perform set_config('app.current_user', '44444444-4444-4444-4444-444444444444', false);
   begin
-    -- P4 已發布、作者 A：唯一拒絕理由是揭露時間（守衛先於其他檢查拋錯）
+    -- P2 已發布、作者 A：唯一拒絕理由是揭露時間（守衛先於其他檢查拋錯）
+    -- F-14-PAIR（0013）：原為 B→A 在 P4；同 R-62，改為 D→A 在 P2
+    --（情境守衛放行、狀態守衛拒絕，保留揭露時間守衛覆蓋；P6 為 pending 不可用）。
     insert into public.conversations (id, post_id, initiator_id, owner_id, status, contact_revealed_at)
-    values ('bbbbbbbb-0021-4000-8000-000000000021', 'aaaaaaaa-0004-4000-8000-000000000004',
-            '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending', now());
+    values ('bbbbbbbb-0021-4000-8000-000000000021', 'aaaaaaaa-0002-4000-8000-000000000002',
+            '44444444-4444-4444-4444-444444444444', '11111111-1111-1111-1111-111111111111', 'pending', now());
     insert into public.test_results values ('R-63','FAIL','自行寫入聯絡方式揭露時間竟成功');
     return;
   exception when others then
