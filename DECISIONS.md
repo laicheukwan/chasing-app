@@ -375,3 +375,19 @@
 - **獨立審查 CONDITIONAL PASS**（`dbtest/stage-b/sec08/review-sec08.md`）：唯一缺陷 D-REV-01（文件行，`dbtest/stage-b/edge-func/README.md` L85 CORS `*` 描述與已實作白名單反射矛盾）已由本輪文件 Agent 修正，修正後即為 PASS，不須重跑回歸。審查員自寫 CORS 探針 33 項檢查全數 PASS。
 - **D-FINALQA-01 更新**：baseline-last 預期由 6 項 FAIL 改為 5 項（R-27、R-35、R-48、G-01、R-88；B07-09b 已轉 PASS）。
 - **保留 REMOTE TEST REQUIRED**（皆 NOT RUN，不得寫成已驗證）：CORS R-01～R-06、遠端套用（0001–0013，D-7 未定）、回填（B01 金鑰／版本一致回填、B05、0013 已有對話列回填）、Vault 金鑰、A02 端到端（T-V02-03／T-S0-02）、Resend 階段一真實郵件、T-F18-REMOTE-01、T-F23-FE-01。
+
+
+## HQ-PM 決策 D05 至 D10（2026-12-04，APPROVED）
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+
+以下 HQ-PM-D05 至 HQ-PM-D10 對應 PM 對話中的 D05 至 D10，與歷史 D005 至 D010 為不同編號，不覆蓋既有政策。
+
+- HQ-PM-D05：Artist UUID 為永久關聯鍵，保留既有七個 UUID；slug、外部 ID、別名為映射。
+- HQ-PM-D06：獨立永久 Event UUID，保留來源映射及歷史身份；具體 Event/Context 契約須經 PM 聯合審批後實作。
+- HQ-PM-D07：先核實 Berriz 條款，再決定是否停用；不得自行修改正式採集。
+- HQ-PM-D08：Muse SEC-09 允許隔離環境修復及測試，限已批准任務；原工程基線 0b92fa7a。
+- HQ-PM-D09：InstaBox RES-007 允許研究分支原型及測試；原工程基線 c39e861b。
+- HQ-PM-D10：IVE、aespa 及一組對照藝人；對照組由 InstaBox 提案並說明理由。
+
+前置關卡：核對上輪 manifest、SHA、原始報告及測試證據；Muse R02 尚待 PM 獨立讀取。F-14 結構化欄位或前綴選擇（HQ-PM-D11）尚未批准。保留 migration 0001–0013 歷史。禁止合併 main、部署、遠端遷移、付費、正式採集變更及擴大範圍。本次僅同步決策文件，不構成工程驗收或新增授權。
