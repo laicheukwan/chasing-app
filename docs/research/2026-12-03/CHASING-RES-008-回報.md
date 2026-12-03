@@ -164,9 +164,11 @@ U-08-01～U-08-11（含 TWICE Apple 重複條目、WINTER 第二 IG、Jeongyeon 
 ## 8. 推送（本輪提交）
 
 - 分支：research/data-sources；推送前遠端 HEAD e8edd4203a7565a552e758d0e1191840b1db66d9（已核對，見 §0）。
-- 推送後遠端 HEAD：（待填，推送後核對）
-- Diff：（待填，推送後核對）
-- main 與 v0.2-accounts-sync 未被本輪修改（推送後再核對）。
+- 推送後遠端 HEAD：**9c22b02a5527e1e11fb0612184bc63e65b67694d**（父節點即 e8edd420，訊息 `research: CHASING-RES-008 Layer 2/3 identity, Event+Session prototype, Berriz re-verification, migration 0013 review (2026-12-04)`，提交時間 2026-12-04 05:01:20 +0800；授權卡片已批准，未超時、未重試）。
+- Diff（e8edd420→9c22b02a）：**24 files changed, 9807 insertions(+)，0 deletions**——全部為新增，全部在 `docs/research/2026-12-03/`。
+- 24 檔 blob SHA 逐檔核對：研究目錄原件＝clone 樹＝遠端，24/24 一致（清單見研究目錄 `res008-blob-sha.txt`）。
+- main（fc4733547b6fe9dfecd7a51e6b24b98f390648d7）與 v0.2-accounts-sync（0a3b82c9b2b627fbbe36be01b49d4309f68d1066）未被本輪修改。
+- 補充提交：本檔 §8 於推送後填入實際 SHA 及 Diff，另以補充提交推送（僅修訂本檔），遠端 blob SHA 見補充核對。
 
 ## 9. 異常
 
