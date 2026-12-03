@@ -280,3 +280,19 @@
 - 生效範圍：V0.3。
 - 狀態：APPROVED（2026-12-02）。
 - 實作狀態：V0.3，未實作。階段 B 已確認不提前實作（見 `dbtest/stage-b/b07-triage.md`：F-19 維持 V0.3）。
+
+
+## HQ-PM 決策 D05 至 D10（2026-12-04，APPROVED）
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+
+以下 HQ-PM-D05 至 HQ-PM-D10 對應 PM 對話中的 D05 至 D10，與歷史 D005 至 D010 為不同編號，不覆蓋既有政策。
+
+- HQ-PM-D05：Artist UUID 為永久關聯鍵，保留既有七個 UUID；slug、外部 ID、別名為映射。
+- HQ-PM-D06：獨立永久 Event UUID，保留來源映射及歷史身份；具體 Event/Context 契約須經 PM 聯合審批後實作。
+- HQ-PM-D07：先核實 Berriz 條款，再決定是否停用；不得自行修改正式採集。
+- HQ-PM-D08：Muse SEC-09 允許隔離環境修復及測試，限已批准任務；原工程基線 0b92fa7a。
+- HQ-PM-D09：InstaBox RES-007 允許研究分支原型及測試；原工程基線 c39e861b。
+- HQ-PM-D10：IVE、aespa 及一組對照藝人；對照組由 InstaBox 提案並說明理由。
+
+前置關卡：核對上輪 manifest、SHA、原始報告及測試證據；Muse R02 尚待 PM 獨立讀取。F-14 結構化欄位或前綴選擇（HQ-PM-D11）尚未批准。保留 migration 0001–0013 歷史。禁止合併 main、部署、遠端遷移、付費、正式採集變更及擴大範圍。本次僅同步決策文件，不構成工程驗收或新增授權。
