@@ -398,3 +398,16 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 
 來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
 僅批准部署策略及驗收規則，不授權實際遠端部署或 migration，不擴大 SEC-10 或 Berriz 專項。禁止合併 main、付費及未批准採集變更。
+
+
+## HQ-PM-D56 至 D61（2026-12-04，APPROVED）
+
+- HQ-PM-D56：UI V2 設計與後端並行，正式整合另審。
+- HQ-PM-D57：保留獨立 UI 設計對話，由 PM 統籌。
+- HQ-PM-D58：延續 FANZINE、MULTITRACK、STAGE、LIVE 四項初步確認方向，具體介面逐項審核；品牌色 #567ACE 保留。
+- HQ-PM-D59：使用示意資料及已核實資料契約，未批准契約不得正式接入。
+- HQ-PM-D60：先完成設計系統及核心交互原型，再另行批准 Coding。
+- HQ-PM-D61：暫不建立 UI V2 開發分支，設計驗收後另行批准。
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+僅同步政策，不擴大 SEC-10 或 Berriz 專項，不授權正式 UI Coding、合併 main、部署、遠端 migration、付費或未批准採集變更。正式部署仍未批准。
