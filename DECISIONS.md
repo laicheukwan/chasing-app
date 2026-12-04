@@ -631,3 +631,16 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 
 來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
 僅同步政策，不擴大 SEC-10 或 Berriz 專項，不授權正式 UI Coding、合併 main、部署、遠端 migration、付費或未批准採集變更。正式部署仍未批准。
+
+
+## HQ-PM-D62 至 D68（2026-12-04，APPROVED）
+
+- HQ-PM-D62：正式支援繁體中文 zh-Hant、簡體中文 zh-Hans、英文 en、韓文 ko。
+- HQ-PM-D63：首次進入預設繁體中文。
+- HQ-PM-D64：未登入保存於本機，登入後支援帳號語言偏好同步。
+- HQ-PM-D65：統一 i18n 語言資源，禁止散落硬編碼介面文字。
+- HQ-PM-D66：官方公告保留原文及來源，支援標記譯文，自動翻譯服務另審。
+- HQ-PM-D67：V0.2 粉絲投稿及交流保留原文，自動翻譯延後審議。
+- HQ-PM-D68：納入 UI V2 設計及後續工程驗收，不擴大 SEC-10。
+
+語言與時區獨立；四語排版、缺字、翻譯完整性及切換狀態列入設計驗收。僅政策同步，不擴大 SEC-10 或 Berriz 專項，不授權正式 Coding、付費、部署、遠端 migration 或 main 合併。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
