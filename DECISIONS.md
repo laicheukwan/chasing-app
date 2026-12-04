@@ -317,3 +317,16 @@ HQ-PM-D11 繼續凍結，F-14 正式身份契約不得實作。RES-008 工程基
 - D20：聯合安全唯讀核查 migration 0014、F-14、declined 唯一索引、未批准參數、canonical 合併及稽核殘留；不得修碼或套用 migration。交付證據、風險及待批准事項。
 - D21：InstaBox 暫停新開發，保留 RES-008；僅允許 D20 唯讀協查。
 - D11 繼續凍結；D12 不變。禁止合併 main、部署、遠端 migration、正式採集變更、付費及擴大範圍。Supabase 部署未批准。
+
+
+## HQ-PM-D22 至 D25（2026-12-04，APPROVED）
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+驗收證據：https://chatgpt.com/space/page_644ff391a6688191bf41bf573bd337d2
+
+- HQ-PM-D22：允許 declined 後跨 UTC 日再次申請，保留既有每日限制；不得繞過封鎖、權限或其他已批准限制。
+- HQ-PM-D23：部署前修復 canonical 並行 relink 重複建立稽核缺陷。
+- HQ-PM-D24：修正 R-35 測試隔離，重新驗證權限，保留歷史 FAIL。
+- HQ-PM-D25：Muse SEC-10 僅允許隔離環境最小修復及回歸測試，工程基線 cc21c07985689aecbcec802cfa9cd02019a3c662；保留 migration 0001–0014，必要 schema 修復追加 migration。不得藉此批准其他參數或身份契約。
+
+D11 及其他未批准參數繼續凍結，D12、D21 維持。禁止合併 main、部署、遠端 migration、付費、正式採集變更及擴大範圍。Supabase 部署仍未批准。遇基線不符、政策衝突、未解釋測試失敗或授權問題停止並回報。
