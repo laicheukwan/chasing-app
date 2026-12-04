@@ -391,3 +391,11 @@
 - HQ-PM-D10：IVE、aespa 及一組對照藝人；對照組由 InstaBox 提案並說明理由。
 
 前置關卡：核對上輪 manifest、SHA、原始報告及測試證據；Muse R02 尚待 PM 獨立讀取。F-14 結構化欄位或前綴選擇（HQ-PM-D11）尚未批准。保留 migration 0001–0013 歷史。禁止合併 main、部署、遠端遷移、付費、正式採集變更及擴大範圍。本次僅同步決策文件，不構成工程驗收或新增授權。
+
+
+## HQ-PM-D19 至 D21（2026-12-04，APPROVED）
+
+- D19：Muse 恢復 SEC-09 原有兩批 182＋8 檔推送；先核對原 manifest、遠端 HEAD 與凍結 migration 0001–0013。僅允許決策同步及原交付所需文件更新，不新增功能；衝突或授權失敗即停止。
+- D20：聯合安全唯讀核查 migration 0014、F-14、declined 唯一索引、未批准參數、canonical 合併及稽核殘留；不得修碼或套用 migration。交付證據、風險及待批准事項。
+- D21：InstaBox 暫停新開發，保留 RES-008；僅允許 D20 唯讀協查。
+- D11 繼續凍結；D12 不變。禁止合併 main、部署、遠端 migration、正式採集變更、付費及擴大範圍。Supabase 部署未批准。
