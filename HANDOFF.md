@@ -97,3 +97,7 @@
 
 - main：c9a49c72（2026-12-03，每小時自動抓取工作流程提交；c8bc2b1 之後的例行推進，非人工改動）。
 - v0.2-accounts-sync 分支 head 以 GitHub 為準；第四批工作提交見 CHANGELOG.md「V0.2」章節（0008 核查修復 c13234c、REMOTE_APPLY.md 95696b6，文件更新見本輪最後一個提交）。
+
+## DATA-02 隔離資料工程交接（2026-12-05）
+
+研究工作區 chasing-app-data-sources，基線 d36d0d1441baf99aa53b544a4b5446e718a5d960。新增 scripts/data02/ 離線管線、故障測試及 docs/research/2026-12-05/ 設計、授權信R03、測試矩陣。正式採集器/排程/data未接入；D11不變。待獨立審查與PM驗收、推送另批；不得依舊HANDOFF主線敘述擴大本輪權限。

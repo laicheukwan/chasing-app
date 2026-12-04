@@ -75,3 +75,10 @@
 - B07 待產品確認（階段 B，2026-12-02）：F-14 最終上限數字（目前 posts 35／reports 10／conversations 15）；F-09 替代方案擇一（維持 was_accepted 政策，或 V0.4 前暫收回 authenticated 的 reviews INSERT）；每對（發起人，擁有者）每日 1 條對話未實作；F-18 管理員人選待使用者指定（多人管理員／新增管理員審批流程亦待定）。
 - D-FINALQA-01（Final QA，2026-12-03，**待用戶確認**）：16 號套件 B07-09b 依賴 10 號套件建立的對話 `bbbbbbbb-0096`，僅基線後置順序（新套件先、基線後）FAIL，支援順序（基線先）三輪皆 307／307；審查員建議選項 A（接受「基線先」為必要執行順序，不改 16），選項 B（16 自建 accepted→closed 對話夾具）留作日後測試硬化任務。見 TEST_PLAN.md；最終由用戶定案，本記錄未寫成已批准。
 - 全部 REMOTE TEST REQUIRED（見 TEST_PLAN.md，皆 NOT RUN）：遠端 migration 套用 0001–0012 後驗證、回填執行、A02 delete-account Edge Function 端到端（T-V02-03、T-S0-02）、edge-func 7 項真實驗收（見 `dbtest/stage-b/edge-func/README.md`）、F-15 bucket、F-18 管理員流程、T-V02-06（須 A03）、快照狀態更新（A03）、F-14 真實環境並行抽查、Resend 階段一真實郵件（BLOCKED，見 A05）、T-A06 瀏覽器測試（前端未改，NOT RUN）、rereview2-b04 遠端項目 a–d。正式套用未批准前全部維持未執行，不得標記 PASS。
+
+## DATA-02 D86–D91（2026-12-05）
+
+- [x] 隔離管線：curated fail-closed、結構化來源、增量保留、快照/游標與Mock發布恢復、保守去重/provenance及Berriz預算原型。
+- [x] T01–T18離線可測項、Healthchecks/14日設計及授權信R03（未寄）。
+- [x] 獨立審查：53/53離線測試通過，無本輪原型新增阻斷。
+- [ ] PM驗收；正式限額、產品語義與接入/推送另批。

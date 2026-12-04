@@ -275,3 +275,9 @@
 遠端 migration 套用 0001–0012；回填執行（B01 金鑰／版本一致回填、B05 套用後手動一次回填）；Vault／Secrets 金鑰存放；A02 delete-account Edge Function 端到端（T-V02-03、T-S0-02，含 F-12 重試）；`deno check`（`delete-account/index.ts`）；真實 JWT／Data API 檢查；F-15 bucket 檢查；F-18 管理員流程端到端；T-V02-06 完整驗收（須 A03）；快照狀態更新（每小時抓取流程，A03）；F-14 真實環境並行抽查；Resend 階段一真實郵件（BLOCKED）；T-A06 瀏覽器測試 NOT RUN（前端未改）；rereview2-b04 遠端項目 a–d（0011 含 F-RV-06 鎖定邏輯核對、admin JWT 經 Data API 指定未來 `created_at` 應成功但被覆寫為 `now()`、`review_due_at` 逾 now()＋365 天被拒、UPDATE `created_at` 明確被拒、Data API 角色無法停用／刪除 `retention_exceptions` 觸發器之確認）。
 
 > 2026-12-03 Final QA 補充（清單本身未刪減）：`deno check`（Deno 2.9.8）本機已 PASS、edge-func mock 測試 35／35 PASS，但 mock 不能代替真實驗收——delete-account 另有 7 項 REMOTE TEST REQUIRED（T-V02-03／T-S0-02 端到端、再驗證信號實測、F-12 重試、真實 Storage、真實並行、Resend／SMTP 與 audit_log 真實寫入、部署前 CLI 驗證），見 `dbtest/stage-b/edge-func/README.md`，皆 NOT RUN。
+
+## DATA-02 離線測試（2026-12-05）
+
+T01–T18對照 docs/research/2026-12-05/DATA-02-test-matrix.md；可測項使用 scripts/data02/pipeline.test.mjs，內建網路API封鎖。外部API、正式推送、Healthchecks實測及14日實際觀察均NOT RUN；不得把Mock結果當正式上線驗收。
+
+DATA-02 最終實作者53/53 PASS；獨立審查者53/53 PASS（8192ms），證據與限制見 docs/research/2026-12-05/DATA-02-independent-review.md。

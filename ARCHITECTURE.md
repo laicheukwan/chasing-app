@@ -177,3 +177,7 @@
 | ROLLBACK.md | 回滾及恢復機制（備份、執行順序、停止條件、部分成功恢復、不可逆風險、版本相容性、恢復後驗證；2026-12-02 新增） |
 | sw.js | Service Worker（CACHE_NAME chasing-v3；events.json network-first＋快取 fallback；私人請求顯式排除；D015） |
 | workspace/dev/chasing/check-handlers.py | 推 index.html 前的接線檢查（43 個內聯呼叫函數須全數有定義） |
+
+## DATA-02 隔離候選設計（2026-12-05，未接入）
+
+scripts/data02/採不可變完整generation+CURRENT指標、持久化預算ledger、PENDING冪等Mock發布及provenance sidecar；只在離線暫存store驗證，不取代正式平面events/state。設計及接入前關卡見 docs/research/2026-12-05/DATA-02-design.md。D11與既有UI資料契約不變。
