@@ -1,0 +1,38 @@
+===== MC-16／MC-28 雙庫比對：chasing_sec10 vs chasing_sec10_ctrl
+== 基線差異（對照→主庫）：
+209c209
+< G-05	FAIL
+---
+> G-05	PASS
+273c273
+< R-47	FAIL
+---
+> R-47	PASS
+338,339c338,339
+< S10-AL-01	FAIL
+< S10-AL-02	FAIL
+---
+> S10-AL-01	PASS
+> S10-AL-02	PASS
+342c342
+< S10-G4-01	FAIL
+---
+> S10-G4-01	PASS
+346,347c346,347
+< S10-G4-05	FAIL
+< S10-G4-06	FAIL
+---
+> S10-G4-05	PASS
+> S10-G4-06	PASS
+350,352c350,352
+< S10-MIG-01	FAIL
+< S10-MIG-02	FAIL
+< S10-MIG-03	FAIL
+---
+> S10-MIG-01	PASS
+> S10-MIG-02	PASS
+> S10-MIG-03	PASS
+== TZ 差異（對照→主庫）：
+INSERT 0 1
+INSERT 0 1
+== MC-16／MC-28 PASS（TZ-03：無法區分（皆 PASS，15:00–24:00 UTC 時段，對照庫亦不計入種子））

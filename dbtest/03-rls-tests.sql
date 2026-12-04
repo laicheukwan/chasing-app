@@ -607,37 +607,45 @@ exception when others then
   insert into public.test_results values ('R-46','FAIL','意外錯誤：'||sqlerrm);
 end $$;
 
--- ---------- R-47：S6——declined 未關閉時擋住重新申請 ----------
--- F-14-PAIR（0013）：C8 原由 tester 同日建立；C5（B→A 在 P5、declined→closed）
--- 同日已佔用該情境當日額度（closed 仍計），tester 同日再建即被情境守衛
--- [F14_CTX_DAILY] 擋下，段落無法起手。改為 service_role 以昨日日期建立 C8
---（夾具回填，情境鍵由守衛派生為 P5 的情境鍵；service_role 建立寫入 1 列
--- audit_log，位置在 R-35 之後，不影響其精確計數），再由 A 拒絕（不關閉）。
--- 重申請改為正確的 B→A（原寫 initiator=A／owner=B，owner 非作者、本就被
--- F-02 擋下，通過原因與 S6 無關）：現由情境日計數擋下（C5 當日 closed 仍計），
--- 唯一索引退為縱深防禦；S6 跨日覆蓋（declined 未關閉、次日重申請由唯一索引
--- 擋下）另見新增 B07-14s。
+-- ---------- R-47：S6——declined 昨日→次日重申請應放行（D22／D69 語義更新） ----------
+-- 【語義更新 2026-12-04，依據 HQ-PM-D69／D22】舊斷言「declined 未關閉時重申請
+-- 被擋」與 D22 直接矛盾，舊結果為 FAIL（舊 FAIL 證據見 dbtest/stage-b/sec10/
+-- sec10-driver.log:1844：R-47「被拒後竟能立即重新申請」）。原因：02b 夾具把 C1..C5 的 created_at 全移為
+-- 昨日，步驟 6 日計數從未擋住它；0014 庫上唯一擋住它的是 uq_conversations_open
+-- 索引，而 M-1（migration 0015）正是把該索引謂詞收窄為 status IN ('pending',
+-- 'accepted')、要放行 declined 昨日→次日重申請。D22 明文批准此行為，故改為
+-- 斷言重申請成功（新對話建立）；同日限制不變，仍由 S10-G4-02 覆蓋。
+-- 夾具：C8 原由 tester 同日建立；C5（B→A 在 P5、declined→closed）同日已佔用
+-- 該情境當日額度（closed 仍計），tester 同日再建即被情境守衛 [F14_CTX_DAILY]
+-- 擋下，段落無法起手。改為 service_role 以昨日日期建立 C8（夾具回填，情境鍵由
+-- 守衛派生為 P5 的情境鍵；service_role 建立寫入 1 列 audit_log，位置在 R-35
+-- 之後，不影響其精確計數），再由 A 拒絕（不關閉）。
+-- 重申請改為正確的 B→A（原寫 initiator=A／owner=B，owner 非作者、本就被 F-02
+-- 擋下，通過原因與 S6 無關）。service_role 路徑下 pending 未結束對話的索引
+-- 縱深防禦仍由 B07-14s 覆蓋（與本測試不同路徑）。
 \c chasing_test service_role
 insert into public.conversations (id, post_id, initiator_id, owner_id, status, created_at)
 values ('bbbbbbbb-0008-4000-8000-000000000008', 'aaaaaaaa-0005-4000-8000-000000000005',
         '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending', now() - interval '1 day');
 \c chasing_test tester
 do $$
+declare v_id uuid;
 begin
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   perform set_config('app.is_admin', 'false', false);
   -- A 拒絕 C8（不關閉）
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   update public.conversations set status = 'declined' where id = 'bbbbbbbb-0008-4000-8000-000000000008';
-  -- B 再申請同一帖子，應被擋下
+  -- B 再申請同一帖子：C8 為昨日 declined，D22 批准次日重申請，應放行
   perform set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
   begin
     insert into public.conversations (post_id, initiator_id, owner_id, status)
     values ('aaaaaaaa-0005-4000-8000-000000000005',
-            '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
-    insert into public.test_results values ('R-47','FAIL','被拒後竟能立即重新申請');
+            '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending')
+    returning id into v_id;
+    insert into public.test_results values ('R-47','PASS','declined 昨日→次日重申請成功（D22／M-1：新對話 '||v_id||'；同日重申請仍由 S10-G4-02 的 [F14_CTX_DAILY] 擋下）');
   exception when others then
-    insert into public.test_results values ('R-47','PASS','被拒未關閉時重申請被擋（情境日計數：C5 當日 closed 仍計；唯一索引為縱深防禦）：'||left(sqlerrm, 60));
+    insert into public.test_results values ('R-47','FAIL','declined 昨日→次日重申請仍被擋（'||sqlstate||'）：'||left(sqlerrm, 80));
   end;
 exception when others then
   insert into public.test_results values ('R-47','FAIL','意外錯誤：'||sqlerrm);

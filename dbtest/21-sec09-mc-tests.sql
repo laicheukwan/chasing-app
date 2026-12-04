@@ -131,6 +131,9 @@ exception when others then
 end $$;
 
 -- ---------- MC-04：空庫完整回歸 333／333 ----------
+-- 【註 2026-12-04，依據 HQ-PM-D69／D22】本聚合斷言本身不變（FAIL 須全屬已知接受
+-- 的 5 項）。舊結果為 FAIL（舊 FAIL 證據見 dbtest/stage-b/sec10/sec10-driver.log:1843：
+-- 「未解釋 FAIL 2 項：G-05,R-47」）；R-47／G-05 語義更新後，兩者轉為 PASS，本項隨之通過。
 -- 判定：基線項（排除新套件 MC／SR-LOCAL／S09SNAP／TZ 及 B05-12-v2）的 FAIL
 -- 須全屬已知接受的 5 項（R-27／R-35／R-48／G-01／R-88）。若基線尚未執行，記 SKIP。
 do $$

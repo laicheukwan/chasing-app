@@ -599,6 +599,9 @@ exception when others then
 end $$;
 
 -- ---------- SR-LOCAL-13：完整回歸——全部 FAIL 須屬已知接受的 5 項 ----------
+-- 【註 2026-12-04，依據 HQ-PM-D69／D22】本聚合斷言本身不變。舊結果為 FAIL
+--（舊 FAIL 證據見 dbtest/stage-b/sec10/sec10-driver.log:1846：「未解釋 FAIL 2 項：G-05,R-47」）；
+-- R-47／G-05 語義更新後，兩者轉為 PASS，本項隨之通過。
 -- 若基線尚未執行（baseline-last 順序），記 SKIP，留待重建腳本總結。
 \c chasing_sec09 service_role
 do $$

@@ -1,0 +1,1292 @@
+== SEC-10-R02 Worker A 驗證開始：2026-12-04T14:26:19+00:00
+== 伺服器：PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg24.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+NOTICE:  role "authenticator" has already been granted membership in role "service_role" by role "postgres"
+NOTICE:  role "service_role" has already been granted membership in role "authenticated" by role "postgres"
+DO
+===== 建庫：chasing_r02_main（migrations：000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012 000013 000014 000015）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+GRANT
+GRANT
+== [chasing_r02_main] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000013_pair_limit_reviews_pause.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000014_sec09_service_role_context_snapshot_timezone.sql
+CREATE FUNCTION
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+REVOKE
+GRANT
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+INSERT 0 31
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+ mark_legacy_snapshot_times 
+----------------------------
+                          0
+(1 row)
+
+INSERT 0 1
+== [chasing_r02_main] 套用 20261202000015_sec10_declined_reapply_alias_audit.sql
+DROP INDEX
+CREATE INDEX
+COMMENT
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+COMMENT
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_r02_main" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_r02_main" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_r02_main" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_r02_main" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_r02_main" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_r02_main" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_r02_main" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_r02_main" as user "service_role".
+UPDATE 1
+You are now connected to database "chasing_r02_main" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+DO
+INSERT 0 1
+===== 建庫：chasing_r02_ctrl（migrations：000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012 000013 000014）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+GRANT
+GRANT
+== [chasing_r02_ctrl] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/home/hatch/workspace/dev/chasing/v0.2/supabase/migrations/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000013_pair_limit_reviews_pause.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+INSERT 0 1
+== [chasing_r02_ctrl] 套用 20261202000014_sec09_service_role_context_snapshot_timezone.sql
+CREATE FUNCTION
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+REVOKE
+GRANT
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+INSERT 0 31
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+ mark_legacy_snapshot_times 
+----------------------------
+                          0
+(1 row)
+
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+UPDATE 1
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+DO
+INSERT 0 1
+===== 受影響測試：chasing_r02_main
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_main" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+UPDATE 1
+INSERT 0 1
+INSERT 0 2
+DO
+You are now connected to database "chasing_r02_main" as user "anon".
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+You are now connected to database "chasing_r02_main" as user "authenticated".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_main" as user "service_role".
+DELETE 2
+You are now connected to database "chasing_r02_main" as user "service_role".
+INSERT 0 10
+INSERT 0 5
+INSERT 0 4
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+You are now connected to database "chasing_r02_main" as user "service_role".
+DO
+You are now connected to database "chasing_r02_main" as user "tester".
+DO
+    suite    | pass | fail | total 
+-------------+------+------+-------
+ S10-G4 統計 |    6 |    0 |     6
+(1 row)
+
+DO
+DO
+== [chasing_r02_main] R-47／G-05／S10-G4／MC-04／SR-LOCAL-13：
+G-05 | PASS | 登入者 A 讀到自己的對話 8 筆（C1–C6＋C8＋R-47 跨日重申請新對話，D22）
+MC-04 | PASS | 完整回歸維持：基線 74 項中，FAIL 僅為已知接受的 5 項（R-27／R-35／R-48／G-01／R-88，D-FINALQA-01 選 A），無未解釋 FAIL
+R-47 | PASS | declined 昨日→次日重申請成功（D22／M-1：新對話 6d23846a-aa6d-4b96-b6c2-5ebbc5615f6c；同日重申請仍由 S10-G4-02 的 [F14_CTX_DAILY] 擋下）
+S10-G4-01 | PASS | declined 昨日→次日重申請成功（新對話 c734765f-a262-4dd2-85de-a1838615e1be；D22／M-1）
+S10-G4-02 | PASS | declined 當日同日重申請被 [F14_CTX_DAILY] 擋下（步驟 6 四態皆計）
+S10-G4-03 | PASS | pending 昨日次日重申請被擋（P0001）：[F14_CTX_OPEN] 同一情境已有未結束的對話
+S10-G4-04 | PASS | accepted 昨日次日重申請被擋（P0001）：[F14_CTX_OPEN] 同一情境已有未結束的對話
+S10-G4-05 | PASS | uq_conversations_open 謂詞已收窄為 pending／accepted：CREATE UNIQUE INDEX uq_conversations_open ON public.conversations USING btree (post_id, initiator_id) WHERE (status = ANY (ARRAY['pending'::text, 'accepte
+S10-G4-06 | PASS | 次日重申請成功後，同日再次申請被 [F14_CTX_DAILY] 擋下
+SR-LOCAL-13 | PASS | 完整回歸：全部 FAIL 皆屬已知接受的 5 項（R-27／R-35／R-48／G-01／R-88，D-FINALQA-01 選 A），無未解釋 FAIL
+== [chasing_r02_main] 未解釋 FAIL（排除已知接受 5 項 R-27／R-35／R-48／G-01／R-88）：
+== [chasing_r02_main] 統計：
+75 PASS / 1 FAIL / 0 SKIP / 共 76 項
+===== 受影響測試：chasing_r02_ctrl
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+INSERT 0 1
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+UPDATE 1
+INSERT 0 1
+INSERT 0 2
+DO
+You are now connected to database "chasing_r02_ctrl" as user "anon".
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "authenticated".
+DO
+DO
+DO
+DO
+DO
+DO
+DO
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+DELETE 2
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+INSERT 0 10
+INSERT 0 5
+INSERT 0 4
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "service_role".
+DO
+You are now connected to database "chasing_r02_ctrl" as user "tester".
+DO
+    suite    | pass | fail | total 
+-------------+------+------+-------
+ S10-G4 統計 |    3 |    3 |     6
+(1 row)
+
+DO
+DO
+== [chasing_r02_ctrl] R-47／G-05／S10-G4／MC-04／SR-LOCAL-13：
+G-05 | FAIL | 登入者 A 讀到對話 7 筆，預期 8
+MC-04 | FAIL | 未解釋 FAIL 5 項：G-05,R-47,S10-G4-01,S10-G4-05,S10-G4-06
+R-47 | FAIL | declined 昨日→次日重申請仍被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+S10-G4-01 | FAIL | declined 昨日→次日重申請仍被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+S10-G4-02 | PASS | declined 當日同日重申請被 [F14_CTX_DAILY] 擋下（步驟 6 四態皆計）
+S10-G4-03 | PASS | pending 昨日次日重申請被擋（P0001）：[F14_CTX_OPEN] 同一情境已有未結束的對話
+S10-G4-04 | PASS | accepted 昨日次日重申請被擋（P0001）：[F14_CTX_OPEN] 同一情境已有未結束的對話
+S10-G4-05 | FAIL | uq_conversations_open 謂詞未收窄：CREATE UNIQUE INDEX uq_conversations_open ON public.conversations USING btree (post_id, initiator_id) WHERE (status <> 'closed'::text)
+S10-G4-06 | FAIL | 次日首次重申請即被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+SR-LOCAL-13 | FAIL | 未解釋 FAIL 6 項：G-05,MC-04,R-47,S10-G4-01,S10-G4-05,S10-G4-06
+== [chasing_r02_ctrl] 未解釋 FAIL（排除已知接受 5 項 R-27／R-35／R-48／G-01／R-88）：
+G-05 | 登入者 A 讀到對話 7 筆，預期 8
+MC-04 | 未解釋 FAIL 5 項：G-05,R-47,S10-G4-01,S10-G4-05,S10-G4-06
+R-47 | declined 昨日→次日重申請仍被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+S10-G4-01 | declined 昨日→次日重申請仍被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+S10-G4-05 | uq_conversations_open 謂詞未收窄：CREATE UNIQUE INDEX uq_conversations_open ON public.conversations USING btree (post_id, initiator_id) WHERE (status <> 'closed'::tex
+S10-G4-06 | 次日首次重申請即被擋（23505）：duplicate key value violates unique constraint "uq_conversations_open"
+SR-LOCAL-13 | 未解釋 FAIL 6 項：G-05,MC-04,R-47,S10-G4-01,S10-G4-05,S10-G4-06
+== [chasing_r02_ctrl] 統計：
+68 PASS / 8 FAIL / 0 SKIP / 共 76 項
+===== 雙庫差異（主庫 vs 對照庫，R-47／G-05 預期差異；模擬 MC-16／28 判定）:
+6c6
+< G-05	FAIL
+---
+> G-05	PASS
+60c60
+< R-47	FAIL
+---
+> R-47	PASS
+69c69
+< S10-G4-01	FAIL
+---
+> S10-G4-01	PASS
+73,74c73,74
+< S10-G4-05	FAIL
+< S10-G4-06	FAIL
+---
+> S10-G4-05	PASS
+> S10-G4-06	PASS
+== SEC-10-R02 Worker A 驗證結束：2026-12-04T14:26:26+00:00
+== 日誌：/tmp/sec10r02/sec10r02-r47-g05-verify.log

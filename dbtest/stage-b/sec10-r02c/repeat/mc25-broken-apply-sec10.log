@@ -1,0 +1,10 @@
+DROP INDEX
+CREATE INDEX
+COMMENT
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+COMMENT
+psql:/tmp/sec10/broken-0015-mc25.sql:54: ERROR:  relation "public.mc25_table_does_not_exist" does not exist
+LINE 1: select * from public.mc25_table_does_not_exist;
+                      ^

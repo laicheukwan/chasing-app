@@ -141,6 +141,7 @@ Dashboard → Settings → Database → Backups：Free 專案此處沒有可恢�
 | 12 | 0012 `favorite_snapshots` | 快照欄位（`user_favorites` 加 11 個 `snapshot_*` 欄）；依賴 0002 的 `user_favorites` |
 | 13 | 0013 `pair_limit_reviews_pause` | 情境化 F-14-PAIR 守衛與 F-09 評價寫入暫停（V02-SEC-08）；依賴 0003 的 `posts`／`conversations`；**D-7 未定**：是否與 0001–0012 同批首次套用 |
 | 14 | 0014 `sec09_service_role_context_snapshot_timezone` | service_role 統一判斷＋standalone 上限＋活動重新關聯版本化＋快照時間解析＋UTC 日邊界顯式錨定（V02-SEC-09）；依賴 0003／0005／0012／0013；須在 0013 之後套用；**D-7／M-02 未定**：0013／0014 是否與 0001–0012 同批首次套用 |
+| 15 | 0015 `sec10_declined_reapply_alias_audit` | SEC-10 最小安全修復（V02-SEC-10，HQ-PM-D22–D24）：G-4 索引謂詞收窄（M-1）＋別名 INSERT 稽核改 AFTER 觸發器（D20-I-03）；依賴 0003（`uq_conversations_open`）與 0014（`guard_event_context_aliases`／`trg_event_context_aliases_guard`）；須在 0014 之後套用；禁止改寫 0001–0014；回滾＝新 migration（forward-fix），無可執行 down migration |
 
 執行方式（二選一，皆由使用者本人在自己的電腦操作；私密憑證不離開他自己的電腦；**雲端 VM 只能做驗證與文件工作，不能執行備份／dry-run／套用**——出口網路攔截 Postgres 連線、雲端 CLI 未登入、且無合規密碼輸入途徑）：
 
@@ -289,6 +290,23 @@ select id, public from storage.buckets;
 | 新增欄位 | `audit_log.actor_role`、`audit_log.detail`；`conversations.created_by_role`（NOT NULL DEFAULT 'authenticated'）；`user_favorites.snapshot_timezone`、`user_favorites.snapshot_time_precision` |
 
 > D-REV-SEC09-01 修復註（2026-12-04，獨立審查 P2）：`relink_post_event()` 在舊值已是別名時再次 relink 會靜默丟失新等價關係——修復為寫入前解析舊值 canonical、另寫（舊 canonical → 新 canonical）列；該列不以被 relink 的帖子有無對話為條件（審查探針逐字重跑實證：P2 無對話時（舊→新）列根本不會嘗試寫入，審查報告 §6 的「PK 衝突」機制描述不準確，缺失 canonical 列的結論屬實）。另附帶修復幽靈稽核列：`ON CONFLICT DO NOTHING` 的推測寫入仍觸發 BEFORE 觸發器（實證 INSERT 0 0 仍生 1 筆稽核列），兩處別名寫入皆改為先查存在性再寫入（ON CONFLICT 僅留作並行 backstop）。新增回歸 B07-14ae／14af／14ag（17 號檔）；標準輪重跑 412 項＝408 PASS／1 FAIL（R-35，已知接受）／1 SKIP／2 NOT RUN，未解釋 FAIL 為零；物件計數與上表一致（表 20／政策 35／觸發器 63／92／函數 50／索引 56／外鍵 29／DEFINER 20／視圖 1）。證據：`dbtest/stage-b/sec09/sec09-fix/sec09-fix-standard.log`（標準輪，含對照庫、場景 B、規模檔、演練、Deno、MC-27）。
+
+### 5.1b SEC-10（migration 0015）物件計數（主庫實測，2026-12-04，`dbtest/stage-b/sec10/sec10-standard.log`）
+
+0015 SHA `c3d0d5ccd8ea35e10dbcf38ced55c885ae69aceb`（52 行；SHA-256 `2f7910e50dc28c97bda795c948af8c2e8bb6754cc2f1c4009bf528b332c4ffdc`）。0001–0014 凍結不動（0014 SHA `8d4ca54d…`、1417 行不變）。
+
+| 核對項 | 預期（0015 後） |
+| --- | --- |
+| public 表 | 20 張（與 0014 相同，無新增表） |
+| RLS 已啟用 | 20 張皆為 true |
+| 政策 | public 31 條、storage.objects 4 條（合計 35；無新增政策） |
+| 觸發器 | distinct 64 個（event 列 92 條；新增 `trg_event_context_aliases_audit` 1 個 AFTER INSERT；`trg_event_context_aliases_guard` 改為 BEFORE UPDATE／DELETE，INSERT 事件移除） |
+| 函數 | 50 個（其中 SECURITY DEFINER 20 個；`guard_event_context_aliases` 本體不動，兩觸發器共用同一函數，無新增函數） |
+| 外鍵 | 29 個（不變） |
+| 索引 | 56 個（遷移層；`uq_conversations_open` DROP 後重建，謂詞改為 `status IN ('pending','accepted')`，總數不變） |
+| 視圖 | public 1 個：`v_context_key_audit`（不變） |
+
+> SEC-10 修復註（2026-12-04，HQ-PM-D22–D24）：G-4（M-1）收窄 `uq_conversations_open` 謂詞，declined／closed 不再佔位，次日重申請放行；同日重申請仍由守衛步驟 6 日計數擋下，pending／accepted 跨日仍被本索引擋下（B07-14s）。D23 將別名 INSERT 稽核改 AFTER 觸發器，ON CONFLICT 落敗者不再留幽靈稽核列；UPDATE／DELETE 拒絕保留 BEFORE 觸發器。0014 L~640「並行落敗者仍可能留 1 筆幽靈列」註解自 0015 起失效；O-D20-A-1 的等價關係靜默丟失（非稽核問題）仍屬 V0.3 範圍，不在本輪。R-35 原始斷言（03 號檔）不動，仍為已知接受 FAIL；隔離驗證見 24 號檔（S10-R35-01～04，差量計數）。MC-02 預期值隨 0015 更新（觸發器 distinct 63→64，見 26 號檔與 TEST_PLAN.md SEC-10 補充）。回滾＝新 migration（forward-fix）；損壞版單交易滾回演練見 MC-25／26（0015 版）。
 
 ### 5.2 安全驗證（越權測試重跑）
 

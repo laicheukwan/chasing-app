@@ -1,0 +1,607 @@
+===== 規模檔庫：chasing_sec10_scale
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+== 資料庫 chasing_sec10_scale 已重建（owner：service_role）
+===== 建 schema：chasing_sec10_scale（migrations：/tmp/sec10/mig-ctrl）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+GRANT
+GRANT
+== [chasing_sec10_scale] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/tmp/sec10/mig-ctrl/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/tmp/sec10/mig-ctrl/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/tmp/sec10/mig-ctrl/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec10/mig-ctrl/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec10/mig-ctrl/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec10/mig-ctrl/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000013_pair_limit_reviews_pause.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+INSERT 0 1
+== [chasing_sec10_scale] 套用 20261202000014_sec09_service_role_context_snapshot_timezone.sql
+CREATE FUNCTION
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+REVOKE
+GRANT
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+INSERT 0 31
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+ mark_legacy_snapshot_times 
+----------------------------
+                          0
+(1 row)
+
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_sec10_scale" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_sec10_scale" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_sec10_scale" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_sec10_scale" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+UPDATE 1
+You are now connected to database "chasing_sec10_scale" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+INSERT 0 2
+INSERT 0 10000
+INSERT 0 10000
+You are now connected to database "chasing_sec10_scale" as user "tester".
+DO
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+             what             | count 
+------------------------------+-------
+ scale posts                  | 10000
+ scale conversations          | 10000
+ scale favorites (title null) | 10001
+(3 rows)
+
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+psql:/tmp/sec10/sql-scale/25-sec10-scenb-prehash.sql:13: NOTICE:  table "mc15_pre_hash" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 5
+      tbl       |  cnt  |               hash               
+----------------+-------+----------------------------------
+ audit_log      | 10001 | 4fd37a14fc6c8e60dcd8a3d0cf40c142
+ conversations  | 10005 | e2ccf96eb6f7e360f99d581f1c53e6e8
+ posts          | 10007 | 88de332407ea8570f719cb6ae698b6b7
+ reviews        |     0 | d41d8cd98f00b204e9800998ecf8427e
+ user_favorites | 10002 | d52c87ae7b29b0fa4346024167a0ede9
+(5 rows)
+
+== [chasing_sec10_scale] 計時套用 0015…
+== [chasing_sec10_scale] 單檔套用 20261202000015_sec10_declined_reapply_alias_audit.sql
+DROP INDEX
+CREATE INDEX
+COMMENT
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+COMMENT
+INSERT 0 1
+== [chasing_sec10_scale] 0015 套用耗時：73 ms（10k 規模檔既有庫）
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+DO
+DO
+DO
+DO
+DO
+    suite     | pass | fail | total 
+--------------+------+------+-------
+ S10-MIG 統計 |    5 |    0 |     5
+(1 row)
+
+You are now connected to database "chasing_sec10_scale" as user "service_role".
+DO
+         suite         | pass | fail | total 
+-----------------------+------+------+-------
+ MC-19（規模檔庫）統計 |    1 |    0 |     1
+(1 row)
+
+== 規模檔庫 S10-MIG／MC-19：
+MC-19 | PASS | 回填冪等及大資料量行為正確：10,000 列規模首跑 filled=10,000／filled_exact=10,000／errors=1（單列異常不中斷整批），耗時 61399 ms；重跑 filled=0（removed 列重計，與 B05-08 一致）；抽查列 exact／Asia/Seoul／UTC 00:30
+S10-MIG-01 | PASS | schema_migrations 含 15 條版本記錄（每版恰一條，0015 恰一條；0001–0014 未被重跑）
+S10-MIG-02 | PASS | 觸發器已拆分：audit 為 AFTER INSERT（1 事件），guard 為 BEFORE UPDATE／DELETE（無 INSERT 事件，D23）
+S10-MIG-03 | PASS | 別名列 0 筆＝別名稽核列 0 筆（並行後亦一致，幽靈列 0）
+S10-MIG-04 | PASS | 既有資料不受損：五表列數與全列雜湊與 0015 套用前一致
+S10-MIG-05 | PASS | 無未知視圖異常（已知殘留 O-D20-A-1 共 0 筆，皆屬 S10-AL-02 並行 relink 家族，V0.3 範圍）

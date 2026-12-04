@@ -210,14 +210,17 @@ exception when others then
   insert into public.test_results values ('G-04','FAIL','登入者讀 follows 出錯：'||sqlerrm);
 end $$;
 
--- G-05：A 讀自己的對話清單（S2 之後 C7 未建立，C1–C6＋C8＝7 筆）
+-- G-05：A 讀自己的對話清單（S2 之後 C7 未建立，C1–C6＋C8＋R-47 重申請新對話＝8 筆）
+-- 【語義更新 2026-12-04，依據 HQ-PM-D69／D22】舊斷言預期 7 筆，舊結果為 FAIL
+--（舊 FAIL 證據見 dbtest/stage-b/sec10/sec10-driver.log:1841：「登入者 A 讀到對話 8 筆，預期 7」）。
+-- 多出 1 筆正是 R-47 依 D22 跨日重申請成功的新對話（B→A 在 P5、pending），故預期改為 8 筆。
 do $$
 declare v int;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   select count(*) into v from public.conversations;
-  if v = 7 then insert into public.test_results values ('G-05','PASS','登入者 A 讀到自己的對話 7 筆');
-  else insert into public.test_results values ('G-05','FAIL','登入者 A 讀到對話 '||v||' 筆，預期 7'); end if;
+  if v = 8 then insert into public.test_results values ('G-05','PASS','登入者 A 讀到自己的對話 8 筆（C1–C6＋C8＋R-47 跨日重申請新對話，D22）');
+  else insert into public.test_results values ('G-05','FAIL','登入者 A 讀到對話 '||v||' 筆，預期 8'); end if;
 exception when others then
   insert into public.test_results values ('G-05','FAIL','登入者讀對話出錯：'||sqlerrm);
 end $$;

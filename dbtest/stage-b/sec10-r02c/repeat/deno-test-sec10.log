@@ -1,0 +1,205 @@
+Listening on http://127.0.0.1:40003/
+[0m[38;5;245mrunning 38 tests from ./handler.mock.test.ts[0m
+mock：快樂路徑六步完成，順序為 start→撤銷 session→anonymize→刪 Auth→刪頭像→稽核 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：快樂路徑六步完成，順序為 start→撤銷 session→anonymize→刪 Auth→刪頭像→稽核 ... [0m[32mok[0m [0m[38;5;245m(127ms)[0m
+mock：無冪等鍵時伺服器端產生金鑰，仍可完成 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：無冪等鍵時伺服器端產生金鑰，仍可完成 ... [0m[32mok[0m [0m[38;5;245m(26ms)[0m
+mock：再驗證過期（amr＋last_sign_in_at 皆逾 10 分鐘）回 403，且不建立任務 ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+mock：再驗證缺失（無 amr、無 last_sign_in_at）回 403 ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+mock：無 Authorization token 回 401 REAUTH_REQUIRED ... [0m[32mok[0m [0m[38;5;245m(718µs)[0m
+mock：非 POST 回 405、OPTIONS 回 204 ... [0m[32mok[0m [0m[38;5;245m(748µs)[0m
+mock：已完成任務重放直接回成功，不重跑任何刪除步驟 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 completed
+[0m[38;5;245m----- output end -----[0m
+mock：已完成任務重放直接回成功，不重跑任何刪除步驟 ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+mock：anonymize 回「已匿名化」視為成功、繼續刪 Auth（冪等重試） ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: already anonymized, continuing (idempotent) job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：anonymize 回「已匿名化」視為成功、繼續刪 Auth（冪等重試） ... [0m[32mok[0m [0m[38;5;245m(14ms)[0m
+mock：進行中任務回 409 DELETION_IN_PROGRESS ...
+[0m[38;5;245m------- output -------[0m
+delete-account: start job failed DELETION_IN_PROGRESS：帳號刪除進行中，請稍候
+[0m[38;5;245m----- output end -----[0m
+mock：進行中任務回 409 DELETION_IN_PROGRESS ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+mock：前端傳入他人 user_id／頭像路徑一律忽略，只刪 JWT 使用者自己的頭像 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：前端傳入他人 user_id／頭像路徑一律忽略，只刪 JWT 使用者自己的頭像 ... [0m[32mok[0m [0m[38;5;245m(12ms)[0m
+mock：頭像刪檔失敗重試一次（共 2 次），仍失敗轉 avatar_pending_manual、帳號刪除不撤銷 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: avatar remove attempt failed job-0001 1 mock storage failure
+delete-account: avatar remove attempt failed job-0001 2 mock storage failure
+[0m[38;5;245m----- output end -----[0m
+mock：頭像刪檔失敗重試一次（共 2 次），仍失敗轉 avatar_pending_manual、帳號刪除不撤銷 ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+mock：從 auth_deleted 恢復且快照讀不到時，絕不靜默視為無頭像，轉 avatar_pending_manual ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 auth_deleted
+delete-account: avatar snapshot unreadable on resume job-0001 mock row read failed
+[0m[38;5;245m----- output end -----[0m
+mock：從 auth_deleted 恢復且快照讀不到時，絕不靜默視為無頭像，轉 avatar_pending_manual ... [0m[32mok[0m [0m[38;5;245m(9ms)[0m
+mock：從 auth_deleted 恢復且快照有效時，以任務列快照刪檔（F-R1 重試路徑） ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 auth_deleted
+[0m[38;5;245m----- output end -----[0m
+mock：從 auth_deleted 恢復且快照有效時，以任務列快照刪檔（F-R1 重試路徑） ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
+mock：撤銷 session 失敗回 500 SESSION_REVOKE_FAILED，且不呼叫 anonymize ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+[0m[38;5;245m----- output end -----[0m
+mock：撤銷 session 失敗回 500 SESSION_REVOKE_FAILED，且不呼叫 anonymize ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+mock：anonymize 非冪等失敗回 500 ANONYMIZE_FAILED，且不刪 Auth、不刪頭像 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：anonymize 非冪等失敗回 500 ANONYMIZE_FAILED，且不刪 Auth、不刪頭像 ... [0m[32mok[0m [0m[38;5;245m(5ms)[0m
+mock：刪 Auth 失敗回 500 AUTH_DELETE_FAILED，且不刪頭像（不得重跑 anonymize） ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+mock：刪 Auth 失敗回 500 AUTH_DELETE_FAILED，且不刪頭像（不得重跑 anonymize） ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
+mock：推進衝突只回 409 DELETION_IN_PROGRESS，非法推進回 500 JOB_START_FAILED ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: advance rejected job-0001 INVALID_TRANSITION started
+[0m[38;5;245m----- output end -----[0m
+mock：推進衝突只回 409 DELETION_IN_PROGRESS，非法推進回 500 JOB_START_FAILED ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
+mock：缺 AUDIT_HMAC_KEY 時 fail-closed，回 500 且不建立任務 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing or invalid AUDIT_HMAC_KEY
+[0m[38;5;245m----- output end -----[0m
+mock：缺 AUDIT_HMAC_KEY 時 fail-closed，回 500 且不建立任務 ... [0m[32mok[0m [0m[38;5;245m(825µs)[0m
+mock：缺 publishable key 時 fail-closed，不 fallback service_role key ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing publishable key
+[0m[38;5;245m----- output end -----[0m
+mock：缺 publishable key 時 fail-closed，不 fallback service_role key ... [0m[32mok[0m [0m[38;5;245m(424µs)[0m
+mock：缺 service_role key 時 fail-closed，回 500 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: missing server configuration
+[0m[38;5;245m----- output end -----[0m
+mock：缺 service_role key 時 fail-closed，回 500 ... [0m[32mok[0m [0m[38;5;245m(353µs)[0m
+mock：快樂路徑的日誌不含密碼、token、金鑰、原始 UUID、完整聯絡方式 ... [0m[32mok[0m [0m[38;5;245m(9ms)[0m
+CORS-01：正式來源 POST 快樂路徑，六步照常完成且反射 Allow-Origin ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-01：正式來源 POST 快樂路徑，六步照常完成且反射 Allow-Origin ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
+CORS-02：正式來源 OPTIONS 預檢回 204，標頭齊全 ... [0m[32mok[0m [0m[38;5;245m(653µs)[0m
+CORS-03：開發來源（開關開）POST 反射 localhost 與 127.0.0.1 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-03：開發來源（開關開）POST 反射 localhost 與 127.0.0.1 ... [0m[32mok[0m [0m[38;5;245m(20ms)[0m
+CORS-04：開發來源（開關關）POST 業務照常但無 Allow-Origin ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-04：開發來源（開關關）POST 業務照常但無 Allow-Origin ... [0m[32mok[0m [0m[38;5;245m(25ms)[0m
+CORS-05：偽造主機三件套皆拒絕反射，業務狀態碼不變 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-05：偽造主機三件套皆拒絕反射，業務狀態碼不變 ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+CORS-06：開發埠號未列入（3000／5500／8080／無埠）皆拒絕反射 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-06：開發埠號未列入（3000／5500／8080／無埠）皆拒絕反射 ... [0m[32mok[0m [0m[38;5;245m(40ms)[0m
+CORS-07：開發來源 https 拒絕反射（開發只允 http，開關開亦然） ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-07：開發來源 https 拒絕反射（開發只允 http，開關開亦然） ... [0m[32mok[0m [0m[38;5;245m(36ms)[0m
+CORS-08：userinfo 詭計拒絕反射（解析後 host 為 evil.com） ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-08：userinfo 詭計拒絕反射（解析後 host 為 evil.com） ... [0m[32mok[0m [0m[38;5;245m(10ms)[0m
+CORS-09：大小寫與預設埠正規化，回正規化後小寫、無埠值 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-09：大小寫與預設埠正規化，回正規化後小寫、無埠值 ... [0m[32mok[0m [0m[38;5;245m(42ms)[0m
+CORS-10：null 與 file:// 來源拒絕反射，業務狀態碼不變 ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-10：null 與 file:// 來源拒絕反射，業務狀態碼不變 ... [0m[32mok[0m [0m[38;5;245m(22ms)[0m
+CORS-11：無 Origin（curl 情境）照常執行，無 Allow-Origin、有 Vary ...
+[0m[38;5;245m------- output -------[0m
+delete-account: job started/resumed job-0001 started
+delete-account: old token still verifies until expiry; DB guard blocks writes job-0001
+[0m[38;5;245m----- output end -----[0m
+CORS-11：無 Origin（curl 情境）照常執行，無 Allow-Origin、有 Vary ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
+CORS-12：錯誤回應帶 CORS（允許來源）：401／403／405 狀態與錯誤碼不變且反射 ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+CORS-13：錯誤回應帶 CORS（拒絕來源）：401／405 狀態不變、無 Allow-Origin、有 Vary ... [0m[32mok[0m [0m[38;5;245m(595µs)[0m
+CORS-14：預檢帶 apikey／x-client-info，Allow-Headers 須含兩項 ... [0m[32mok[0m [0m[38;5;245m(407µs)[0m
+CORS-15：預檢拒絕來源回 204（非 403）、無 Allow-Origin、無任何 RPC 呼叫 ... [0m[32mok[0m [0m[38;5;245m(377µs)[0m
+CORS-16：預檢無 Origin 回 204、無 Allow-Origin、有 Vary、無 RPC 呼叫 ... [0m[32mok[0m [0m[38;5;245m(294µs)[0m
+CORS-17：OPTIONS 不帶 Authorization 亦回 204，且不建立任務 ... [0m[32mok[0m [0m[38;5;245m(446µs)[0m
+[0m[38;5;245mrunning 14 tests from ./pure.test.ts[0m
+常數：再驗證窗口 10 分鐘、任務重試上限 3、頭像重試上限 2 ... [0m[32mok[0m [0m[38;5;245m(903µs)[0m
+頭像路徑：伺服器端派生的正確路徑通過 ... [0m[32mok[0m [0m[38;5;245m(192µs)[0m
+頭像路徑：拒絕越權前綴與空路徑 ... [0m[32mok[0m [0m[38;5;245m(147µs)[0m
+頭像路徑：拒絕 .／..／反斜線／子目錄（遍歷防護） ... [0m[32mok[0m [0m[38;5;245m(389µs)[0m
+頭像路徑：拒絕首尾空白檔名 ... [0m[32mok[0m [0m[38;5;245m(486µs)[0m
+再驗證：amr password 在 10 分鐘內通過 ... [0m[32mok[0m [0m[38;5;245m(345µs)[0m
+再驗證：amr 逾 10 分鐘拒絕 ... [0m[32mok[0m [0m[38;5;245m(134µs)[0m
+再驗證：時鐘偏差容忍 60 秒，超限拒絕 ... [0m[32mok[0m [0m[38;5;245m(172µs)[0m
+再驗證：非 password 的 amr 方法不採信 ... [0m[32mok[0m [0m[38;5;245m(164µs)[0m
+再驗證：last_sign_in_at 在 10 分鐘內可作第二信號 ... [0m[32mok[0m [0m[38;5;245m(184µs)[0m
+再驗證：兩信號皆缺失／皆過期即拒絕 ... [0m[32mok[0m [0m[38;5;245m(158µs)[0m
+JWT 解碼：有效 token 解出 payload，畸形回 null ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+假名化：格式 psn:v<版本>:<64 位小寫 hex>、同輸入同輸出、不同輸入不同輸出 ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+錯誤訊息：六個錯誤碼皆有友善訊息，且不含 SQL／結構字樣 ... [0m[32mok[0m [0m[38;5;245m(378µs)[0m
+
+[0m[32mok[0m | 52 passed | 0 failed [0m[38;5;245m(724ms)[0m
+

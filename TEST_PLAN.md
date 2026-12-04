@@ -379,6 +379,21 @@
   relink 落敗者仍可能留 1 筆幽靈稽核列；歷史報告仍載修復前 SHA（故意未改寫）；
   A2 設計 §3.4.2(b) 仍寫舊程序，建議補勘誤註。見 DECISIONS.md 同節。
 
+### V02-SEC-10（2026-12-04，G-4 跨日重申請＋canonical 並行 relink 幽靈稽核＋R-35 測試隔離）
+
+- **批准**：HQ-PM-D22（G-4：允許 declined 後跨 UTC 日再次申請，保留既有每日限制）、HQ-PM-D23（部署前修復 canonical 並行 relink 重複建立稽核缺陷）、HQ-PM-D24（修正 R-35 測試隔離，重新驗證權限，保留歷史 FAIL）、HQ-PM-D25（SEC-10 僅隔離環境最小修復及回歸測試，基線 cc21c079，migration 0001–0014 保留）。D11 及其他未批准參數（K=2、U-01～U-04 等）凍結；Berriz 依 D26–D31 獨立管理。
+- **Migration**：新增 0015 `sec10_declined_reapply_alias_audit`（52 行，SHA `c3d0d5cc…`）：(1) G-4 主選 M-1——`uq_conversations_open` 謂詞由 `status <> 'closed'` 收窄為 `status IN ('pending','accepted')`，與守衛步驟 5 未結束定義一致；(2) D20-I-03——別名 INSERT 稽核改 AFTER 觸發器（`trg_event_context_aliases_audit`），UPDATE／DELETE 拒絕保留 BEFORE 觸發器（`trg_event_context_aliases_guard`）；`guard_event_context_aliases` 函數本體不動，兩觸發器共用。禁止改寫 0001–0014；回滾＝新 migration。
+- **新增測試**（`dbtest/22-sec10-g4-tests.sql`、`23-sec10-alias-tests.sql`／`23-sec10-alias-parallel.sh`、`24-sec10-r35-isolation.sql`、`25-sec10-migrate.sql`／`25-sec10-scenb-prehash.sql`／`25-sec10-drill25.sql`／`25-sec10-drill26.sql`、`26-sec10-mc02.sql`／`26-sec10-mc22.sql`、`dbtest/rebuild-sec10.sh`；主庫 0001–0015 與對照庫 0001–0014 同檔對照）：
+  - **S10-G4-01～06**：declined 昨日→次日重申請成功；declined 當日→同日仍被 `[F14_CTX_DAILY]` 擋下；pending／accepted 昨日→次日仍被擋；索引謂詞靜態檢查；次日重申請成功後同日再次申請仍被日計數擋下。對照庫 S10-G4-01／05／06 須 FAIL（缺陷重現）。
+  - **S10-AL-01～04**：循序 ON CONFLICT 落敗者無幽靈列；並行 relink（真並行，兩會話）別名列＝稽核列＝1；UPDATE／DELETE 別名仍被拒；正常 INSERT 恰寫 1 筆稽核列。對照庫 S10-AL-01／02 須 FAIL（幽靈列重現）。
+  - **S10-R35-01～04**：普通使用者讀 audit_log 為空、寫入被拒；管理員差量驗證（受控動作前後計數差恰 1 筆，且可按 target_id 精確指認）；管理員可讀特定稽核列。兩庫皆須 PASS。**R-35 原始斷言（03 號檔）不動，仍為已知接受 FAIL**——修正的是隔離缺陷，不得以放寬斷言把它改成 PASS。
+  - **S10-MIG-01～05**：schema_migrations 15 條版本記錄；觸發器已拆分；別名列＝稽核列（幽靈列為 0）；既有資料雜湊比對（場景 B／規模檔庫）；無未知視圖異常（已知殘留僅 O-D20-A-1 一筆，V0.3 範圍）。對照庫 S10-MIG-01／02／03 須 FAIL（無 0015；MIG-03 因並行幽靈列而不等）。
+  - **S10-MC01-01／MC-01、S10-MC02-01／MC-02、S10-MC22-01／MC-22**：MC-01／MC-02／MC-22 預期值隨 0015 更新——版本記錄 14→15、觸發器 distinct 63→64（新增 `trg_event_context_aliases_audit`），函數維持 50，event 列維持 92，其餘不變；僅在 0015 已套用時重評（upsert），對照庫保留 21 號檔結果。
+- **回歸**：完整回歸（基線 03–15→04 並行→16→16 並行→17→19→20→18→21→17 並行→SEC-10 套件→21g）＋對照庫同順序＋場景 B（0001–0014＋夾具→僅套用 0015）＋規模檔（10k，計時套用 0015）＋演練 MC-22／25／26（0015 版，單交易滾回）＋MC-16／28 雙庫比對（允許差異：既有設計聲明項＋8 項 S10 預期修復差異＋R-47／G-05，見 R-02 補充）＋MC-23（0015 靜態閘門，DROP 僅限兩處批准項且同檔重建）＋MC-27（本節與 ROLLBACK.md §5.1b）＋Deno check／test。**R-47 依 HQ-PM-D69／D22 語義更新**：declined 昨日→次日重申請應放行（新斷言 PASS；舊分析「R-47 仍須 PASS（同日重申請被擋靠日計數，與索引無關）」已證偽——02b 夾具把 C1..C5 的 created_at 全移為昨日，步驟 6 日計數從未擋住它，0014 庫上唯一擋住它的是 `uq_conversations_open` 索引，而 M-1 正是收窄該索引謂詞以放行此行為）；同日重申請仍由日計數 `[F14_CTX_DAILY]` 擋下（S10-G4-02 覆蓋）。G-05 預期隨之由 7 筆改為 8 筆（多出 R-47 跨日重申請的新對話）。B07-14s 仍須 PASS（pending 昨日仍在索引謂詞內）。
+- **R-02 四輪回歸**（2026-12-04，HQ-PM-D69／D70，證據 `dbtest/stage-b/sec10-r02c/`）：standard／repeat（Worker C，乾淨重跑，腳本退出碼皆 0）主庫 428 PASS／1 FAIL／2 SKIP／2 NOT RUN（共 433；唯一 FAIL 為已知接受 R-35；SKIP＝MC-12、S10-MIG-04；NOT RUN＝S09SNAP-18／20；未解釋 FAIL 0）；reverse（Worker C2）主庫 403 PASS／23 FAIL／2 SKIP／2 NOT RUN（共 430；23 FAIL 全數分類：已知接受 5 項＋基線順序假象 16 項＋衍生元測試 MC-04／SR-LOCAL-13，另 R-16／18／19 缺失為同一順序假象，機制已查實；新增未解釋 FAIL 0）；baseline-last（Worker C2）主庫 425 PASS／4 FAIL／2 SKIP／2 NOT RUN（共 433；4 FAIL 皆已知接受，G-01／R-27／R-48 為新套件先行污染、對照庫同一計數完全抵消；新增未解釋 FAIL 0）。四輪 MC-16／28 皆 PASS，雙庫基線差異皆恰為允許清單 10 項（R-47、G-05、S10-AL-01／02、S10-G4-01／05／06、S10-MIG-01／02／03）；對照庫 S10 預期 FAIL 四輪皆恰為 8 項。**tee 修正**：`rebuild-sec10.sh` 保留 `set -o pipefail`、`run_stage`（PIPESTATUS 取階段真實退出碼）、`run_deno`（失敗回傳非 0），四輪退出碼皆為階段真實退出碼。腳本終版 SHA-256 `7f8e9bde…`（736 行）。獨立審查（Worker D，`review-sec10-r02.md`）判定 CONDITIONAL PASS（無 P0／P1、無新增未解釋 FAIL；僅 P3 文件／殘留項）。R-47／G-05 專項驗證見 `dbtest/stage-b/sec10/sec10r02-r47-g05-verify.log`。
+- **物件計數**（重建後實測，主庫 0001–0015 vs 對照庫 0001–0014）：表 20／20、政策 35／35、觸發器 distinct 64／63（event 列 92／92）、函數 50／50、索引 56／56（遷移層）、外鍵 29／29、SECURITY DEFINER 20／20、視圖 1／1（見 ROLLBACK.md §5.1b）。
+- **殘留風險**：O-D20-A-1 等價關係靜默丟失（並行 relink 同家族，限額拆分）仍屬 V0.3 範圍，不在本輪；SEC-09 殘留風險清單中「並行落敗者幽靈稽核列」一項已由本輪 D23 關閉（稽核列部分），其餘（standalone 重發、service_role 豁免 PostgREST 靜默失效、Event ID 改名拆分）不變。
+
 ### 測試帳號 UUID 登記（B07 修復者建議：各線測試帳號 UUID 不得重用）
 
 已用 UUID（不得重用，新增測試須取新值；完整清單以各測試檔夾具為準）：

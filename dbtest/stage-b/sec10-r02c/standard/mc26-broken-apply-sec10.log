@@ -1,0 +1,8 @@
+DROP INDEX
+CREATE INDEX
+COMMENT
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+COMMENT
+psql:/tmp/sec10/broken-0015-mc26.sql:54: ERROR:  role "mc26_role_does_not_exist" does not exist
