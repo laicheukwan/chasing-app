@@ -385,3 +385,16 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 
 來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
 僅同步政策，不擴大 SEC-10 或 Berriz 專項；D11 正式契約實作及其他未批准事項仍凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
+
+
+## HQ-PM-D50 至 D55（2026-12-04，APPROVED）
+
+- HQ-PM-D50：方案 B，0001–0012 基礎設施與 0013 起至最終安全修復分兩批；最終清單、依賴、批次操作及回滾須驗證，中間階段不開放使用者。
+- HQ-PM-D51：僅規劃 chasing-dev，正式營運環境另審。
+- HQ-PM-D52：固定 SHA、可恢復備份、Dry-run、預檢及獨立批准為遠端套用前置關卡。
+- HQ-PM-D53：遠端驗收按依賴階段執行，安全阻斷項未通過禁止內測。
+- HQ-PM-D54：待 SEC-10 完整獨立驗收後統一批准正式 migration 版本。
+- HQ-PM-D55：保留已核實的順序依賴記錄，暫不另立硬化任務；新增或未解釋 FAIL 不得視為已接受。
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+僅批准部署策略及驗收規則，不授權實際遠端部署或 migration，不擴大 SEC-10 或 Berriz 專項。禁止合併 main、付費及未批准採集變更。
