@@ -359,3 +359,18 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 
 來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
 本次僅同步政策，不擴大執行中的 SEC-10 或 Berriz 專項。其他未批准參數繼續凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
+
+
+## HQ-PM-D38 至 D45（2026-12-04，APPROVED）
+
+- HQ-PM-D38（D-PEND-05）：舊版收藏回填函數保留相容性、標記棄用，新流程使用 v2。
+- HQ-PM-D39（D-PEND-06）：24:00 接受為翌日 00:00，保留原始文字。
+- HQ-PM-D40（D-PEND-07）：保留完整區間，不擅自填入單一精確時間。
+- HQ-PM-D41（D-PEND-08）：歧義時區縮寫無充分證據時標記待核實。
+- HQ-PM-D42（D-PEND-09）：依核實的來源標示或場館時區，未知則留空。
+- HQ-PM-D43（D-PEND-10）：允許保留未知時區，明確標記資料來源，維持既有伺服器驗證及權限規則。
+- HQ-PM-D44（D-PEND-13）：V0.2 僅標示歷史時間問題，暫不修改歷史數值。
+- HQ-PM-D45（D-PEND-15）：UI 文案：時間曾按韓國時區推算，尚未核實。
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+僅同步政策，不擴大執行中的 SEC-10 或 Berriz 專項；其他未批准參數及 D11 正式契約實作仍凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
