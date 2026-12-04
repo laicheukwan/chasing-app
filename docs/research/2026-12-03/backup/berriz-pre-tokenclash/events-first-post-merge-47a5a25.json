@@ -1,0 +1,4473 @@
+{
+  "updatedAt": "2026-11-30T18:14:59.831Z",
+  "source": "CHASING 共享行程数据：人工核实文件（data/curated-events.json）+ 自动抓取（X @IVEstarship / IVE 官网 / Starship 官网公告 / YouTube @IVEstarship / Instagram @ivestarship / Berriz 公告 / Berriz 日历）合并而成，人工条目优先。每小时由 GitHub Actions 自动更新。Weverse / Threads 不在来源内（IVE 没有这两个的官方账号）。",
+  "stars": [
+    "IVE"
+  ],
+  "events": [
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-01-09",
+      "desc": "安俞真出演 SBS 综艺〈내겐 너무 까칠한 매니저 - 비서진〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-sbs-manager-0109",
+      "location": "SBS",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 SBS 综艺〈我的挑剔经理 — 秘书珍〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "台北 · K-MONSTAR",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-01-10",
+      "desc": "IVE 4th EP〈IVE SECRET〉发售纪念签售会（台北），承办平台 K-MONSTAR。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-k-monstar-0110",
+      "location": "K-MONSTAR",
+      "platform": "K-MONSTAR",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 4th EP〈IVE SECRET〉发售纪念签售会 — K-MONSTAR",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "未公布",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-01-10",
+      "desc": "IVE 出席第 40 届金唱片大奖。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-gda-0110",
+      "location": "未公布",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "第 40 届金唱片大奖",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-01-10",
+      "desc": "Rei 出演 tvN 综艺〈놀라운 토요일〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-noltto-0110",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Rei 出演 tvN〈惊人的星期六〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Makestar",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-01-17",
+      "desc": "IVE 4th EP〈IVE SECRET〉发售纪念签售会，承办平台 Makestar。（国内最后一次）",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-makestar-0117",
+      "location": "Makestar",
+      "platform": "Makestar",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 4th EP〈IVE SECRET〉发售纪念签售会 — Makestar",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "广州 · IDOLSHOP",
+      "category": "Kpop",
+      "city": "广州",
+      "date": "2026-01-23",
+      "desc": "IVE 4th EP〈IVE SECRET〉发售纪念签售会（广州），承办平台 IDOLSHOP。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-idolshop-0123",
+      "location": "IDOLSHOP",
+      "platform": "IDOLSHOP",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 4th EP〈IVE SECRET〉发售纪念签售会 — IDOLSHOP",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-02-09",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉先行曲〈BANG BANG〉音源公开，专辑将于 2 月 23 日正式发售。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-bangbang-0209",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUBEYb7D1LI/",
+      "time": "18:00（KST）",
+      "title": "IVE〈BANG BANG〉先行曲发布",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Melon Music Wave",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-02-10",
+      "desc": "IVE 参与 Melon Music Wave 线上聊天活动，与粉丝互动。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-melon-wave-0210",
+      "location": "Melon Music Wave",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE Melon Music Wave 聊天活动",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 CJ ENM Center",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-12",
+      "desc": "IVE 登上Mnet《M Countdown》打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-mcountdown-0212",
+      "location": "CJ ENM Center",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUp5F-FD2Ap/",
+      "time": "18:00（KST）",
+      "title": "Mnet《M Countdown》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-13",
+      "desc": "IVE 登上KBS2《音乐银行》打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musicbank-0213",
+      "location": "KBS 新馆公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUsY2nDD_F4/",
+      "time": "17:05（KST）",
+      "title": "KBS2《音乐银行》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-14",
+      "desc": "IVE 登上MBC《Show! 音乐中心》打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musiccore-0214",
+      "location": "MBC Media Center 公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUuwA89D5nC/",
+      "time": "15:20（KST）",
+      "title": "MBC《Show! 音乐中心》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔江西区登村洞 SBS 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-15",
+      "desc": "IVE 登上SBS《人气歌谣》打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-inkigayo-0215",
+      "location": "SBS 登村洞公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUxVDniDyKf/",
+      "time": "15:20（KST）",
+      "title": "SBS《人气歌谣》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-15",
+      "desc": "IVE 出演 JTBC〈뉴스룸〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-newsroom-0215",
+      "location": "JTBC",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 出演 JTBC〈Newsroom〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-22",
+      "desc": "Liz 出演 KBS2 综艺〈사장님 귀는 당나귀 귀〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-boss-ear-0222",
+      "location": "KBS2",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Liz 出演 KBS2〈社长之耳是驴耳朵〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-02-23",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉正式发售，先行曲〈BANG BANG〉已于 2 月 9 日公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-revive-0223",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DUlHThxD3A5/",
+      "time": "18:00（KST）",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 CJ ENM Center",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-26",
+      "desc": "IVE 登上Mnet打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-mcountdown-0226",
+      "location": "CJ ENM Center",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Mnet《M Countdown》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-27",
+      "desc": "IVE 登上KBS2打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musicbank-0227",
+      "location": "KBS 新馆公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "KBS2《音乐银行》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Music Korea",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-02-28",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Music Korea。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-musickorea-0228",
+      "location": "Music Korea",
+      "platform": "Music Korea",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Music Korea",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-02-28",
+      "desc": "IVE 登上MBC打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musiccore-0228",
+      "location": "MBC Media Center 公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "MBC《Show! 音乐中心》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Makestar",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-01",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Makestar。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-makestar-0301",
+      "location": "Makestar",
+      "platform": "Makestar",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Makestar",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-01",
+      "desc": "Liz 出演 KBS2 综艺〈사장님 귀는 당나귀 귀〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-boss-ear-0301",
+      "location": "KBS2",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Liz 出演 KBS2〈社长之耳是驴耳朵〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-01",
+      "desc": "安俞真出演 JTBC 综艺〈냉장고를 부탁해〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-fridge-0301",
+      "location": "JTBC",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 JTBC〈拜托了冰箱〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔江西区登村洞 SBS 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-01",
+      "desc": "IVE 登上SBS打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-inkigayo-0301",
+      "location": "SBS 登村洞公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "SBS《人气歌谣》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Apple Music",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-02",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Apple Music。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-applemusic-0302",
+      "location": "Apple Music",
+      "platform": "Apple Music",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Apple Music",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 CJ ENM Center",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-05",
+      "desc": "IVE 登上Mnet《M Countdown》打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-mcountdown-0305",
+      "location": "CJ ENM Center",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DVf-8ikjy-5/",
+      "time": "18:00（KST）",
+      "title": "Mnet《M Countdown》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-06",
+      "desc": "IVE 登上KBS2打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musicbank-0306",
+      "location": "KBS 新馆公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "KBS2《音乐银行》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "NY MUSIC",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-07",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 NY MUSIC。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-nymusic-0307",
+      "location": "NY MUSIC",
+      "platform": "NY MUSIC",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — NY MUSIC",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Withmuu",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-07",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Withmuu。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-withmuu-0307",
+      "location": "Withmuu",
+      "platform": "Withmuu",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Withmuu",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-07",
+      "desc": "IVE 登上MBC打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musiccore-0307",
+      "location": "MBC Media Center 公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "MBC《Show! 音乐中心》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-08",
+      "desc": "安俞真出演 JTBC 综艺〈냉장고를 부탁해〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-fridge-0308",
+      "location": "JTBC",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 JTBC〈拜托了冰箱〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔江西区登村洞 SBS 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-03-08",
+      "desc": "IVE 登上SBS打歌舞台，为正规 2 辑〈REVIVE+〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-inkigayo-0308",
+      "location": "SBS 登村洞公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "SBS《人气歌谣》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Beatroad",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-14",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Beatroad。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-beatroad-0314",
+      "location": "Beatroad",
+      "platform": "Beatroad",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Beatroad",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Apple Music",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-03-15",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Apple Music。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-applemusic-0315",
+      "location": "Apple Music",
+      "platform": "Apple Music",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Apple Music",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "仁川中区永宗岛 INSPIRE ARENA",
+      "category": "Kpop",
+      "city": "仁川",
+      "date": "2026-03-21",
+      "desc": "IVE 第四次粉丝演唱会〈DIVE into IVE〉，3 月 21 日 18:00 与 22 日 16:00 两场，第二场另设线上直播。",
+      "guide": {
+        "checklist": [
+          "两场演出均在 INSPIRE ARENA，第二场设线上直播"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-fancon-0321",
+      "location": "INSPIRE ARENA",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "粉丝见面会",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DV5jYu3D_lX/",
+      "time": "3.21 18:00 · 3.22 16:00（KST）",
+      "title": "〈DIVE into IVE〉粉丝演唱会 3.21–22",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "洛杉矶英格尔伍德 Intuit Dome",
+      "category": "Kpop",
+      "city": "洛杉矶",
+      "date": "2026-03-25",
+      "desc": "IVE 现身 LA 快船队主场比赛现场。",
+      "guide": {
+        "checklist": [
+          "以官方公告的现场安排为准"
+        ],
+        "security": [
+          "不要购买非官方渠道的所谓「见面名额」"
+        ]
+      },
+      "id": "ive-clippers-0325",
+      "location": "Intuit Dome",
+      "route": [
+        "以官方公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DWVbuwtD_6a/",
+      "time": "未公布",
+      "title": "IVE 现身 LA 快船队比赛",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Unifi Arena，吉隆坡",
+      "category": "Kpop",
+      "city": "吉隆坡",
+      "date": "2026-04-04",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉吉隆坡站，于Unifi Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-kl-0404",
+      "location": "Unifi Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉吉隆坡站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "KMStation",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-04-12",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会，承办平台 KMStation。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-kmstation-0412",
+      "location": "KMStation",
+      "platform": "KMStation",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会 — KMStation",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Kyocera Dome Osaka，大阪",
+      "category": "Kpop",
+      "city": "大阪",
+      "date": "2026-04-18",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉大阪站，于Kyocera Dome Osaka举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-osaka-0418",
+      "location": "Kyocera Dome Osaka",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉大阪站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Kyocera Dome Osaka，大阪",
+      "category": "Kpop",
+      "city": "大阪",
+      "date": "2026-04-19",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉大阪站，于Kyocera Dome Osaka举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-osaka-0419",
+      "location": "Kyocera Dome Osaka",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉大阪站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "KMStation",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-04-20",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会，承办平台 KMStation。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-kmstation-0420",
+      "location": "KMStation",
+      "platform": "KMStation",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会 — KMStation",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-04-22",
+      "desc": "Liz 为 SBS 水木剧〈오늘도 매진했습니다〉演唱首支 OST〈첫 눈 그날처럼〉，18:00 音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-ost-liz-0422",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "18:00（KST）",
+      "title": "Liz 献唱 SBS 剧集《今天也售罄了》OST〈像初雪那天〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "SM Mall of Asia Arena（帕赛），马尼拉",
+      "category": "Kpop",
+      "city": "马尼拉",
+      "date": "2026-04-25",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉马尼拉站，于SM Mall of Asia Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-manila-0425",
+      "location": "SM Mall of Asia Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉马尼拉站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Withmuu",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-05-01",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Withmuu。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-withmuu-0501",
+      "location": "Withmuu",
+      "platform": "Withmuu",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Withmuu",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Makestar",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-05-02",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Makestar。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-makestar-0502",
+      "location": "Makestar",
+      "platform": "Makestar",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Makestar",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Ktown4u",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-05-04",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Ktown4u。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-ktown4u-0504",
+      "location": "Ktown4u",
+      "platform": "Ktown4u",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Ktown4u",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Singapore Indoor Stadium，新加坡",
+      "category": "Kpop",
+      "city": "新加坡",
+      "date": "2026-05-09",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉新加坡站，于Singapore Indoor Stadium举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-sg-0509",
+      "location": "Singapore Indoor Stadium",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉新加坡站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Belluna Dome，埼玉",
+      "category": "Kpop",
+      "city": "埼玉",
+      "date": "2026-05-16",
+      "desc": "Rei 与 MONSTA X 亨元共同担任 ASEA 2026 首日主持；IVE 获 THE PLATINUM 大奖。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-asea-0516",
+      "location": "Belluna Dome",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "主持",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.asea.kr/en/news/hyungwon-rei-mc",
+      "time": "未公布",
+      "title": "ASIA STAR ENTERTAINER AWARDS 2026 — Rei 担任 Day 1 主持",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Venetian Arena，澳门",
+      "category": "Kpop",
+      "city": "澳门",
+      "date": "2026-05-23",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉澳门站，于Venetian Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-macao-0523",
+      "location": "Venetian Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉澳门站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Venetian Arena，澳门",
+      "category": "Kpop",
+      "city": "澳门",
+      "date": "2026-05-24",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉澳门站，于Venetian Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-macao-0524",
+      "location": "Venetian Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉澳门站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "JINGDONG",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-05-25",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会，承办平台 JINGDONG。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-jingdong-0525",
+      "location": "JINGDONG",
+      "platform": "JINGDONG",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念视频通话签售会 — JINGDONG",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-05-27",
+      "desc": "IVE 日本 4th EP〈LUCID DREAM〉正式发售。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-luciddream-0527",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DXgxFL1jzlE/",
+      "time": "未公布",
+      "title": "IVE 日本 4th EP〈LUCID DREAM〉发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "线上",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-05-27",
+      "desc": "秋天出演 Netflix 剧集〈데스게임: 최후의 승자〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-deathgame-0527",
+      "location": "Netflix",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "秋天出演 Netflix〈死亡游戏：最后的胜者〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "上海 · KMStation",
+      "category": "Kpop",
+      "city": "上海",
+      "date": "2026-05-29",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会（上海），承办平台 KMStation。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-kmstation-0529",
+      "location": "KMStation",
+      "platform": "KMStation",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — KMStation",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "上海 · KMStation",
+      "category": "Kpop",
+      "city": "上海",
+      "date": "2026-05-30",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会（上海），承办平台 KMStation。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-kmstation-0530",
+      "location": "KMStation",
+      "platform": "KMStation",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — KMStation",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-06-02",
+      "desc": "安俞真为 TVING 原创剧〈취사병 전설이 되다〉演唱 OST Part 3〈슬픈 짠맛〉，18:00 音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-ost-yujin-0602",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "18:00（KST）",
+      "title": "安俞真献唱 TVING 剧集《炊事兵传奇》OST〈伤心的咸味〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Music Korea",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-06-05",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Music Korea。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-musickorea-0605",
+      "location": "Music Korea",
+      "platform": "Music Korea",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Music Korea",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Qudos Bank Arena，悉尼",
+      "category": "Kpop",
+      "city": "悉尼",
+      "date": "2026-06-13",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉悉尼站，于Qudos Bank Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-sydney-0613",
+      "location": "Qudos Bank Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉悉尼站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Rod Laver Arena，墨尔本",
+      "category": "Kpop",
+      "city": "墨尔本",
+      "date": "2026-06-16",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉墨尔本站，于Rod Laver Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-melbourne-0616",
+      "location": "Rod Laver Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉墨尔本站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Spark Arena，奥克兰",
+      "category": "Kpop",
+      "city": "奥克兰",
+      "date": "2026-06-20",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉奥克兰站，于Spark Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-auckland-0620",
+      "location": "Spark Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉奥克兰站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Tokyo Dome，东京",
+      "category": "Kpop",
+      "city": "东京",
+      "date": "2026-06-24",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉东京站，于Tokyo Dome举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-tokyo-0624",
+      "location": "Tokyo Dome",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "开场 16:30 · 开演 18:30（JST）",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉东京站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Ktown4u",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-06-26",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Ktown4u。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-ktown4u-0626",
+      "location": "Ktown4u",
+      "platform": "Ktown4u",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Ktown4u",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Withmuu",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-06-27",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Withmuu。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-withmuu-0627",
+      "location": "Withmuu",
+      "platform": "Withmuu",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Withmuu",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "京畿道龙仁市爱宝乐园",
+      "category": "Kpop",
+      "city": "龙仁",
+      "date": "2026-07-01",
+      "desc": "IVE 与爱宝乐园合作的〈ForEVER IVE〉主题活动开幕。",
+      "guide": {
+        "checklist": [
+          "以爱宝乐园与 IVE 官方公告的开放安排为准"
+        ],
+        "security": [
+          "以官方渠道购票入园，警惕非官方代订"
+        ]
+      },
+      "id": "ive-everland-0701",
+      "location": "爱宝乐园",
+      "route": [
+        "以园区官方指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DZEVBc5CYDB/",
+      "time": "未公布",
+      "title": "IVE×爱宝乐园〈ForEVER IVE〉开幕",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-07-01",
+      "desc": "IVE 日本 4th EP 主打曲〈LUCID DREAM〉Taku Takahashi 混音版音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-luciddream-remix-0701",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE〈LUCID DREAM〉Taku Takahashi 混音版发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-07-08",
+      "desc": "IVE 日本 4th EP 主打曲〈LUCID DREAM〉Shin Sakiura 混音版音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-luciddream-remix-0708",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE〈LUCID DREAM〉Shin Sakiura 混音版发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Withmuu",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-07-11",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会，承办平台 Withmuu。（国内最后一次）",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-withmuu-0711",
+      "location": "Withmuu",
+      "platform": "Withmuu",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — Withmuu",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-07-19",
+      "desc": "Liz 为 tvN 周末剧〈오싹한 연애〉演唱首支 OST〈터널〉，18:00 音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-ost-liz-0719",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "18:00（KST）",
+      "title": "Liz 献唱 tvN 剧集《毛骨悚然的恋爱》OST〈隧道〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Scotiabank Arena，多伦多",
+      "category": "Kpop",
+      "city": "多伦多",
+      "date": "2026-07-21",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉多伦多站，于Scotiabank Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-toronto-0721",
+      "location": "Scotiabank Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉多伦多站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Bell Centre，蒙特利尔",
+      "category": "Kpop",
+      "city": "蒙特利尔",
+      "date": "2026-07-23",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉蒙特利尔站，于Bell Centre举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-montreal-0723",
+      "location": "Bell Centre",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉蒙特利尔站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Prudential Center，纽瓦克",
+      "category": "Kpop",
+      "city": "纽瓦克",
+      "date": "2026-07-25",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉纽瓦克站，于Prudential Center举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-newark-0725",
+      "location": "Prudential Center",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉纽瓦克站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "纽约皇后区花旗球场 Citi Field",
+      "category": "Kpop",
+      "city": "纽约",
+      "date": "2026-07-26",
+      "desc": "张元英为纽约大都会队对阵洛杉矶道奇队的比赛开球。",
+      "guide": {
+        "checklist": [
+          "以球队与 IVE 官方公告的安排为准"
+        ],
+        "security": [
+          "不要购买非官方渠道的所谓「见面名额」"
+        ]
+      },
+      "id": "ive-firstpitch-0726",
+      "location": "Citi Field",
+      "route": [
+        "以官方公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Da2suhWDJVx/",
+      "time": "未公布",
+      "title": "张元英纽约大都会队开球",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Moody Center，奥斯汀",
+      "category": "Kpop",
+      "city": "奥斯汀",
+      "date": "2026-07-29",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉奥斯汀站，于Moody Center举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-austin-0729",
+      "location": "Moody Center",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉奥斯汀站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-07-30",
+      "desc": "Liz 出演 Mnet〈FANS' CHOICE FACE〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-fanschoice-0730",
+      "location": "Mnet",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Liz 出演 Mnet〈FANS' CHOICE FACE〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-07-31",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0731",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Kia Forum（英格尔伍德），洛杉矶",
+      "category": "Kpop",
+      "city": "洛杉矶",
+      "date": "2026-08-01",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉洛杉矶站，于Kia Forum举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-la-0801",
+      "location": "Kia Forum",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉洛杉矶站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Oakland Arena，奥克兰（美国）",
+      "category": "Kpop",
+      "city": "奥克兰（美国）",
+      "date": "2026-08-04",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉奥克兰（美国）站，于Oakland Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-oakland-0804",
+      "location": "Oakland Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉奥克兰（美国）站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Climate Pledge Arena，西雅图",
+      "category": "Kpop",
+      "city": "西雅图",
+      "date": "2026-08-07",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉西雅图站，于Climate Pledge Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-seattle-0807",
+      "location": "Climate Pledge Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉西雅图站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-08-07",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0807",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Rogers Arena，温哥华",
+      "category": "Kpop",
+      "city": "温哥华",
+      "date": "2026-08-09",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉温哥华站，于Rogers Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-vancouver-0809",
+      "location": "Rogers Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉温哥华站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-08-14",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0814",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "加勒比湾水上乐园，龙仁",
+      "category": "Kpop",
+      "city": "龙仁",
+      "date": "2026-08-15",
+      "desc": "IVE 出演 2026 加勒比湾 Water Music Pool Party。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-caribbean-0815",
+      "location": "加勒比湾水上乐园",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "2026 加勒比湾 Water Music Pool Party",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "大邱（开幕式现场）",
+      "category": "Kpop",
+      "city": "大邱",
+      "date": "2026-08-21",
+      "desc": "IVE 出席大邱世界大师田径锦标赛开幕式庆祝演唱会。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "不要购买非官方渠道的门票，警惕假票"
+        ]
+      },
+      "id": "ive-daegu-0821",
+      "location": "大邱（开幕式现场）",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DcTXZWaPjuQ/",
+      "time": "未公布",
+      "title": "大邱世界大师田径锦标赛开幕式庆祝演唱会",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-08-21",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0821",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "未公布",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-08-23",
+      "desc": "IVE 出席 TMElive International Music Awards；秋天缺席。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tmelive-0823",
+      "location": "未公布",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "TMElive International Music Awards",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-08-28",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0828",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "香港 · YETIMALL",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-09-02",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会（香港），承办平台 YETIMALL。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-yetimall-0902",
+      "location": "YETIMALL",
+      "platform": "YETIMALL",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — YETIMALL",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "AsiaWorld-Arena，香港",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-09-04",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉香港站，于AsiaWorld-Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-hk-0904",
+      "location": "AsiaWorld-Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉香港站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-09-04",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0904",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔 THE SEOULITEUM",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-09-05",
+      "desc": "安俞真与张元英的媒体展〈An-Young〉开幕，展期 9 月 5 日至 27 日。",
+      "guide": {
+        "checklist": [
+          "展期 9 月 5 日至 27 日，以展方公告的开放时间为准"
+        ],
+        "security": [
+          "以官方渠道购票参观，警惕非官方代订"
+        ]
+      },
+      "id": "ive-anyoung-0905",
+      "location": "THE SEOULITEUM",
+      "route": [
+        "以展方官方指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "展览",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DcianwNKovC/",
+      "time": "未公布",
+      "title": "安俞真×张元英〈An-Young〉媒体展 9.5–27",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "AsiaWorld-Arena，香港",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-09-05",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉香港站，于AsiaWorld-Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-hk-0905",
+      "location": "AsiaWorld-Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉香港站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "AsiaWorld-Arena，香港",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-09-06",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉香港站，于AsiaWorld-Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-hk-0906",
+      "location": "AsiaWorld-Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉香港站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "台北 · K-MONSTAR",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-09-09",
+      "desc": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会（台北），承办平台 K-MONSTAR。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-k-monstar-0909",
+      "location": "K-MONSTAR",
+      "platform": "K-MONSTAR",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE 正规 2 辑〈REVIVE+〉发售纪念签售会 — K-MONSTAR",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Taipei Arena，台北",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-09-11",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉台北站，于Taipei Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-taipei-0911",
+      "location": "Taipei Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉台北站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-09-11",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0911",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Taipei Arena，台北",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-09-12",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉台北站，于Taipei Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-taipei-0912",
+      "location": "Taipei Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉台北站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Taipei Arena，台北",
+      "category": "Kpop",
+      "city": "台北",
+      "date": "2026-09-13",
+      "desc": "IVE 第二次世界巡演〈SHOW WHAT I AM〉台北站，于Taipei Arena举行。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-tour-taipei-0913",
+      "location": "Taipei Arena",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉台北站",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-09-18",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0918",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-09-25",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-0925",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-09-27",
+      "desc": "Rei 为 Disney+ 与 Channel A 剧集〈너에게 다이브〉演唱首支个人 OST〈Hello〉，韩、日双版本同步公开，18:00 音源公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-ost-rei-0927",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "18:00（KST）",
+      "title": "Rei 献唱 Disney+ 剧集《Dive into You》OST〈Hello〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-02",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-1002",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "东京",
+      "category": "Kpop",
+      "city": "东京",
+      "date": "2026-10-05",
+      "desc": "IVE 出演 SBS〈2026 INKIGAYO LIVE in TOKYO〉。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-inkigayo-tokyo-1005",
+      "location": "未公布",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "SBS〈2026 INKIGAYO LIVE in TOKYO〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-09",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-1009",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-16",
+      "desc": "安俞真出演 tvN 综艺〈우주떡집〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-yujin-variety-1016",
+      "location": "tvN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "安俞真出演 tvN〈宇宙年糕店〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-17",
+      "desc": "IVE 与 Spotify 合作的 DIVE ACADEMY 快闪店开幕，10 月 17 日至 18 日，19 日另设现场舞台。",
+      "guide": {
+        "checklist": [
+          "快闪店 10 月 17 日至 18 日，现场舞台在 19 日"
+        ],
+        "security": [
+          "快闪店不设门票代抢，任何「内部名额」都是骗局"
+        ]
+      },
+      "id": "ive-diveacademy-1017",
+      "location": "首尔",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "快闪店",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Dd75Pi5k8hW/",
+      "time": "未公布",
+      "title": "DIVE ACADEMY 快闪店 10.17–18",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "未公布",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-10-18",
+      "desc": "IVE 出演 NOL FESTIVAL。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-nol-1018",
+      "location": "未公布",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "音乐节",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "NOL FESTIVAL",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-19",
+      "desc": "DIVE ACADEMY 快闪店现场舞台，IVE 现场演出。",
+      "guide": {
+        "checklist": [
+          "现场舞台需提前报名抽选，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「现场名额」，多为骗局"
+        ]
+      },
+      "id": "ive-diveacademy-live-1019",
+      "location": "首尔",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Dd75Pi5k8hW/",
+      "time": "未公布",
+      "title": "Spotify DIVE ACADEMY 现场舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-10-19",
+      "desc": "IVE EP〈Looks Can Kill〉先行曲公开，EP 将于 10 月 26 日正式发售。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-lck-pre-1019",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/reel/Ddyc-HMNSST/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉先行曲发布",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 CJ ENM Center",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-22",
+      "desc": "IVE 登上Mnet《M Countdown》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-mcountdown-1022",
+      "location": "CJ ENM Center",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Dey0MKov5Sm/",
+      "time": "18:00（KST）",
+      "title": "Mnet《M Countdown》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-23",
+      "desc": "IVE 登上KBS2《音乐银行》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musicbank-1023",
+      "location": "KBS 新馆公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/De1RSZnjzjt/",
+      "time": "17:15（KST）",
+      "title": "KBS2《音乐银行》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Apple Music",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-10-23",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Apple Music。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-applemusic-1023",
+      "location": "Apple Music",
+      "platform": "Apple Music",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Apple Music",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-23",
+      "desc": "秋天、Liz 出演 MBN 综艺〈전현무계획4〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-jeonhyeonmu-1023",
+      "location": "MBN",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "秋天、Liz 出演 MBN〈全炫茂计划 4〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-23",
+      "desc": "Liz 出演 KBS2 音乐谈话节目〈더 시즌즈-성시경의 고막남친〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-theseasons-1023",
+      "location": "KBS2",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "Liz 出演 KBS2〈The Seasons〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-24",
+      "desc": "IVE 登上MBC《Show! 音乐中心》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musiccore-1024",
+      "location": "MBC Media Center 公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/De3mz6Cvvxa/",
+      "time": "15:20（KST）",
+      "title": "MBC《Show! 音乐中心》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Makestar",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-10-25",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Makestar。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-makestar-1025",
+      "location": "Makestar",
+      "platform": "Makestar",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Makestar",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔江西区登村洞 SBS 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-25",
+      "desc": "IVE 登上SBS《人气歌谣》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-inkigayo-1025",
+      "location": "SBS 登村洞公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/De6NQbJvnpk/",
+      "time": "15:20（KST）",
+      "title": "SBS《人气歌谣》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔中区 DDP 东大门设计广场",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-26",
+      "desc": "DDP 365 灯光秀推出 IVE〈DIVE IN TO LIGHT〉特别版，配合新曲〈Looks Can Kill〉。",
+      "guide": {
+        "checklist": [
+          "灯光秀在 DDP 户外区域，以官方公告的展出时间为准"
+        ],
+        "security": [
+          "户外免费观赏，不要轻信收费代订"
+        ]
+      },
+      "id": "ive-ddp-1026",
+      "location": "DDP 东大门设计广场",
+      "route": [
+        "以 DDP 官方指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "灯光秀",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/De-vH34jzZj/",
+      "time": "未公布",
+      "title": "DDP×IVE〈DIVE IN TO LIGHT〉灯光秀",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "各大音源平台",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-10-26",
+      "desc": "IVE EP〈Looks Can Kill〉正式发售，先行曲已于 10 月 19 日公开。",
+      "guide": {
+        "checklist": [
+          "音源已在各大平台上线"
+        ],
+        "security": [
+          "通过官方渠道收听与购买，警惕非官方链接"
+        ]
+      },
+      "id": "ive-lck-1026",
+      "location": "各大音源平台",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/De8zZsHD031/",
+      "time": "18:00（KST）",
+      "title": "IVE EP〈Looks Can Kill〉发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 CJ ENM Center",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-29",
+      "desc": "IVE 登上Mnet《M Countdown》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-mcountdown-1029",
+      "location": "CJ ENM Center",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DfEzUYcvidq/",
+      "time": "18:00（KST）",
+      "title": "Mnet《M Countdown》特辑舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔永登浦区汝矣岛 KBS 新馆公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-30",
+      "desc": "IVE 登上KBS2《音乐银行》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musicbank-1030",
+      "location": "KBS 新馆公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DfHTcJCvyNG/",
+      "time": "17:15（KST）",
+      "title": "KBS2《音乐银行》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Ktown4u",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-10-30",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Ktown4u。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-ktown4u-1030",
+      "location": "Ktown4u",
+      "platform": "Ktown4u",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Ktown4u",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔麻浦区上岩洞 MBC Media Center 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-10-31",
+      "desc": "IVE 登上MBC《Show! 音乐中心》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-musiccore-1031",
+      "location": "MBC Media Center 公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DfJsjQyvE4K/",
+      "time": "15:20（KST）",
+      "title": "MBC《Show! 音乐中心》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Music Korea",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-11-01",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Music Korea。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-musickorea-1101",
+      "location": "Music Korea",
+      "platform": "Music Korea",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Music Korea",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔江西区登村洞 SBS 公开厅",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-11-01",
+      "desc": "IVE 登上SBS《人气歌谣》打歌舞台，为EP〈Looks Can Kill〉宣传。",
+      "guide": {
+        "checklist": [
+          "打歌舞台不设公开入场，以官方公告为准"
+        ],
+        "security": [
+          "不要购买所谓「打歌现场票」，多为骗局"
+        ]
+      },
+      "id": "ive-inkigayo-1101",
+      "location": "SBS 登村洞公开厅",
+      "route": [
+        "以官方公告的录制安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "打歌舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DfMTRMmPRYG/",
+      "time": "15:20（KST）",
+      "title": "SBS《人气歌谣》打歌舞台",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "未公布",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-11-08",
+      "desc": "Liz 出席 2026 Korea Grand Music Awards。",
+      "guide": {
+        "checklist": [
+          "以官方公告的演出安排为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-kgma-1108",
+      "location": "未公布",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "2026 Korea Grand Music Awards — Liz 出席",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Withmuu",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-11-14",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Withmuu。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-withmuu-1114",
+      "location": "Withmuu",
+      "platform": "Withmuu",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Withmuu",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔九老区高尺天空巨蛋",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-11-15",
+      "desc": "IVE 出席第 18 届 Melon Music Awards 第二晚演出，获 TOP 10、Best Group（女）、Best Music Video、Global Top 10 与 Song of the Year。",
+      "guide": {
+        "checklist": [
+          "IVE 出席第二晚（11 月 15 日），以官方公告的演出时间为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-mma-1115",
+      "location": "高尺天空巨蛋 Gocheok Sky Dome",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Dfw1n3TD4pp/",
+      "time": "18:00（KST）",
+      "title": "2026 Melon Music Awards",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "大阪京瓷巨蛋 Kyocera Dome Osaka",
+      "category": "Kpop",
+      "city": "大阪",
+      "date": "2026-11-20",
+      "desc": "IVE 出席 2026 MAMA AWARDS 第二晚（11 月 21 日）演出，并获 Best Female Group。",
+      "guide": {
+        "checklist": [
+          "IVE 出席第二晚（11 月 21 日），以官方公告的演出时间为准"
+        ],
+        "security": [
+          "以官方渠道购票为准，警惕黄牛与假票"
+        ]
+      },
+      "id": "ive-mama-1120",
+      "location": "京瓷巨蛋 Kyocera Dome Osaka",
+      "route": [
+        "以官方公告的入场指引为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Df9t9ppvqDA/",
+      "time": "11.20 18:00 · 11.21 15:00（JST）",
+      "title": "2026 MAMA AWARDS 11.20–21",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-11-22",
+      "desc": "秋天出演 ENA 剧集〈하지 못한 말〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-ena-1122",
+      "location": "ENA",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "秋天出演 ENA〈未能说出口的话〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "BEXCO 会展中心，釜山",
+      "category": "Kpop",
+      "city": "釜山",
+      "date": "2026-11-22",
+      "desc": "Rei、Liz 出席 G-STAR 2026。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-gstar-1122",
+      "location": "BEXCO 会展中心",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "G-STAR 2026 — Rei、Liz 出席",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "YIZHIYU",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-11-23",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会，承办平台 YIZHIYU。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-yizhiyu-1123",
+      "location": "YIZHIYU",
+      "platform": "YIZHIYU",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念视频通话签售会 — YIZHIYU",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "线上发售",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-11-23",
+      "desc": "IVE 2027 年历〈Midnight Tea Party〉开启预售。",
+      "guide": {
+        "checklist": [
+          "预售 11 月 23 日 15:00（KST）开启，以官方公告为准"
+        ],
+        "security": [
+          "通过官方渠道购买，警惕假货与非官方代购"
+        ]
+      },
+      "id": "ive-sg-1123",
+      "location": "线上发售",
+      "route": [
+        "线上发售，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DgEQk-zj41G/",
+      "time": "15:00（KST）",
+      "title": "IVE 2027 年历〈Midnight Tea Party〉预售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Hello Live",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-11-28",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Hello Live。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-hellolive-1128",
+      "location": "Hello Live",
+      "platform": "Hello Live",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Hello Live",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-11-29",
+      "desc": "秋天出演 ENA 剧集〈하지 못한 말〉。",
+      "guide": {
+        "checklist": [
+          "电视播出，以官方公告的播出时间为准"
+        ],
+        "security": [
+          "不要购买所谓「现场观览票」，多为骗局"
+        ]
+      },
+      "id": "ive-ena-1129",
+      "location": "ENA",
+      "route": [
+        "以官方公告的播出安排为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "秋天出演 ENA〈未能说出口的话〉",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Apple Music",
+      "category": "Kpop",
+      "city": "未公布",
+      "date": "2026-11-29",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会，承办平台 Apple Music。",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-applemusic-1129",
+      "location": "Apple Music",
+      "platform": "Apple Music",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — Apple Music",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Berriz IVE 社区",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-12-01",
+      "desc": "IVE 出道五周年纪念直播，于 Berriz IVE 社区播出；参与 Berriz 活动有机会获得 PETIT-IVE 版本专辑。",
+      "guide": {
+        "checklist": [
+          "直播于 Berriz IVE 社区播出"
+        ],
+        "security": [
+          "通过官方渠道观看，警惕非官方链接"
+        ]
+      },
+      "id": "ive-debut5-live-1201",
+      "location": "Berriz IVE 社区",
+      "route": [
+        "线上播出，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "公开行程",
+        "已官宣"
+      ],
+      "ticket_url": "https://link.berriz.in/web/main/ive/notice/2878/",
+      "time": "18:00（KST）",
+      "title": "IVE 出道五周年直播",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔特别市城东区圣水洞 PUBG Seongsu",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2026-12-02",
+      "desc": "IVE 现身首尔圣水洞 PUBG Seongsu 快闪店，与粉丝一起听新歌〈Renegade〉；〈Renegade〉MV 同日公开，PUBG PC 端同日上线 IVE 主题内容。",
+      "guide": {
+        "checklist": [
+          "关注 IVE 官方 IG 与 PUBG 官方公告，等具体时间公布"
+        ],
+        "security": [
+          "快闪店不设门票代抢，任何「内部名额」都是骗局"
+        ]
+      },
+      "id": "ive-pubg-1202",
+      "location": "PUBG Seongsu",
+      "route": [
+        "以官方公告的入场指引为准，具体时间待公布"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "快闪店",
+        "听歌会",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.seoulvibes.net/ive-the-squad-pubg-renegade/",
+      "time": "未公布",
+      "title": "PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "id": "auto-berriz-cal-6b07a23690ffb213e402bf5d",
+      "star": "IVE",
+      "title": "THE SQUAD - Reneagde (feat. IVE) RELEASE",
+      "date": "2026-12-02",
+      "time": "18:00 KST",
+      "location": "待确认（见来源链接）",
+      "scope": "全球",
+      "city": "待确认",
+      "category": "Kpop",
+      "tags": [
+        "自动抓取",
+        "待核实"
+      ],
+      "desc": "自动抓取（Berriz 日历），未经人工核实，时间与场地以来源链接为准。",
+      "address": "待确认（见来源链接）",
+      "route": [
+        "时间与场地待官方公布，见来源链接"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "vote_url": "https://www.mubeat.tv/",
+      "guide": {
+        "checklist": [
+          "以来源链接的官方口径为准"
+        ],
+        "security": [
+          "不要向陌生人转账购买，警惕假票"
+        ]
+      }
+    },
+    {
+      "address": "青岛 · XINGQIANJU",
+      "category": "Kpop",
+      "city": "青岛",
+      "date": "2026-12-03",
+      "desc": "IVE EP〈Looks Can Kill〉发售纪念签售会（青岛），承办平台 XINGQIANJU。（Rei 不参加）",
+      "guide": {
+        "checklist": [
+          "签售会以承办平台公告的参加方式为准"
+        ],
+        "security": [
+          "通过承办平台官方渠道参与，警惕倒卖签售名额"
+        ]
+      },
+      "id": "ive-fansign-xingqianju-1203",
+      "location": "XINGQIANJU",
+      "platform": "XINGQIANJU",
+      "route": [
+        "以承办平台公告为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "签售会",
+        "已官宣"
+      ],
+      "ticket_url": "https://berriz.in/en/IVE/calendar/",
+      "time": "未公布",
+      "title": "IVE EP〈Looks Can Kill〉发售纪念签售会 — XINGQIANJU",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Hopewell Mall 3楼 325号铺，香港",
+      "category": "Kpop",
+      "city": "香港",
+      "date": "2026-12-04",
+      "desc": "IVE 与 MINIVE 联名快闪店〈DIVE INTO MINIVE〉登陆香港，2026年12月4日（周五）至12月20日（周日）在 Hopewell Mall 举行，营业时间 11:00–21:00（HKT）。这是快闪店，不是见面活动。",
+      "guide": {
+        "checklist": [
+          "留意主办方 @kstorm_official 的入场安排公告",
+          "营业时间 11:00–21:00（HKT）"
+        ],
+        "security": [
+          "以官方公告为准，不要轻信代购、代排或「内部名额」"
+        ]
+      },
+      "id": "ive-minive-hk-1204",
+      "location": "Hopewell Mall 3/F Shop 325",
+      "route": [
+        "营业时间 11:00–21:00（HKT），12月4日–12月20日"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "快闪店",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.instagram.com/p/DgMiXprGVVi/",
+      "time": "11:00–21:00（HKT）",
+      "title": "IVE × MINIVE POP-UP STORE〈DIVE INTO MINIVE〉香港快闪店",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "高雄国家体育场，高雄",
+      "category": "Kpop",
+      "city": "高雄",
+      "date": "2026-12-06",
+      "desc": "张元英连续第六年担任 AAA 主持（Day 2 与池昌旭共同主持）；IVE 团体不参与演出。门票已售罄，Disney+ 全球直播。",
+      "guide": {
+        "checklist": [
+          "门票已售罄，请勿购买二手票",
+          "可通过 Disney+ 观看直播"
+        ],
+        "security": [
+          "警惕高价二手票与假票"
+        ]
+      },
+      "id": "ive-aaa-1206",
+      "location": "高雄国家体育场",
+      "route": [
+        "红毯 15:00 开始，颁奖礼 17:00 开始（当地时间）",
+        "Disney+ 全球独家直播"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "主持",
+        "已官宣"
+      ],
+      "ticket_url": "https://www.asiaartistawards.com/en/news/2026110505064567256",
+      "time": "红毯 15:00 · 颁奖礼 17:00（当地时间）",
+      "title": "2026 Asia Artist Awards — 张元英担任主持 Day 2",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "东京都新宿区霞丘町 10-1",
+      "category": "Kpop",
+      "city": "东京",
+      "date": "2026-12-13",
+      "desc": "IVE 出演第二日演出；张元英与金载沅共同担任当日 MC。演出顺序当日公布，不提前公开。",
+      "guide": {
+        "checklist": [
+          "护照原件",
+          "单日指定席票 ¥22,000（税込）"
+        ],
+        "security": [
+          "仅通过 Ticket Pia 官方渠道购票"
+        ]
+      },
+      "id": "ive-mbgf-1213",
+      "location": "MUFG Stadium（日本国立竞技场）",
+      "route": [
+        "开场 15:00，开演 17:00（预定）",
+        "演出顺序不提前公布，以当日为准"
+      ],
+      "scope": "亚洲",
+      "star": "IVE",
+      "tags": [
+        "音乐节",
+        "已官宣"
+      ],
+      "ticket_url": "https://w.pia.jp/t/musicbank-gf2026/",
+      "time": "开场 15:00 · 开演 17:00（JST，预定）",
+      "title": "2026 MUSIC BANK GLOBAL FESTIVAL IN JAPAN — IVE 出演 Day 2",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "线上投票",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-12-13",
+      "desc": "ASEA 2027 第一轮正式投票：Liz 入围 The Best Solo (Female)，IVE 入围 The Best Group – Female。投票 11 月 26 日开始，12 月 13 日（周日）22:59（中国时间）截止，平台为 IDOL CHAMP 与 Mubeat。",
+      "guide": {
+        "checklist": [
+          "投票截止 12 月 13 日 22:59（中国时间）",
+          "打开 IDOL CHAMP 或 Mubeat 参与投票"
+        ],
+        "security": [
+          "投票免费，勿信付费代投",
+          "认准官方投票入口"
+        ]
+      },
+      "id": "ive-asea-2027-vote",
+      "location": "线上（IDOL CHAMP / Mubeat）",
+      "route": [
+        "线上投票，无需到场"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "颁奖礼",
+        "投票",
+        "已官宣"
+      ],
+      "ticket_url": "https://weibo.com/7717893941/RtbFDBnsm",
+      "time": "22:59（CST）",
+      "title": "ASEA 2027 第一轮投票：Liz 最佳 Solo、IVE 最佳女团",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "Starship Square / 各大零售商",
+      "category": "Kpop",
+      "city": "线上",
+      "date": "2026-12-23",
+      "desc": "IVE 2027 年周边套装《Midnight Tea Party》发售；预售期 11 月 23 日–12 月 6 日。这是商品发售，不是见面活动。",
+      "guide": {
+        "checklist": [
+          "认准官方商城与授权零售商"
+        ],
+        "security": [
+          "不要向陌生人转账购买"
+        ]
+      },
+      "id": "ive-sg-1223",
+      "location": "线上发售",
+      "route": [
+        "发售日以多家零售商一致口径为准（个别分销写 12 月 24 日）"
+      ],
+      "scope": "全球",
+      "star": "IVE",
+      "tags": [
+        "周边发售",
+        "已官宣"
+      ],
+      "ticket_url": "https://kpopmart.com/product/ive-2027-seasons-greetings-midnight-tea-party",
+      "time": "未公布",
+      "title": "IVE 2027 SEASON'S GREETINGS〈Midnight Tea Party〉发售",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "KINTEX，京畿道高阳市一山",
+      "category": "Kpop",
+      "city": "高阳",
+      "date": "2026-12-24",
+      "desc": "IVE 登台 2026 SBS 歌谣大战第一日演出；安俞真担任当日 MC（与 TXT 然竣、RIIZE 成灿共同主持）。",
+      "guide": {
+        "checklist": [
+          "关注 SBS 官方公告等时间公布"
+        ],
+        "security": [
+          "年末舞台不设公开售票渠道，谨防假票"
+        ]
+      },
+      "id": "ive-sbs-1224",
+      "location": "KINTEX",
+      "route": [
+        "具体开演时间待官方公布"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "年末舞台",
+        "已官宣"
+      ],
+      "ticket_url": "https://global.topstarnews.net/en/articleView.html?idxno=16284807",
+      "time": "未公布",
+      "title": "2026 SBS Gayo Daejeon — IVE 出演 Day 1",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔特别市松坡区奥林匹克路 424",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2027-01-29",
+      "desc": "IVE 第二次世界巡演首尔安可场第一场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "guide": {
+        "checklist": [
+          "护照原件",
+          "Melon Ticket 实名购票"
+        ],
+        "security": [
+          "不要购买二手转让票",
+          "谨防要求私下汇款的票商"
+        ]
+      },
+      "id": "ive-encore-0129",
+      "location": "KSPO DOME",
+      "route": [
+        "地铁 5/9 号线「奥林匹克公园站」3 号出口，步行 8 分钟"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣",
+        "实名制"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "time": "19:30 · KST",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔特别市松坡区奥林匹克路 424",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2027-01-30",
+      "desc": "IVE 第二次世界巡演首尔安可场第二场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "guide": {
+        "checklist": [
+          "护照原件",
+          "Melon Ticket 实名购票"
+        ],
+        "security": [
+          "不要购买二手转让票",
+          "谨防要求私下汇款的票商"
+        ]
+      },
+      "id": "ive-encore-0130",
+      "location": "KSPO DOME",
+      "route": [
+        "地铁 5/9 号线「奥林匹克公园站」3 号出口，步行 8 分钟"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣",
+        "实名制"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "time": "18:00 · KST",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
+      "vote_url": "https://www.mubeat.tv/"
+    },
+    {
+      "address": "首尔特别市松坡区奥林匹克路 424",
+      "category": "Kpop",
+      "city": "首尔",
+      "date": "2027-01-31",
+      "desc": "IVE 第二次世界巡演首尔安可场第三场。粉丝俱乐部预售 12 月 16 日（韩国）/ 17 日（全球）20:00 KST，公售 12 月 18 日 20:00 KST；VIP ₩198,000 / 普通 ₩154,000，Melon Ticket 开卖。",
+      "guide": {
+        "checklist": [
+          "护照原件",
+          "Melon Ticket 实名购票"
+        ],
+        "security": [
+          "不要购买二手转让票",
+          "谨防要求私下汇款的票商"
+        ]
+      },
+      "id": "ive-encore-0131",
+      "location": "KSPO DOME",
+      "route": [
+        "地铁 5/9 号线「奥林匹克公园站」3 号出口，步行 8 分钟"
+      ],
+      "scope": "韩国",
+      "star": "IVE",
+      "tags": [
+        "演唱会",
+        "已官宣",
+        "实名制"
+      ],
+      "ticket_url": "https://www.instagram.com/p/Df8mlgtPHlX/",
+      "time": "16:00 · KST",
+      "title": "IVE WORLD TOUR〈SHOW WHAT I AM〉ENCORE",
+      "vote_url": "https://www.mubeat.tv/"
+    }
+  ]
+}
