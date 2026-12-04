@@ -299,7 +299,7 @@
 - 理由：16 號套件的 B07-09b 依賴 10 號套件建立的對話 `bbbbbbbb-0096`（accepted→closed、A 已評 B）；基線後置順序（新套件先、基線後）下，16 先跑時該對話尚不存在，評價 INSERT 以 RLS 拒絕而 FAIL。支援順序（基線先，標準及反序 13→12→11）三輪皆 307／307，不影響驗收；基線後置探針 301／307 的 6 項 FAIL（R-27、R-35、R-48、G-01、R-88、B07-09b）為不支援順序的既有限制，不是回歸，不得為使其變綠而改測試或改實作。**更新（2026-12-03，V02-SEC-08）**：B07-09b 改為暫停期否定測試後，42501 權限檢查先於外鍵檢查，反序下亦 PASS；baseline-last 預期改為 **5 項 FAIL**（R-27、R-35、R-48、G-01、R-88），實作員／審查員／回歸員三方皆同（見 TEST_PLAN.md V02-SEC-08 章節）。
 - 生效範圍：測試執行（全部完整回歸）。
 - 狀態：APPROVED（2026-12-03，選項 A）。
-- 實作狀態：已生效（測試執行順序）；選項 B（16 自建 accepted→closed 對話夾具，須複製 0096 完整狀態）留作日後測試硬化任務，未開立。
+- 實作狀態：已生效（測試執行順序）；選項 B（16 自建 accepted→closed 對話夾具，須複製 0096 完整狀態）留作日後測試硬化任務，未開立。**更新（2026-12-04，V02-SEC-09）**：SEC-09 完整回歸實測 baseline-last 為 **4 項 FAIL**（G-01、R-27、R-35、R-48），皆在已知接受 5 項內（R-88 本輪 PASS），登記維持 5 項不變；反序（reverse）預期修正為 **23 項 FAIL**＝5 已知接受＋16 基線順序假象＋2 衍生元測試（MC-04、SR-LOCAL-13），見 `sec09/05-timezone-analysis.md` §4.3（A5 初版「反序同一 5 項 FAIL」已修正為 23 項組成）。選項 A 維持不變。
 
 ## CORS：正式公開前核實並收緊允許來源
 
@@ -399,3 +399,141 @@
 - D20：聯合安全唯讀核查 migration 0014、F-14、declined 唯一索引、未批准參數、canonical 合併及稽核殘留；不得修碼或套用 migration。交付證據、風險及待批准事項。
 - D21：InstaBox 暫停新開發，保留 RES-008；僅允許 D20 唯讀協查。
 - D11 繼續凍結；D12 不變。禁止合併 main、部署、遠端 migration、正式採集變更、付費及擴大範圍。Supabase 部署未批准。
+
+### HQ-PM-D05～D10 實作狀態（2026-12-04，V02-SEC-09）
+
+> APPROVED＝政策已批准；IMPLEMENTED＝本輪已實作並經三層驗收（完整回歸＋獨立審查＋複審）。
+> 正式遠端套用、Edge Function 部署、Stage C、V0.3、付費服務均未批准。
+> 實作：migration 0014（SHA `8d4ca54d…`，1417 行）；證據見「V02-SEC-09 實作登記」一節。
+
+| 編號 | 決策 | 狀態 | 實作狀態（SEC-09） |
+|---|---|---|---|
+| HQ-PM-D05 | Artist UUID 為永久關聯鍵，保留既有七個 UUID；slug、外部 ID、別名為映射 | APPROVED | **未實作（本輪不觸及）**：0014 無任何 Artist UUID 異動、無簽發流程、無 Registry（MC-23 靜態閘門 9／9 PASS）；永久關聯鍵的 Registry 落地須 PM 聯合審批，屬 V0.3／待定。見下方「身份安全契約更新」C1 |
+| HQ-PM-D06 | 獨立永久 Event UUID，保留來源映射及歷史身份；具體 Event/Context 契約須經 PM 聯合審批後實作 | APPROVED | **部分實作（過渡落地）**：0014 以「雙層身份過渡」落地——`context_key` 繼續由 slug 派生、不由 UUID 派生；`event_context_aliases` 過渡別名表＋`relink_post_event()` 保留來源映射及歷史身份（舊值 canonical 解析、成環檢查、稽核列）。**未實作**：未建活動註冊表、未加 Event UUID 欄位、未加存在性檢查／FK；具體 Event/Context 契約仍須 PM 聯合審批。見 C4／C5 |
+| HQ-PM-D07 | 先核實 Berriz 條款，再決定是否停用；不得自行修改正式採集 | APPROVED | **未執行**：Berriz 條款核實未做；正式採集未動（0014 不含採集內容，MC-23 PASS） |
+| HQ-PM-D08 | Muse SEC-09 允許隔離環境修復及測試，限已批准任務；原工程基線 0b92fa7a | APPROVED | **IMPLEMENTED**：SEC-09 五項修復（service_role 統一判斷、standalone K=2、活動重新關聯版本化、快照時間解析、UTC 日邊界顯式錨定）皆在隔離環境完成並經三層驗收；工程基線 0b92fa7a，分支 HEAD 0a3b82c9 |
+| HQ-PM-D09 | InstaBox RES-007 允許研究分支原型及測試；原工程基線 c39e861b | APPROVED | **非本輪範圍**：本輪未動 InstaBox 研究分支 |
+| HQ-PM-D10 | IVE、aespa 及一組對照藝人；對照組由 InstaBox 提案並說明理由 | APPROVED | **未實作（本輪不觸及）**：0014 不含多藝人資料／Artist 異動；對照組提案待 InstaBox |
+
+### HQ-PM-D11（F-14 結構化欄位或前綴選擇）——尚未批准，涉及任務暫緩
+
+- 狀態：**未批准**（2026-12-04，SEC-09 執行期間仍未批准）。
+- 暫緩範圍（0014 一律不做，MC-23 靜態閘門 9／9 PASS 為證）：不決定 `evt` 前綴三選一；不改 `context_key` 前綴／派生規則（`evt:`／`standalone:` 維持 0013 原樣）；不引入結構化情境欄位；不建活動註冊表（存在性檢查、FK、來源同步）；不把 `evt-<slug>` 寫入 `posts.event_id`；不加 Event UUID 欄位。
+- 影響：身份安全契約 C5-1 的命名空間切換方案、UI V2 契約的錯誤前綴三選一皆維持暫緩（見 `V02-SEC-09-UI-CONTRACT.md` §2 註記）。
+
+### D-PEND-01～D-PEND-18（SEC-09 待決策，皆寫入 0014 檔頭；本輪皆未定案，實作以設計建議值為準）
+
+| 編號 | 來源 | 事項 | 0014 實作採用的建議值 |
+|---|---|---|---|
+| D-PEND-01 | A2 P-01 | standalone 上限 K 值 | K＝2（B07-14u～14ad、PAR-06～09 PASS） |
+| D-PEND-02 | A2 P-02 | B07-14o 預期翻轉（改寫後同日新申請改拒） | 已按翻轉後語義斷言並 PASS；PM 批准仍待決 |
+| D-PEND-03 | A2 P-03 | 過渡別名表 0014 內建（退路：禁止改寫＋全部延後） | 已內建 `event_context_aliases` |
+| D-PEND-04 | A2 P-05 | 新錯誤前綴 `[F14_CTX_STANDALONE_DAILY]`／`[F14_CTX_RELINK]` | DB 側已採用；用戶文案由 UI V2 契約另定（D-5） |
+| D-PEND-05 | A3 D-02 | 舊回填函數 `backfill_favorite_snapshots` 是否停用 | 本檔不 REVOKE，僅標記棄用 |
+| D-PEND-06 | A3 D-04 | 24:00 接受為次日 00:00（沿用 B05-18 已斷言行為） | 沿用 B05-18 行為 |
+| D-PEND-07 | A3 D-05 | 區間時間是否可存起點 | NULL＋`unparseable` |
+| D-PEND-08 | A3 D-06 | `（CST）`未來是否可憑城市消歧 | NULL＋`unparseable`，不得僅憑縮寫換算 |
+| D-PEND-09 | A3 D-01 | DECISIONS.md F-17 與 STAGE-B-PREP.md §2.6 的「純 HH:MM 以 Asia/Seoul 轉換」決策文字須更新 | 0014 不可自行改決策文件；實作以 A3 設計為準（來源時區以場館時區表／時區標示為準，未知時存 NULL） |
+| D-PEND-10 | A3 D-03 | CHECK 約束中 `client_supplied` 的 timezone 例外 | 允許 `client_supplied` 時 timezone 為 NULL |
+| D-PEND-11 | A1 §5.5 | 第二階段硬化（Pattern C 10 處 `current_user` 改為 helper）須協調員另行確認 | 本檔不做 |
+| D-PEND-12 | A1 §8.2 | `conversations.created_by_role` 新欄位（結構變更） | 已加（NOT NULL DEFAULT 'authenticated'） |
+| D-PEND-13 | A3 §7.3 | 窄幅修正機制（`correct_legacy_snapshot_times`）須協調員批准 | 本檔不建；退回「僅標示、不修正數值」（`mark_legacy_snapshot_times` 只標示）；S09SNAP-18 因此 NOT RUN |
+| D-PEND-14 | A5 §5 D-1 | 「每日」維持 UTC 日或改 KST 日 | 維持 UTC（A5 §5 D-1 同款，見下方 A5 待決策表） |
+| D-PEND-15 | A3 D-07 | `assumed_kst` 列的顯示附註文案由 PM 定 | 建議文案「時間以首爾時間推算，未經場館核實」，最終文案待 PM 定 |
+| D-PEND-16 | A1 §8.2 | C6-5 跨系統對帳（InstaBox）須 PM 聯合確認 | 未確認 |
+| D-PEND-17 | A2 P-04 | `data/event-identity.json` 過渡簽發另立任務 | 未立項 |
+| D-PEND-18 | A2 P-06 | 14x「無對話帖子可直接改寫」保留（初次連結路徑） | 保留 |
+
+### A5 §5 待決策（`sec09/05-timezone-analysis.md` §5；D-1 即 D-PEND-14）
+
+| 編號 | 事項 | 本輪狀態 |
+|---|---|---|
+| A5 D-1 | 「每日」維持 UTC 日，或改 KST 日 | 未定；0014 維持 UTC＋雙重 `AT TIME ZONE 'UTC'` 錨定。若選 KST：錨定改 `Asia/Seoul`、B07-14a～14e 量測重做、TZ-02 斷言翻轉、UI 文案更新 |
+| A5 D-2 | 是否批准 0014（UTC 顯式錨定＋TZ-01～TZ-07） | 0014 已實作並經驗收；是否批准其為正式 migration、是否與 0013 同批套用，併入 D-7／M-02 部署決策，未定 |
+| A5 D-3 | 是否開立反序 5 項 FAIL 的測試硬化任務（D-FINALQA-01 選項 B 擴大版） | 未開立；維持選 A（反序 23 項 FAIL 為預期，組成見 D-FINALQA-01 更新） |
+| A5 D-4 | UI 文案：是否註明限額重置時刻（KST 09:00＝CST 08:00） | 未定；文案定稿屬 Stage C／UI V2 範圍，見 `V02-SEC-09-UI-CONTRACT.md` §2.5 |
+| A5 D-5 | 遠端 chasing-dev 的 `current_setting('timezone')` 核查 | 未核查；REMOTE TEST REQUIRED，須使用者在 Mac／Dashboard 執行唯讀查詢後回報 |
+
+### A3 §9 待決策（`sec09/03-snapshot-design.md` §9；D-01 即 D-PEND-09，餘為本節專屬編號）
+
+| 編號 | 事項 | 本輪狀態 |
+|---|---|---|
+| A3 D-01 | F-17 決策文字更新（純 HH:MM 以 Asia/Seoul 轉換 → 來源時區以場館時區表／標示為準） | 未定；見 D-PEND-09 |
+| A3 D-02 | 舊回填函數是否停用 | 未定；見 D-PEND-05 |
+| A3 D-04 | 24:00 接受為次日 00:00 | 未定；見 D-PEND-06 |
+| A3 D-05 | 區間時間是否可存起點 | 未定；見 D-PEND-07 |
+| A3 D-06 | `（CST）`未來是否可憑城市消歧 | 未定；見 D-PEND-08 |
+| A3 D-10 | 遠端核查封口（Edge Functions 清單、函數呼叫紀錄、Actions 紀錄三項核查） | 未封口；結果待寫入 HANDOFF.md／TEST_PLAN.md。未封口前，A3 立項文件須標註「倉庫內無路徑，遠端待核實」 |
+| A3 D-03／D-07／D-08／D-09 | CHECK 例外再確認／assumed_kst 文案／標示與查表衝突／文件更正（REMOTE_APPLY.md 回填步驟明確為合併後 `data/events.json`＋呼叫改 v2；STAGE-B-PREP.md §4.2「A03 已實作」為錯誤陳述） | 未定；其中 D-09(a) 的 REMOTE_APPLY.md 回填步驟文字已於本輪 SEC-09 文件更新中順手更正（僅文件文字，不改 migration；D-09(b) 的 STAGE-B-PREP.md 更正未做，待決） |
+
+### D-7／M-02（0013／0014 遠端套用批次）——未定
+
+- 0013 是否與 0001–0012 同批首次遠端套用仍未定（沿用 SEC-07 §10.4 M-02）；**0014 亦未定**：0014 須排在 0013 之後套用，若 0013 另批，0014 的遠端套用與驗收亦順延。dry-run 預期檔數：同批 14、0013 另批時 0014 亦另批（見 REMOTE_APPLY.md／ROLLBACK.md SEC-09 更新）。正式遠端套用仍待使用者批准。
+
+## V02-SEC-09 實作登記（2026-12-04）
+
+> 任務：SEC-09 五項修復（service_role 統一判斷、standalone 上限、活動重新關聯版本化、
+> 收藏快照時間解析、UTC 日邊界顯式錨定）。授權：HQ-PM-D08（隔離環境修復及測試，
+> 限已批准任務；原工程基線 0b92fa7a）。設計文件：`sec09/01～05`。
+> 正式遠端套用、Edge Function 部署、Stage C、V0.3、付費服務均未批准。
+> 完整報告：`SEC-09-完成報告.md`（goals 檔案區）。
+
+### 實作結果（IMPLEMENTED，2026-12-04，V02-SEC-09）
+
+- **migration 0014**（`supabase/migrations/20261202000014_sec09_service_role_context_snapshot_timezone.sql`，SHA `8d4ca54d6e730d961137961201c120e84f502ead`，1417 行；修復前 `cd060910…`、1367 行）：`is_service_role()` 統一 helper（JWT role 或 session_user 雙條件，不讀 `current_role`）；`audit_log.actor_role`／`detail`、`conversations.created_by_role`；standalone 每對每日 K=2（D-PEND-01 建議值）；`relink_post_event()` 唯一入口＋過渡別名表 `event_context_aliases`＋唯讀視圖 `v_context_key_audit`；快照三欄＋`snapshot_time_precision` 枚舉＋場館時區表 `venue_timezones`（31 列種子）＋解析器 `parse_snapshot_time`＋回填 v2（舊 v1 凍結標記棄用）；四函數日邊界雙重 `AT TIME ZONE 'UTC'`。0001–0013 凍結，13／13 blob SHA 核對一致，未動。
+- **物件計數**（重建後實測，主庫 0001–0014 vs 對照庫 0001–0013）：表 20／18、政策 35／34、觸發器 distinct 63／62（event 列 92／89）、函數 50／42、索引 56／51（遷移層）、外鍵 29／29、SECURITY DEFINER 20／17（新增 `relink_post_event`、`backfill_favorite_snapshots_v2`、`mark_legacy_snapshot_times`）、視圖 1／0。
+- **測試總數 412**（SEC-08 333 → SEC-09 409 → 修復後 412；無移除、無更名）：新增 B07-14u～14ad（10）、B05-12-v2（1）、SR-LOCAL-01～13（13）、S09SNAP-01～20（20）、TZ-01～07（7）、MC-01～28（主庫 21＋衛星庫 7）、PAR-06～09（4）、B07-14ae／14af／14ag（3，D-REV-SEC09-01 修復新增）。
+- **完整回歸（回歸工人親手 run3）**：standard／repeat 405／1（R-35，已知接受）／1 SKIP（MC-12）／2 NOT RUN（S09SNAP-18／20），總計 409；reverse 380／23（5 已知接受＋16 基線順序假象＋2 衍生元測試，加總精確）；baseline-last 402／4（皆在已知接受 5 項內）。對帳 333→409（＋76，無移除、無更名）。`deno check` PASS、`deno test` 52／52。
+- **獨立審查 CONDITIONAL PASS**（`dbtest/stage-b/sec09/review-sec09.md`）：唯一缺陷 D-REV-SEC09-01（P2，relink 別名鏈缺口）；另 2 項 P3 觀察項（O-1 視圖殘留寫權限位、O-2 回歸腳本共用庫名不可並行）。
+- **修復＋複審 PASS**（`dbtest/stage-b/sec09/review-sec09-fix.md`）：D-REV-SEC09-01 已修復（寫入前解析舊值 canonical 並寫入舊 canonical → 新 canonical 列；機制更正：審查報告 §6「PK 衝突丟棄」說法不準確，實為 `v_has_conv` 門檻跳過，結論屬實）；附帶修復幽靈稽核列（MC-24 12／12）及 O-1（REVOKE ALL）；新增測試 B07-14ae／14af／14ag。複審標準輪親手重跑 412 項＝408 PASS／1 FAIL（R-35）／1 SKIP／2 NOT RUN，未解釋 FAIL 零；`deno check` PASS、`deno test` 52／52。缺陷：無。僅 3 項 P3 觀察項（O-R2-1 A5 標題殘留「5 項 FAIL」字樣、O-R2-2 並行落敗者仍可能留 1 筆幽靈稽核列、O-R2-3 視圖 anomaly 欄在無權讀別名表的角色下誤報）。
+- **UI V2 介面影響清單**：`V02-SEC-09-UI-CONTRACT.md`（新增，只交付契約、不改前端程式碼）：錯誤碼前綴不變，新增 `[F14_CTX_STANDALONE_DAILY]`／`[F14_CTX_RELINK]`；14o 翻轉對前端文案的影響；快照三欄＋精度枚舉；評價停用狀態不變；管理員權限不變；D11 未批准的部分明確標記暫緩。
+- **保留 REMOTE TEST REQUIRED**（皆 NOT RUN，不得寫成已驗證）：遠端套用（0001–0014，D-7／M-02 未定）、回填（B01／B05 v2／0013 已有對話列）、SR-API-01～04（service_role 豁免經真實 PostgREST）、S09SNAP-20（待 A03 Edge Function `sync-favorite-snapshots`）、A5 D-5 遠端時區核查、Vault 金鑰、A02 端到端（T-V02-03／T-S0-02）、Resend 階段一真實郵件、T-F18-REMOTE-01、T-F23-FE-01、CORS R-01～R-06。
+
+### 身份安全契約更新（V02-SEC-09，對接 R02 §6 C1–C6）
+
+> 寫入本檔（而非獨立文件）的理由：身份安全契約是產品決策的一部分，與
+> HQ-PM-D05～D10、D-1～D-7、F-14／F-17 條目同處一檔，後續輪次查決策只須
+> 讀本檔，不會與獨立文件分叉；R02 §6 原為提案（寫在恢復交付報告內），
+> 其正式落點須與決策登記同檔才能被引用與追蹤。狀態分三類：
+> **已由 0014 落實**（本機三層驗收通過）、**仍待 Registry／遠端實證**
+> （未實作或未驗證，不得寫成已落實）、**因 D11 暫緩**（HQ-PM-D11 未批准，
+> 不得自行定案）。
+
+| 契約 | 0014 落實情形 | 狀態 |
+|---|---|---|
+| C1-1 簽發權（artist_id＋uuid 同一受控流程一次配對簽發） | 未落實：0014 無 Artist 異動、無簽發流程 | 仍待 Registry |
+| C1-2 固定時點（首次分配即固定、不可變主鍵） | 未落實：無 Registry、無不可改約束 | 仍待 Registry |
+| C1-3 不可變更原則（改名／成員變動不改 id） | 未落實：無 Registry | 仍待 Registry |
+| C1-4 合併時的主鍵處理（留較早者、被合併筆標 merged、不物理刪除） | 未落實：無 Artist 合併流程 | 仍待 Registry |
+| C1-5 變更稽核（history／previous_ids＋audit_log，uuid 永不重用） | 部分：0014 為活動別名變更寫稽核列（`event.alias.created`），但藝人身份變更稽核須 Registry | 仍待 Registry |
+| C1-6 遷移要求（s1–s10 不得再新增，須按 legacy_mapping 轉換） | 未落實：無 legacy_mapping 表 | 仍待 Registry |
+| C2-1～C2-6（MBID／QID 可信來源、格式唯一、衝突 pending_review、未綁定 fallback、變更流程、狀態誠實） | 未落實：0014 不觸及外部 ID | 仍待 Registry |
+| C3-1（Event.artist_ids 皆須為 Registry 內 artist_id slug） | 未落實：Event.artist_ids 無實例 | 仍待 Registry |
+| C3-2（F-14 情境鍵只由 event_id 派生，與 artist_ids 數量無關） | **已由 0014 落實並強化**：0013 活動級粒度維持；別名歸併使同一 canonical 家族共用同一情境鍵（14o／14ae／14af／14ag PASS）；不得按藝人拆分情境鍵、不得按藝人數倍增額度 | 已落實 |
+| C3-3（團體 vs 成員事件互不推導） | 未落實：須 Registry 的 Event 粒度定義 | 仍待 Registry |
+| C3-4（多藝人事件去重不得只比標題，須比對 artist_ids） | 未落實：採集去重未改 | 仍待 Registry |
+| C4-1（映射表設計：legacy_mapping＋legacy_event_ids） | 部分：0014 `event_context_aliases` 為活動層過渡別名表（舊 event_id → canonical，附原因），非 Registry；藝人 legacy_mapping 未建 | 部分落實／仍待 Registry |
+| C4-2（映射表只由受控管理流程寫入） | **已由 0014 落實（活動別名部分）**：別名寫入僅 service_role 經 `relink_post_event()`；RLS 啟用、無政策（預設拒絕）、anon／authenticated 零權限；成環檢查前置 | 已落實（活動別名部分） |
+| C4-3（映射條目一經建立不得物理刪除、不得原地改寫目標） | 未落實：別名列無 DB 層禁 DELETE／禁改寫目標的守衛；修正流程未成文 | 仍待 Registry 流程 |
+| C4-4（映射錯誤修正流程：新增正確映射＋舊條目標記 superseded／merged＋history＋audit_log） | 部分：0014 以「另寫新 canonical 列、原列保留不動」處理二次 relink（D-REV-SEC09-01 修復），符合「不原地改寫」原則，但無 superseded 標記、無 history 欄、無成文修正流程 | 部分落實／仍待流程 |
+| C4-5（未驗證映射不得上線） | 未落實：無 Registry 驗證狀態機 | 仍待 Registry |
+| C5-1（命名空間衝突警告：`evt:` vs `evt-<slug>`，切換前禁止寫入） | **因 D11 暫緩**：切換方案未定案；0014 明文禁止把 `evt-<slug>` 寫入 `posts.event_id`（MC-23 PASS） | D11 暫緩 |
+| C5-2（合併不得重置限額） | **已由 0014 落實**：二次 relink 補寫舊 canonical → 新 canonical 列，合併後舊鍵當日已建對話計入主鍵計數（14ae／14af PASS；D-REV-SEC09-01 修復前缺口已關閉） | 已落實 |
+| C5-3（改名／別名／延期／場館變更不得拆分或重置情境） | **已由 0014 落實**：`event_id` 不變 → 情境鍵不變；改名經 relink 後以 canonical 等價鍵歸併（14o PASS） | 已落實 |
+| C5-4（拆分須明確、不得追溯拆分已建立對話的情境） | **已由 0014 落實（維持凍結語義）**：已建立對話的 `context_key` 凍結不變，拆分只影響新建對話；拆分操作程序本身未成文 | 已落實（語義）／流程待定 |
+| C5-5（Registry 落地後的存在性檢查 M2） | 未落實：值域正確性仍依賴管理員簽發（D-4） | 仍待 Registry M2 |
+| C5-6（`standalone:` fallback 邊界：禁止用於已連結活動帖子） | 未落實：DB 無法發現同一作者同日多個 `standalone:` 鍵＋相同標題模式；僅稽核查詢建議 | 仍待稽核／V0.3 |
+| C6-1（絕不信任客戶端身份：六項皆伺服器端派生／管理員簽發） | **已由 0014 落實並擴大**：延續 0013 封堵；新增直接改寫 `posts.event_id` 以 `[F14_CTX_RELINK]` 拒絕（唯一入口 `relink_post_event`）；SR-LOCAL-07 偽造 `context_key` 後還原驗證 PASS | 已落實 |
+| C6-2（名字永不作身份） | 未落實：去重／匹配規則未改 | 仍待 Registry |
+| C6-3（跨系統重放防護：版本號＋雜湊快照同步） | 未落實：無跨系統同步流程 | 仍待流程 |
+| C6-4（冒用藝人身份防護：官方主張須關聯 artist_id＋來源） | 未落實：無 Registry 查核 | 仍待 Registry |
+| C6-5（service_role 例外可稽核） | **部分落實**：豁免判斷改由 `is_service_role()` 統一（直連＋API JWT 雙條件，SR-LOCAL-01～13 PASS；R02 §5.3 3a 的直連限定已修復）；`audit_log` 補 `actor_role`＋`detail`（`via`／`role`／舊鍵／新鍵）；但 actor 仍為 NULL（R02 §5.3 3b 殘留）、API 路徑實證仍待遠端（SR-API-01～04，REMOTE TEST REQUIRED） | 部分落實／仍待遠端實證 |
+| C6-6（多帳號倍增為已知邊界，不得宣稱已解決） | **維持已知邊界**：0014 不解決多帳號倍增；契約文字不得出現「已防多帳號」類表述 | 已登記（邊界） |
+
+### 殘留風險（SEC-09，R02 §5 延續；見完整報告 §9）
+
+- R-1（R02 §5.2）：未連結帖子重發新帖可取全新額度，仍成立（D-3 已批准取捨）；0014 以 standalone K=2 封頂倍增，根治須 V0.3 內容層偵測或修訂 D-3。
+- R-2（R02 §5.3 3a）：service_role 豁免經真實 PostgREST 是否生效，仍待遠端實證（SR-API-01～04；本地 stub 模擬不能代替）。3b：稽核列 actor 仍為 NULL；0014 已補 `actor_role`＋`detail`，歸屬仍須管理流程另行記錄。
+- R-3（R02 §5.4＋D-REV-SEC09-01 修復後殘留）：單次／二次 relink 的改名／合併已由別名表＋等價鍵歸併覆蓋；殘留——舊 canonical 已另行合併他處仍被 `ON CONFLICT` 靜默丟棄；並行同別名 relink 落敗者仍可能留 1 筆幽靈稽核列（O-R2-2）；`event_id` 值域正確性仍依賴管理員簽發（D-4）。
+- R-4：A2 設計 §3.4.2(b) 仍寫舊程序（`ON CONFLICT DO NOTHING`），建議補勘誤註（文件層，不阻斷）。
+- R-5：歷史報告仍載修復前 SHA（`cd060910…`／1367 行，故意未改寫，見完整報告 §10）；引用時以修復後 SHA `8d4ca54d…`／1417 行為準。

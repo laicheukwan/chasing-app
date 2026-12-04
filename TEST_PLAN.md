@@ -187,7 +187,7 @@
 | T-REV-19（F-17／F-19／F-18／F-20） | A01 | migration 與已確認決策是否一致（D008／D006／is_admin／redact_pii） | 決策有對應 schema 或明確記載落差 | (a) F-17 D008 未落實：D008 要求收藏保存快照（標題、日期、地點），活動下架後仍可查看；但 0002 的 user_favorites 只存 (user_id, event_id)，無快照欄位；0002 檔頭註解更稱「共享行程不入庫：收藏只存 event_id 參照」。修正：產品定案——補快照欄位（新 migration 加 title／starts_at／location 等欄位）或修訂 D008。非安全問題。(b) F-19 D006 受邀內測無 schema 支援：0001–0008 沒有邀請表、邀請標誌或開關欄位；V0.3 須另加 migration（例如 profiles.is_invited 或獨立 invites 表＋RLS 條件）。(c) F-18 管理員身份配置流程缺失：is_admin() 讀 auth.jwt() → 'app_metadata' →> 'is_admin'，但 0001–0008 與 DECISIONS 均未說明由誰、如何設定該標誌；若從未設定，管理員政策即為死碼，舉報只能經 service_role 處理。另：守衛觸發器只放行 current_user = 'service_role'，以 postgres 身份在 Dashboard SQL Editor 執行的管理操作（如手動發布帖子、調整信用分）會被守衛擋下，管理員須經 service_role 金鑰操作——此為設計一致的行為，但應寫入手冊。(d) F-20 redact_pii 為 best-effort（殘留風險，已於文件承認）：0008 的遮罩只處理連續數字的手機（中／台／港）與郵箱；帶空格或橫線的手機（如 `138 1234 5678`）、微信號、QQ 號、姓名等不在範圍；無需改檔，但對外不得宣稱「匿名化後絕無個人識別資訊」；管理員年度覆核（D013）須包含此類殘留的抽查 | 已修復，已驗證（階段 B：(a) F-17 快照欄位已實作，migration 0012，B05-01～19 19／19 PASS；(c) is_admin 配置流程已寫入 ARCHITECTURE.md 及 REMOTE_APPLY.md，is_admin() 已設 search_path = public，B07 測試 PASS；(b) F-19 獨立 invites 表維持 V0.3，未實作；(d) redact_pii 殘留風險已記載，F23-LIM-01／02／02X 見下方階段 B 註記） | PASS | P2；(a) 完成；(b) V0.3；(c) 完成；(d) 持續有效。 |
 | T-REV-20（V-01–V-04） | A01／A02 | 待驗證事項 | 套用後唯讀核查或 A02 階段確認 | V-01：storage.buckets 現行政策是否允許 authenticated INSERT（決定 F-07 實際可利用性）——驗證（唯讀，Dashboard SQL Editor）：`select policyname, cmd, roles from pg_policies where schemaname='storage' and tablename='buckets';` 若存在 authenticated 的 INSERT 政策，F-07 即為實際可利用；若無，F-07 降為縱深防禦。已列入 REMOTE_APPLY.md 套用後檢查清單。V-02：claim_codes.code_hash 暴露面——0004 的 select 政策讓 claimer 與帖子作者可讀 code_hash；若 A02 Edge Function 生成的代碼熵低（如 6 位數字）且雜湊無鹽，作者可離線暴力破解冒領。需查 A02 代碼生成方式（長度／字元集／是否加鹽／雜湊演算法）；若確認短碼無鹽，升為 P1，修正方向為高熵代碼（≥128 bit）＋加鹽雜湊，或不經 API 暴露 code_hash（改視圖／RPC）。V-03：alter default privileges 未寫 FOR ROLE——預設授權只對執行該語句的角色（套用者 postgres）新建的物件生效；套用後核對 `select * from pg_default_acl;` 確認 defaclrole 為 postgres 且覆蓋 public／storage。已列入 REMOTE_APPLY.md 套用後檢查清單。V-04：若 migration 前 chasing-dev 已有 auth.users，這些用戶將無 profiles 列（無 backfill 語句），anonymize_user 對其拋錯、前端亦無檔案可用；ROLLBACK.md §1.1 已有「先停下並回報」的程序覆蓋；若現場確有測試帳號，須補一條 backfill migration（`insert into profiles/user_preferences select id from auth.users on conflict do nothing`）。Q3（auth.users 計數）已確認為 0，現場無既有用戶，V-04 目前不適用 | 待套用後核查 | NOT RUN | — |
 | T-REV-21（N-06） | A01 | user_preferences INSERT 時自帶 created_at 是否被覆寫；0002 註解稱該表無使用者 INSERT 路徑是否準確 | 全部使用者可 INSERT 的表皆覆寫 created_at，或註解準確說明例外 | 第三輪獨立審查發現（2026-12-02，P3）：user_preferences 有使用者 INSERT 政策（0001:152–154「preferences 只能新增自己的列」），未掛 force_created_at 觸發器；0002 註解稱 profiles／user_preferences／notifications／audit_log／claim_codes「無使用者 INSERT 路徑」，對該表說法錯誤。實際影響極低、不可利用：handle_new_user 註冊時已為每位使用者建立偏好列，user_id 為主鍵，自行 INSERT 撞 PK 失敗；無 DELETE 路徑，列不會被刪後重建；created_at 不參與任何排序／佇列。 | 已結案（階段 B，B06：修法一＋修法二並行——0001 補 trg_user_preferences_force_created_at，0002 註解修正；B06-01～05 PASS，見 dbtest/11-f23-tests.sql） | PASS | P3；已結案。 |
-| T-REV-22（R-85 回歸） | A01／A02 | R-85 SECURITY DEFINER 函數清單預期值須隨階段 B 更新 | 預期值與最終 0001–0012 全量重建實測一致 | 合併時以最終全量重建實測更新 `dbtest/08-round6-tests.sql` R-85 預期——**最終實測 16 個**（字母序）：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job。`backfill_audit_pseudonyms`（B01 回填 helper）不在此清單（非 SECURITY DEFINER，以 GRANT 限 service_role）。R-85 已更新並於最終完整回歸 PASS（PostgreSQL 17.12，chasing_test_final）。舊提案（4、5、8、9、15 個）全部作廢。**V02-SEC-08 更新（2026-12-03）**：實測 **17 個**（新增 `guard_conversation_context_daily_limit`，字母序在 `guard_conversation_daily_limit` 之前）；`guard_post_event_link` 為普通函數，不在清單內。證據：`dbtest/stage-b/sec08/sec08-run1-standard.log`（R-85 PASS）。 | 已修復，已驗證（階段 B 合併） | PASS | P2；各輪數字因套用範圍不同而異，不得照抄舊數字，須以最終全量重建實測為準。 |
+| T-REV-22（R-85 回歸） | A01／A02 | R-85 SECURITY DEFINER 函數清單預期值須隨階段 B 更新 | 預期值與最終 0001–0012 全量重建實測一致 | 合併時以最終全量重建實測更新 `dbtest/08-round6-tests.sql` R-85 預期——**最終實測 16 個**（字母序）：advance_deletion_job、anonymize_user、avatar_paths_for_user、backfill_favorite_snapshots、cleanup_audit_logs、guard_conversation_daily_limit、guard_message_limit、guard_post_daily_limit、guard_report_daily_limit、handle_new_user、is_user_deletion_in_progress、list_orphan_avatar_prefixes、log_retention_exception_change、mark_avatar_manual_cleaned、mask_contact_on_write、start_deletion_job。`backfill_audit_pseudonyms`（B01 回填 helper）不在此清單（非 SECURITY DEFINER，以 GRANT 限 service_role）。R-85 已更新並於最終完整回歸 PASS（PostgreSQL 17.12，chasing_test_final）。舊提案（4、5、8、9、15 個）全部作廢。**V02-SEC-08 更新（2026-12-03）**：實測 **17 個**（新增 `guard_conversation_context_daily_limit`，字母序在 `guard_conversation_daily_limit` 之前）；`guard_post_event_link` 為普通函數，不在清單內。證據：`dbtest/stage-b/sec08/sec08-run1-standard.log`（R-85 PASS）。 **V02-SEC-09 更新（2026-12-04）**：實測 **20 個**（新增 `is_service_role` 除外——其為普通函數；新增 DEFINER 為 `relink_post_event`、`backfill_favorite_snapshots_v2`、`mark_legacy_snapshot_times`，字母序見 R-85；另新增唯讀視圖 `v_context_key_audit` 恰 1 個，REVOKE ALL 予 anon／authenticated（D-REV-SEC09-01 觀察項 O-1 修復前為 REVOKE SELECT，殘留無效寫權限位；修復後 anon／authenticated 對該視圖零權限）、僅 service_role 可讀）。證據：`dbtest/stage-b/sec09/sec09-run2-standard.log`（R-85 PASS，主庫物件計數 表=20／政策=35／觸發器 distinct=63／event 列=92／函數=50／索引=56／外鍵=29／DEFINER=20／視圖=1）。**V02-SEC-09 修復（2026-12-04，D-REV-SEC09-01）**：0014 SHA `8d4ca54d6e730d961137961201c120e84f502ead`（1417 行；修復前 `cd060910…`、1367 行）；`relink_post_event()` 二次 relink 補寫（舊 canonical → 新 canonical）列，該列不以被 relink 的帖子有無對話為條件；兩處別名寫入改為先查存在性再寫入（防 `ON CONFLICT DO NOTHING` 推測寫入觸發 BEFORE 觸發器產生的幽靈稽核列，MC-24 曾 12／14，修復後 12／12）；新增回歸 B07-14ae／14af／14ag（17 號檔）；標準輪重跑 412 項＝408 PASS／1 FAIL（R-35，已知接受）／1 SKIP（MC-12）／2 NOT RUN（S09SNAP-18／20），未解釋 FAIL 為零；物件計數不變。證據：`dbtest/stage-b/sec09/sec09-fix/sec09-fix-standard.log`。 | 已修復，已驗證（階段 B 合併） | PASS | P2；各輪數字因套用範圍不同而異，不得照抄舊數字，須以最終全量重建實測為準。 |
 
 ### 第五批修正的文件（本輪）
 
@@ -317,6 +317,68 @@
 - **D-REV-01 已修正**：`dbtest/stage-b/edge-func/README.md` L85 CORS `*`「屬觀察項，未改」
   改為已實作白名單反射的正確描述；獨立審查修正後即為 PASS，不須重跑回歸。
 
+### V02-SEC-09（2026-12-04，service_role 統一判斷＋standalone 上限＋活動重新關聯版本化＋快照時間解析＋UTC 日邊界顯式錨定）
+
+> 授權：HQ-PM-D08（隔離環境修復及測試，限已批准任務；原工程基線 0b92fa7a）。
+> 設計文件：`sec09/01-servicerole-design.md`、`sec09/02-context-design.md`、
+> `sec09/03-snapshot-design.md`、`sec09/04-migration-compat.md`、
+> `sec09/05-timezone-analysis.md`（A5 預期已修正為反序 23 項組成）。
+> 正式回歸：`dbtest/stage-b/sec09/sec09-regression-results.md`（回歸工人親手 run3）。
+> 獨立審查：`dbtest/stage-b/sec09/review-sec09.md`（CONDITIONAL PASS，
+> 唯一缺陷 D-REV-SEC09-01，P2）；修復複審：`dbtest/stage-b/sec09/review-sec09-fix.md`（PASS，無缺陷）。
+
+- **migration 0014**（`supabase/migrations/20261202000014_sec09_service_role_context_snapshot_timezone.sql`，
+  SHA `8d4ca54d6e730d961137961201c120e84f502ead`，1417 行；修復前 `cd060910…`、1367 行）：
+  `is_service_role()` 統一 helper（JWT role 或 session_user 雙條件，不讀 `current_role`）；
+  `audit_log.actor_role`／`detail`、`conversations.created_by_role`；
+  standalone 每對每日 K=2（D-PEND-01 建議值）；`relink_post_event()` 唯一入口＋
+  過渡別名表 `event_context_aliases`＋唯讀視圖 `v_context_key_audit`；
+  快照三欄＋`snapshot_time_precision` 枚舉＋場館時區表 `venue_timezones`（31 列種子）＋
+  解析器 `parse_snapshot_time`＋回填 v2（舊 v1 凍結標記棄用）；四函數日邊界雙重
+  `AT TIME ZONE 'UTC'`。0001–0013 凍結，13／13 blob SHA 核對一致，未動。
+- **測試總數 412 項**（SEC-08 333 → SEC-09 409 → 修復後 412；無移除、無更名）：
+  新增明細：B07-14u～14ad（情境 K=2／版本化重新關聯／別名歸併，10 項）、
+  B05-12-v2（回填 v2 探針，1 項）、SR-LOCAL-01～13（service_role 本地四值／豁免對帳，13 項）、
+  S09SNAP-01～20（快照時間解析／回填 v2，20 項，18／20 NOT RUN）、
+  TZ-01～07（UTC 日邊界／雙時區，7 項）、MC-01～28（相容性閘門，28 項；主庫 21 列＋
+  衛星庫 7 列：場景 B 3、規模檔 1、演練 3）、PAR-06～09（並行，4 項）、
+  B07-14ae／14af／14ag（D-REV-SEC09-01 修復新增，3 項）。基線 126／126 保留。
+- **完整回歸（回歸工人親手 run3）**：standard／repeat 405／1（R-35，已知接受）／
+  1 SKIP（MC-12）／2 NOT RUN（S09SNAP-18／20），總計 409；reverse 380／23
+  （5 已知接受＋16 基線順序假象＋2 衍生元測試，加總精確）；baseline-last 402／4
+  （皆在已知接受 5 項內）。對帳 333→409（＋76，無移除、無更名）。
+  `deno check` PASS、`deno test` 52／52。
+- **R-85 更新**：實測 **20 個** SECURITY DEFINER（新增 `relink_post_event`、
+  `backfill_favorite_snapshots_v2`、`mark_legacy_snapshot_times`；`is_service_role` 為
+  普通函數，不在清單內）；另新增唯讀視圖 `v_context_key_audit` 恰 1 個
+  （見上方 T-REV-22 SEC-09 更新）。
+- **獨立審查 CONDITIONAL PASS**：唯一缺陷 D-REV-SEC09-01（P2，relink 別名鏈缺口：
+  舊值已是別名時再次 relink 靜默丟失新等價關係，跨帖限額拆分重現；屬設計缺口，
+  實作與 A2 草稿 §3.4.2(b) 逐字一致）。另 2 項 P3 觀察項（O-1 視圖殘留寫權限位、
+  O-2 回歸腳本共用庫名不可並行）。
+- **修復＋複審 PASS**：D-REV-SEC09-01 已修復（寫入前解析舊值 canonical 並寫入
+  舊 canonical → 新 canonical 列，該列不以被 relink 的帖子有無對話為條件；
+  機制更正：審查報告 §6「PK 衝突丟棄」說法不準確，實為 `v_has_conv` 門檻跳過，
+  結論屬實）；附帶修復幽靈稽核列（MC-24 12／12）及 O-1（REVOKE ALL）；
+  新增測試 B07-14ae／14af／14ag。複審標準輪親手重跑 412 項＝408 PASS／1 FAIL
+  （R-35）／1 SKIP／2 NOT RUN，未解釋 FAIL 零；`deno check` PASS、`deno test` 52／52。
+  缺陷：無。僅 3 項 P3 觀察項（O-R2-1 A5 標題殘留「5 項 FAIL」字樣、O-R2-2 並行
+  落敗者仍可能留 1 筆幽靈稽核列、O-R2-3 視圖 anomaly 欄在無權讀別名表的角色下誤報）。
+- **D-FINALQA-01 更新**：baseline-last 預期維持 5 項 FAIL（SEC-09 實測 4 項，皆在
+  5 項內；R-88 本輪 PASS）；反序預期修正為 23 項 FAIL（5 已知接受＋16 基線順序假象＋
+  2 衍生元測試），見 `sec09/05-timezone-analysis.md` §4.3。選項 A 維持不變。
+- **物件計數**（重建後實測，主庫 0001–0014 vs 對照庫 0001–0013）：表 20／18、
+  政策 35／34、觸發器 distinct 63／62（event 列 92／89）、函數 50／42、
+  索引 56／51（遷移層）、外鍵 29／29、SECURITY DEFINER 20／17、視圖 1／0
+  （見上方 T-REV-03 註記與 ROLLBACK.md §5.1a）。
+- **待決策**：D-PEND-01～18（皆寫入 0014 檔頭，本輪皆未定案）；A5 §5 D-1～D-5
+  （「每日」UTC vs KST 等）；A3 §9 D-01／D-02／D-04／D-05／D-06／D-10；
+  D-7／M-02（0013／0014 是否與 0001–0012 同批首次遠端套用）；HQ-PM-D11 未批准，
+  涉及 F-14 統一身份契約的任務暫緩。見 DECISIONS.md「V02-SEC-09 實作登記」。
+- **殘留風險**：舊 canonical 已另行合併他處仍被 `ON CONFLICT` 靜默丟棄；並行同別名
+  relink 落敗者仍可能留 1 筆幽靈稽核列；歷史報告仍載修復前 SHA（故意未改寫）；
+  A2 設計 §3.4.2(b) 仍寫舊程序，建議補勘誤註。見 DECISIONS.md 同節。
+
 ### 測試帳號 UUID 登記（B07 修復者建議：各線測試帳號 UUID 不得重用）
 
 已用 UUID（不得重用，新增測試須取新值；完整清單以各測試檔夾具為準）：
@@ -339,3 +401,5 @@
 > 2026-12-03 Final QA 補充（清單本身未刪減）：`deno check`（Deno 2.9.8）本機已 PASS、edge-func mock 測試 35／35 PASS，但 mock 不能代替真實驗收——delete-account 另有 7 項 REMOTE TEST REQUIRED（T-V02-03／T-S0-02 端到端、再驗證信號實測、F-12 重試、真實 Storage、真實並行、Resend／SMTP 與 audit_log 真實寫入、部署前 CLI 驗證），見 `dbtest/stage-b/edge-func/README.md`，皆 NOT RUN。
 
 > 2026-12-03 V02-SEC-08 補充：edge-func mock 測試現為 **52／52 PASS**（38 mock＋14 pure，新增 CORS-01～17）；`deno check` 仍 PASS。mock 覆蓋本地行為，不能代替真實驗收——上列 7 項＋CORS R-01～R-06 皆維持 NOT RUN。
+
+> 2026-12-04 V02-SEC-09 補充（皆 NOT RUN，須待遠端套用批准後執行）：遠端套用改為 **0001–0014 共 14 檔**（0014 SHA `8d4ca54d…`，1417 行；**D-7／M-02 未定**：0013／0014 是否與 0001–0012 同批首次遠端套用，留待部署決策；dry-run 預期檔數同批為 14、0013／0014 另批時為 12）；回填執行新增 B05 v2（`backfill_favorite_snapshots_v2`，須傳入合併後的 `data/events.json` 的 events 陣列，首次套用為手動觸發；`mark_legacy_snapshot_times()` 於 0014 文末自動呼叫一次，只標示、不改數值）及 0014 別名表（首次套用為空）；SR-API-01～04（service_role 豁免經真實 PostgREST：JWT role 路徑是否生效＋稽核列是否寫入，本地 stub 模擬不能代替；首次管理員代發前實證）；S09SNAP-20（兩路徑一致，待 A03 Edge Function `sync-favorite-snapshots`）；A5 D-5 遠端 chasing-dev `current_setting('timezone')` 核查；Q1–Q6 套用後預期改為 14 檔（見 REMOTE_APPLY.md §6.3：表 20、政策 35、觸發器 distinct 63／event 列 92、函數 50、索引 56、外鍵 29、SECURITY DEFINER 20、視圖 1）；S09SNAP-18（`correct_legacy_snapshot_times`，D-PEND-13 未獲批准）維持 NOT RUN。測試總數現為 **412**（見上方 V02-SEC-09 節）；`deno check` PASS、`deno test` 仍 52／52，mock 不能代替真實驗收。
