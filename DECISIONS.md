@@ -345,3 +345,17 @@ Berriz R02：https://chatgpt.com/space/page_b59bfa0e379c8191a5c6029e0d3b090b
 - HQ-PM-D31：SEC-10 保持 D22–D25 原範圍；Berriz 獨立任務，正式採集變更須經獨立方案審核及明確批准。
 
 D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、遠端 migration、付費、未批准正式採集變更及擴大範圍。Supabase 部署仍未批准。
+
+
+## HQ-PM-D32 至 D37 及 D11 方向確認（2026-12-04，APPROVED）
+
+- HQ-PM-D32（D-PEND-01）：standalone 每對使用者每日上限 K=2，保留其他既有權限及限額。
+- HQ-PM-D33（D-PEND-02）：活動重新關聯後合併計算當日已使用額度，不重新發放。
+- HQ-PM-D34（D-PEND-03）：保留 event_context_aliases 過渡別名表。
+- HQ-PM-D35（D-PEND-04）：保留現有新增錯誤代碼，UI 友善文案另定。
+- HQ-PM-D36（D-PEND-14／A5 D-1、D-4）：維持 UTC 日，UI 顯示本地重置時間。
+- HQ-PM-D37（D-PEND-18）：保留現有受控初次活動連結方式。
+- HQ-PM-D11：V0.2 採 A 過渡，保留現有 evt:／standalone:；V0.3 以 C 結構化欄位為方向，正式契約另審。此前 D11 凍結記錄由本方向決策補充；具體結構、遷移、Registry 實作仍未批准。
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+本次僅同步政策，不擴大執行中的 SEC-10 或 Berriz 專項。其他未批准參數繼續凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
