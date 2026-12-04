@@ -330,3 +330,18 @@ HQ-PM-D11 繼續凍結，F-14 正式身份契約不得實作。RES-008 工程基
 - HQ-PM-D25：Muse SEC-10 僅允許隔離環境最小修復及回歸測試，工程基線 cc21c07985689aecbcec802cfa9cd02019a3c662；保留 migration 0001–0014，必要 schema 修復追加 migration。不得藉此批准其他參數或身份契約。
 
 D11 及其他未批准參數繼續凍結，D12、D21 維持。禁止合併 main、部署、遠端 migration、付費、正式採集變更及擴大範圍。Supabase 部署仍未批准。遇基線不符、政策衝突、未解釋測試失敗或授權問題停止並回報。
+
+
+## HQ-PM-D26 至 D31（2026-12-04，APPROVED）
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+Berriz R02：https://chatgpt.com/space/page_b59bfa0e379c8191a5c6029e0d3b090b
+
+- HQ-PM-D26：Berriz 維持現況；未取得授權，合規風險仍未解除，不得擴大採集、繞過拒絕或新增端點。
+- HQ-PM-D27：批准起草書面授權申請信，創始人確認內容並批准寄出前不得聯繫。
+- HQ-PM-D28：先唯讀溯源、保留原始備份，不批量刪除，公開內容處置另審。
+- HQ-PM-D29：補正研究文件，唯讀核查 Actions 歷史日誌，不發新探測。
+- HQ-PM-D30：替代來源暫不立項，D21 維持；僅允許本次明確批准的 Berriz 文件及唯讀核查事項。
+- HQ-PM-D31：SEC-10 保持 D22–D25 原範圍；Berriz 獨立任務，正式採集變更須經獨立方案審核及明確批准。
+
+D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、遠端 migration、付費、未批准正式採集變更及擴大範圍。Supabase 部署仍未批准。
