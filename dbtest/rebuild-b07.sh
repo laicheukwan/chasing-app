@@ -1,7 +1,7 @@
 #!/bin/bash
 # CHASING V0.2 階段 B — B07 隔離測試庫重建（PostgreSQL 17，port 5433，socket /tmp）
 # 用途：B07 專用，不動共用庫 chasing_test（絕不跑 dbtest/rebuild-pg17.sh）。
-# 資料庫：chasing_test_b07（B07 改動版 migration）與 chasing_test_b07_ctrl
+# 資料庫：chasing_test_b07（SEC-09：0001–0014，遷移迴圈已含 0014）與 chasing_test_b07_ctrl
 #（對照庫：0001／0003／0004 用改動前正本、其餘用現行檔，同一夾具、同一測試檔）。
 # 測試檔以 sed 複本執行（只換資料庫名，原檔不動）；02b 夾具複本另經 python 調整
 #（見下方說明），正本 02b-fixtures.sql 未動。
@@ -140,7 +140,7 @@ cp "$TMPD/sql/02b-fixtures.sql" "$TMPD/sql-ctrl/02b-fixtures.sql"
 sed -i "s/chasing_test_b07\b/$CTRL/g" "$TMPD/sql-ctrl/02b-fixtures.sql"
 
 # ---------- 7. 建庫函式：stub → migrations（明確清單，見呼叫端第 5 參數）→ 授權 → 使用者 → 夾具 ----------
-# 遷移清單以參數傳入（B07 庫 000001–000013、對照庫 000001–000012）：
+# 遷移清單以參數傳入（B07 庫 000001–000014、對照庫 000001–000012）：
 # 舊寫死 000001–000012 的迴圈會靜默跳過 0013（02 §10.3 陷阱），已修復。
 build_db() {
   local target_db="$1" migdir="$2" sqldir="$3" conc="$4" miglist="$5" pair_ctx="$6"
@@ -184,8 +184,8 @@ build_db() {
 # G-19——0013 未套用，service_role 建對話無情境守衛豁免稽核列。G-19 探針失敗時
 # 仍須清理探針列，否則 G-01／G-05 會被殘留的已發布帖／對話連帶拖垮。）
 build_db "$CTRL" "$TMPD/mig-ctrl" "$TMPD/sql-ctrl" "$TMPD/04-concurrency-ctrl.sh" "000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012" ""
-# B07 庫再建（含 0013＋F-14-PAIR 情境夾具 02c）
-build_db "$DB" "$TMPD/mig-b07" "$TMPD/sql" "$TMPD/04-concurrency-b07.sh" "000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012 000013" "$D/02c-pair-context.sql"
+# B07 庫再建（含 0013＋0014＋F-14-PAIR 情境夾具 02c；SEC-09 起遷移迴圈含 0014）
+build_db "$DB" "$TMPD/mig-b07" "$TMPD/sql" "$TMPD/04-concurrency-b07.sh" "000001 000002 000003 000004 000005 000006 000007 000008 000009 000010 000011 000012 000013 000014" "$D/02c-pair-context.sql"
 
 # ---------- 8. B07 新測試（僅 B07 庫） ----------
 echo "===== B07 新測試：$DB"

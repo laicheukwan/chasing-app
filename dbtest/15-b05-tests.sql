@@ -8,17 +8,21 @@
 -- 重複而失敗（與 03／07 相同）。
 -- 夾具活動 JSON（見 B05-07）：以 events.json 實際結構為準，含 desc／
 -- guide／route／vote_url 等「不應存入快照」的欄位，專供 B05-09 隔離檢查。
--- 測試編號 B05-01～B05-19。B05-15～B05-19 為第三波修復新增
+-- 測試編號 B05-01～B05-19＋B05-12-v2。B05-15～B05-19 為第三波修復新增
 -- （F-RV-01／F-RV-02，見 dbtest/stage-b/fix-b05-results.md）：
 -- B05-15＝RV-03 重現、 B05-16＝RV-02 重現、 B05-17＝RV-03-wedge 重現＋
 -- 部分快照補完、 B05-18＝RV-07b 重現、 B05-19＝RV-01 重現。
 
 -- ---------- B05-01：收藏寫入快照欄位正確（有明確時間的活動） ----------
 do $$
-declare r record;
+declare r record; v_has_prec boolean; v_prec text;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
   perform set_config('app.is_admin', 'false', false);
+  -- 0014 欄位 snapshot_time_precision 是否存在（對照庫 0013 無此欄）。
+  select exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'user_favorites'
+                 and column_name = 'snapshot_time_precision') into v_has_prec;
   -- A 收藏 AAA 2026（A03 客戶端於收藏時寫入快照，時間由 date＋time 換算，
   -- Asia/Seoul 當地 2026-12-05 17:00，存入 timestamptz）。
   insert into public.user_favorites
@@ -31,6 +35,14 @@ begin
     'https://example.invalid/aaa', array['颁奖礼','主持']);
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
+  -- precision 斷言僅在欄位存在時驗證；對照庫無此欄，視為不適用（不斷言），
+  -- 避免 r.snapshot_time_precision 取不到欄位致整塊回滾、列不存在，連鎖拖垮 B05-03 等。
+  if v_has_prec then
+    select snapshot_time_precision into v_prec from public.user_favorites
+    where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
+  else
+    v_prec := 'client_supplied';
+  end if;
   if r.snapshot_title = 'AAA 2026 高雄' and r.snapshot_star = 'IVE'
     and r.snapshot_starts_at = '2026-12-05 08:00:00+00'::timestamptz
     and r.snapshot_date_text = '2026-12-05 17:00'
@@ -38,8 +50,9 @@ begin
     and r.snapshot_address = '高雄市左營區世運大道'
     and r.snapshot_source_url = 'https://example.invalid/aaa'
     and r.snapshot_tags = array['颁奖礼','主持']
-    and r.snapshot_status = 'active' and r.snapshot_taken_at is not null then
-    insert into public.test_results values ('B05-01','PASS','收藏快照欄位正確寫入：標題／藝人／時間（KST 17:00＝UTC 08:00）／場館／城市／地址／來源／標籤／狀態 active／快照時間非空');
+    and r.snapshot_status = 'active' and r.snapshot_taken_at is not null
+    and v_prec = 'client_supplied' then
+    insert into public.test_results values ('B05-01','PASS','收藏快照欄位正確寫入：標題／藝人／時間（KST 17:00＝UTC 08:00）／場館／城市／地址／來源／標籤／狀態 active／快照時間非空／precision=client_supplied（客戶端自帶時間，伺服器不解析、僅標記來源）');
   else
     insert into public.test_results values ('B05-01','FAIL','快照欄位不符預期：'||to_jsonb(r)::text);
   end if;
@@ -49,20 +62,39 @@ end $$;
 
 -- ---------- B05-02：time「未公布」時 snapshot_starts_at 為 NULL，原文保留 ----------
 do $$
-declare v_st timestamptz; v_txt text;
+declare v_st timestamptz; v_txt text; v_prec text; v_has_prec boolean;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
-  insert into public.user_favorites
-    (user_id, event_id, snapshot_title, snapshot_star, snapshot_starts_at,
-     snapshot_date_text, snapshot_location, snapshot_city)
-  values ('11111111-1111-1111-1111-111111111111', 'b05-unannounced',
-    'B05 未公布時間活動', 'IVE', null,
-    '2026-12-23 未公布', '測試場館', '首爾');
-  select snapshot_starts_at, snapshot_date_text into v_st, v_txt
-  from public.user_favorites
-  where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-unannounced';
-  if v_st is null and v_txt = '2026-12-23 未公布' then
-    insert into public.test_results values ('B05-02','PASS','time「未公布」時 snapshot_starts_at 為 NULL（未編造時間），snapshot_date_text 保留原文「2026-12-23 未公布」');
+  -- 0014 欄位是否存在（對照庫 0013 無此欄，INSERT 須省略該欄）。
+  select exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'user_favorites'
+                 and column_name = 'snapshot_time_precision') into v_has_prec;
+  -- 客戶端自帶 precision='time_unknown'（INSERT 路徑不解析時間，伺服器
+  -- 不推導；starts_at 為 NULL 故 force 不強制為 client_supplied，原值寫入）。
+  if v_has_prec then
+    insert into public.user_favorites
+      (user_id, event_id, snapshot_title, snapshot_star, snapshot_starts_at,
+       snapshot_date_text, snapshot_location, snapshot_city, snapshot_time_precision)
+    values ('11111111-1111-1111-1111-111111111111', 'b05-unannounced',
+      'B05 未公布時間活動', 'IVE', null,
+      '2026-12-23 未公布', '測試場館', '首爾', 'time_unknown');
+    select snapshot_starts_at, snapshot_date_text, snapshot_time_precision into v_st, v_txt, v_prec
+    from public.user_favorites
+    where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-unannounced';
+  else
+    insert into public.user_favorites
+      (user_id, event_id, snapshot_title, snapshot_star, snapshot_starts_at,
+       snapshot_date_text, snapshot_location, snapshot_city)
+    values ('11111111-1111-1111-1111-111111111111', 'b05-unannounced',
+      'B05 未公布時間活動', 'IVE', null,
+      '2026-12-23 未公布', '測試場館', '首爾');
+    select snapshot_starts_at, snapshot_date_text into v_st, v_txt
+    from public.user_favorites
+    where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-unannounced';
+    v_prec := 'time_unknown';
+  end if;
+  if v_st is null and v_txt = '2026-12-23 未公布' and v_prec = 'time_unknown' then
+    insert into public.test_results values ('B05-02','PASS','time「未公布」時 snapshot_starts_at 為 NULL（未編造時間），snapshot_date_text 保留原文「2026-12-23 未公布」，客戶端自帶 precision=time_unknown 原值寫入');
   else
     insert into public.test_results values ('B05-02','FAIL','starts_at='||coalesce(v_st::text,'NULL')||'／date_text='||coalesce(v_txt,'NULL'));
   end if;
@@ -195,6 +227,8 @@ do $$
 declare
   v_exp_filled int;
   v_exp_removed int;
+  v_exp_exact int;
+  v_exp_null_time int;
   v_got jsonb;
   v_events jsonb := '[{"id":"ive-pubg-1202","title":"PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店","star":"IVE","date":"2026-12-02","time":"未公布","location":"PUBG Seongsu","city":"首尔","address":"首尔特别市城东区圣水洞 PUBG Seongsu","tags":["快闪店","听歌会","已官宣"],"ticket_url":"https://www.seoulvibes.net/ive-the-squad-pubg-renegade/","vote_url":"https://www.mubeat.tv/","desc":"DESC_MARKER_描述全文不應存入快照：IVE 现身首尔圣水洞 PUBG Seongsu 快闪店，与粉丝一起听新歌。","guide":{"checklist":["GUIDE_MARKER_导览全文不應存入快照"]},"route":["ROUTE_MARKER_路線全文不應存入快照"]},{"id":"ive-aaa-1205","title":"AAA 2026 高雄","star":"IVE","date":"2026-12-05","time":"17:00","location":"高雄国家体育场","city":"高雄","address":"高雄市左營區世運大道","tags":["颁奖礼","主持"],"ticket_url":"https://example.invalid/aaa"},{"id":"b05-backfill-found","title":"B05 回填測試活動","star":"IVE","date":"2026-12-20","time":"09:30","location":"測試場館","city":"首爾","address":"測試地址","tags":["測試","回填"],"ticket_url":"https://example.invalid/b05"},{"id":"b05-freetext","title":"B05 自由文字時間活動","star":"IVE","date":"2026-12-06","time":"红毯 15:00 · 颁奖礼 17:00（当地时间）","location":"高雄国家体育场","city":"高雄","address":null,"tags":["颁奖礼"],"ticket_url":null}]'::jsonb;
   r record;
@@ -207,17 +241,25 @@ begin
          count(*) filter (where event_id not in ('ive-pubg-1202','ive-aaa-1205','b05-backfill-found','b05-freetext'))
     into v_exp_filled, v_exp_removed
   from public.user_favorites where snapshot_title is null;
-  select public.backfill_favorite_snapshots(v_events) into v_got;
+  -- 動態預期：exact 只計首爾純時間列（found）；null_time 計未公布＋自由文字列。
+  select count(*) filter (where event_id = 'b05-backfill-found'),
+         count(*) filter (where event_id in ('ive-pubg-1202','b05-freetext'))
+    into v_exp_exact, v_exp_null_time
+  from public.user_favorites where snapshot_title is null;
+  select public.backfill_favorite_snapshots_v2(v_events) into v_got;
 
   if (v_got ->> 'filled')::int <> v_exp_filled then ok := false; why := why || 'filled='||(v_got ->> 'filled')||' 預期 '||v_exp_filled||'；'; end if;
   if (v_got ->> 'removed')::int <> v_exp_removed then ok := false; why := why || 'removed='||(v_got ->> 'removed')||' 預期 '||v_exp_removed||'；'; end if;
   if (v_got ->> 'errors')::int <> 0 then ok := false; why := why || 'errors='||(v_got ->> 'errors')||'；'; end if;
+  if (v_got ->> 'filled_exact')::int <> v_exp_exact then ok := false; why := why || 'filled_exact='||(v_got ->> 'filled_exact')||' 預期 '||v_exp_exact||'；'; end if;
+  if (v_got ->> 'filled_null_time')::int <> v_exp_null_time then ok := false; why := why || 'filled_null_time='||(v_got ->> 'filled_null_time')||' 預期 '||v_exp_null_time||'；'; end if;
 
   -- (A, b05-backfill-found)：純時間 09:30 以 Asia/Seoul 換算（KST 09:30＝UTC 00:30）。
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-backfill-found';
   if not (r.snapshot_title = 'B05 回填測試活動' and r.snapshot_star = 'IVE'
     and r.snapshot_starts_at = '2026-12-20 00:30:00+00'::timestamptz
+    and r.snapshot_timezone = 'Asia/Seoul' and r.snapshot_time_precision = 'exact'
     and r.snapshot_date_text = '2026-12-20 09:30'
     and r.snapshot_location = '測試場館' and r.snapshot_city = '首爾'
     and r.snapshot_address = '測試地址'
@@ -233,6 +275,7 @@ begin
   where user_id = '22222222-2222-2222-2222-222222222222' and event_id = 'b05-backfill-gone';
   if not (r.snapshot_status = 'removed' and r.snapshot_title is null
     and r.snapshot_star is null and r.snapshot_starts_at is null
+    and r.snapshot_timezone is null and r.snapshot_time_precision is null
     and r.snapshot_date_text is null and r.snapshot_location is null
     and r.snapshot_taken_at = r.created_at) then
     ok := false; why := why || 'b05-backfill-gone 不符：'||to_jsonb(r)::text||'；';
@@ -242,6 +285,7 @@ begin
   select * into r from public.user_favorites
   where user_id = '22222222-2222-2222-2222-222222222222' and event_id = 'b05-freetext';
   if not (r.snapshot_title = 'B05 自由文字時間活動' and r.snapshot_starts_at is null
+    and r.snapshot_timezone is null and r.snapshot_time_precision = 'unparseable'
     and r.snapshot_date_text = '2026-12-06 红毯 15:00 · 颁奖礼 17:00（当地时间）'
     and r.snapshot_status = 'active') then
     ok := false; why := why || 'b05-freetext 不符：'||to_jsonb(r)::text||'；';
@@ -252,6 +296,7 @@ begin
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-pubg-1202';
   if not (r.snapshot_title = 'PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店'
     and r.snapshot_starts_at is null
+    and r.snapshot_timezone is null and r.snapshot_time_precision = 'time_unknown'
     and r.snapshot_date_text = '2026-12-02 未公布'
     and r.snapshot_location = 'PUBG Seongsu' and r.snapshot_city = '首尔'
     and r.snapshot_tags = array['快闪店','听歌会','已官宣']
@@ -261,7 +306,7 @@ begin
   end if;
 
   if ok then
-    insert into public.test_results values ('B05-07','PASS','回填規則正確：filled='||v_exp_filled||'／removed='||v_exp_removed||'／errors=0；找得到者填入（含 KST 換算、未公布／自由文字時間為 NULL），找不到者 removed 且其餘快照欄位留 NULL，快照時間取收藏建立時間');
+    insert into public.test_results values ('B05-07','PASS','回填規則正確：filled='||v_exp_filled||'／removed='||v_exp_removed||'／errors=0／filled_exact='||v_exp_exact||'／filled_null_time='||v_exp_null_time||'；找得到者填入（含 KST 換算、未公布 time_unknown／自由文字 unparseable 時間為 NULL），找不到者 removed 且其餘快照欄位留 NULL，快照時間取收藏建立時間');
   else
     insert into public.test_results values ('B05-07','FAIL',left(why, 400));
   end if;
@@ -284,14 +329,16 @@ begin
   select count(*) into v_exp_removed from public.user_favorites
   where snapshot_title is null
     and event_id not in ('ive-pubg-1202','ive-aaa-1205','b05-backfill-found','b05-freetext');
-  select public.backfill_favorite_snapshots(v_events) into v_got;
+  select public.backfill_favorite_snapshots_v2(v_events) into v_got;
   select snapshot_title into v_title from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-pubg-1202';
   if (v_got ->> 'filled')::int = 0
     and (v_got ->> 'removed')::int = v_exp_removed
     and (v_got ->> 'errors')::int = 0
+    and (v_got ->> 'filled_exact')::int = 0
+    and (v_got ->> 'filled_null_time')::int = 0
     and v_title = 'PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店' then
-    insert into public.test_results values ('B05-08','PASS','重跑回填不覆蓋已有快照（filled=0，標題維持首次快照，未被竄改標題覆蓋）；removed 列重計 '||v_exp_removed||' 筆、狀態不變');
+    insert into public.test_results values ('B05-08','PASS','重跑回填不覆蓋已有快照（filled=0／filled_exact=0／filled_null_time=0，標題維持首次快照，未被竄改標題覆蓋）；removed 列重計 '||v_exp_removed||' 筆、狀態不變');
   else
     insert into public.test_results values ('B05-08','FAIL','回填回傳 '||v_got::text||'／標題='||coalesce(v_title, 'NULL')||'／預期 removed='||v_exp_removed);
   end if;
@@ -353,8 +400,9 @@ begin
   if r.snapshot_status = 'active'
     and r.snapshot_taken_at >= now() - interval '5 minutes'
     and r.snapshot_taken_at <= now()
-    and r.snapshot_title = 'B05 正規化測試' then
-    insert into public.test_results values ('B05-10','PASS','INSERT 正規化正確：自帶 2020 快照時間被覆寫為 now()、自帶 removed 被強制為 active，快照內容照寫入值');
+    and r.snapshot_title = 'B05 正規化測試'
+    and r.snapshot_time_precision is null then
+    insert into public.test_results values ('B05-10','PASS','INSERT 正規化正確：自帶 2020 快照時間被覆寫為 now()、自帶 removed 被強制為 active，快照內容照寫入值；無 starts_at 故 precision 不標 client_supplied（維持 NULL）');
   else
     insert into public.test_results values ('B05-10','FAIL','status='||r.snapshot_status||'／taken_at='||r.snapshot_taken_at::text);
   end if;
@@ -492,6 +540,97 @@ exception when others then
   where test_id = 'B05-12';
 end $$;
 
+-- ---------- B05-12-v2：回填 v2 函數權限（三層，與 B05-12 相同做法） ----------
+-- 舊函數測試 B05-12 保留；本項只測 v2（執行權只給 service_role＋函數內
+-- is_service_role() 守衛，錯誤訊息與 v1 相同）。
+\c - tester
+do $$
+declare m text := '';
+begin
+  -- (a) tester 以 authenticated JWT 呼叫 v2：權限層應拒絕（42501）。
+  perform set_config('app.role', 'authenticated', false);
+  perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
+  begin
+    perform public.backfill_favorite_snapshots_v2('[]'::jsonb);
+    insert into public.test_results values ('B05-12-v2','FAIL','authenticated 呼叫回填 v2 竟成功');
+    return;
+  exception when others then
+    m := sqlerrm;
+  end;
+  if m ~* 'permission denied|42501|insufficient_privilege' then
+    insert into public.test_results values ('B05-12-v2','PASS','authenticated 呼叫回填 v2 在權限層被拒（42501）；JWT 守衛層見下方');
+  else
+    insert into public.test_results values ('B05-12-v2','FAIL','authenticated 呼叫 v2 被拒但錯誤不符：'||left(m, 80));
+  end if;
+exception when others then
+  insert into public.test_results values ('B05-12-v2','FAIL','意外錯誤：'||sqlerrm);
+end $$;
+
+-- (b) 臨時授權 tester 執行權，再以 authenticated JWT 呼叫 v2：函數內守衛應拒絕。
+-- GRANT 須條件化：對照庫（0013）無 v2 函數，頂層 GRANT 會使整檔 abort（ON_ERROR_STOP=1）。
+\c - service_role
+do $$ begin
+  if exists (select 1 from pg_proc where proname = 'backfill_favorite_snapshots_v2') then
+    execute 'grant execute on function public.backfill_favorite_snapshots_v2(jsonb) to tester';
+  end if;
+end $$;
+\c - tester
+do $$
+declare m text := '';
+begin
+  perform set_config('app.role', 'authenticated', false);
+  perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
+  begin
+    perform public.backfill_favorite_snapshots_v2('[]'::jsonb);
+    update public.test_results set status = 'FAIL', detail = '臨時授權後 authenticated 呼叫回填 v2 竟成功'
+    where test_id = 'B05-12-v2';
+    return;
+  exception when others then
+    m := sqlerrm;
+  end;
+  if m like '%只有 service_role 可以執行收藏快照回填%' then
+    update public.test_results set detail = detail || '；臨時授權後守衛拒絕（訊息正確）'
+    where test_id = 'B05-12-v2' and status = 'PASS';
+  else
+    update public.test_results set status = 'FAIL', detail = 'v2 守衛訊息不符：'||left(m, 80)
+    where test_id = 'B05-12-v2';
+  end if;
+exception when others then
+  update public.test_results set status = 'FAIL', detail = '意外錯誤：'||sqlerrm
+  where test_id = 'B05-12-v2';
+end $$;
+\c - service_role
+do $$ begin
+  if exists (select 1 from pg_proc where proname = 'backfill_favorite_snapshots_v2') then
+    execute 'revoke execute on function public.backfill_favorite_snapshots_v2(jsonb) from tester';
+  end if;
+end $$;
+
+\c - anon
+do $$
+declare m text := '';
+begin
+  -- (c) anon 呼叫 v2：執行權已收回，應在權限層被拒（42501）。
+  begin
+    perform public.backfill_favorite_snapshots_v2('[]'::jsonb);
+    update public.test_results set status = 'FAIL', detail = 'anon 呼叫回填 v2 竟成功（執行權未收回？）'
+    where test_id = 'B05-12-v2';
+    return;
+  exception when others then
+    m := sqlerrm;
+  end;
+  if m ~* 'permission denied|42501|insufficient_privilege' then
+    update public.test_results set detail = detail || '；anon 呼叫在權限層被拒（42501）'
+    where test_id = 'B05-12-v2' and status = 'PASS';
+  else
+    update public.test_results set status = 'FAIL', detail = 'anon 呼叫 v2 被拒但錯誤不符：'||left(m, 80)
+    where test_id = 'B05-12-v2';
+  end if;
+exception when others then
+  update public.test_results set status = 'FAIL', detail = '意外錯誤：'||sqlerrm
+  where test_id = 'B05-12-v2';
+end $$;
+
 -- ---------- B05-13：snapshot_status 檢查約束（非法值被拒） ----------
 \c - service_role
 do $$
@@ -566,8 +705,10 @@ end $$;
 \c - service_role
 do $$
 declare
-  cols text[] := array['snapshot_title','snapshot_star','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags','snapshot_taken_at'];
-  vals text[] := array['''RV回填標題''','''IVE''','''2026-12-25 10:00:00+00''::timestamptz','''2026-12-25 19:00''','''RV場館''','''首爾''','''RV地址''','''https://example.invalid/rv''','array[''RV'']','''2026-12-01 00:00:00+00''::timestamptz'];
+  -- 12 欄：timezone／precision 須排在 starts_at 之前寫入，否則中間狀態
+  -- 會觸發 CHECK 約束（starts_at 非 NULL 而 timezone／precision 仍為 NULL）。
+  cols text[] := array['snapshot_title','snapshot_star','snapshot_timezone','snapshot_time_precision','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags','snapshot_taken_at'];
+  vals text[] := array['''RV回填標題''','''IVE''','''Asia/Seoul''','''exact''','''2026-12-25 10:00:00+00''::timestamptz','''2026-12-25 19:00''','''RV場館''','''首爾''','''RV地址''','''https://example.invalid/rv''','array[''RV'']','''2026-12-01 00:00:00+00''::timestamptz'];
   i int; ok int := 0; m text; r record;
 begin
   perform set_config('app.role', 'service_role', false);
@@ -587,7 +728,8 @@ begin
   end loop;
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'rv-nosnap';
-  if ok = 10 and r.snapshot_title = 'RV回填標題' and r.snapshot_star = 'IVE'
+  if ok = 12 and r.snapshot_title = 'RV回填標題' and r.snapshot_star = 'IVE'
+    and r.snapshot_timezone = 'Asia/Seoul' and r.snapshot_time_precision = 'exact'
     and r.snapshot_starts_at = '2026-12-25 10:00:00+00'::timestamptz
     and r.snapshot_date_text = '2026-12-25 19:00'
     and r.snapshot_location = 'RV場館' and r.snapshot_city = '首爾'
@@ -596,9 +738,9 @@ begin
     and r.snapshot_tags = array['RV']
     and r.snapshot_taken_at = '2026-12-01 00:00:00+00'::timestamptz
     and r.snapshot_status = 'active' then
-    insert into public.test_results values ('B05-15','PASS','service_role 分 10 句逐欄寫入未快照列全部成功（RV-03 重現通過）：10 個欄位值皆正確，狀態 active');
+    insert into public.test_results values ('B05-15','PASS','service_role 分 12 句逐欄寫入未快照列全部成功（RV-03 重現通過）：12 個欄位值皆正確（含 timezone=Asia/Seoul／precision=exact，寫在 starts_at 之前），狀態 active');
   else
-    insert into public.test_results values ('B05-15','FAIL','成功寫入 '||ok||'/10；列內容：'||to_jsonb(r)::text);
+    insert into public.test_results values ('B05-15','FAIL','成功寫入 '||ok||'/12；列內容：'||to_jsonb(r)::text);
   end if;
 exception when others then
   insert into public.test_results values ('B05-15','FAIL','意外錯誤：'||sqlerrm);
@@ -608,11 +750,18 @@ end $$;
 \c - service_role
 do $$
 declare
-  cols text[] := array['snapshot_title','snapshot_star','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags'];
-  vals text[] := array['''RV服務端''','''RV''','''2030-01-01 00:00:00+00''::timestamptz','''RV''','''RV''','''RV''','''RV''','''https://example.invalid/rv''','array[''RV'']'];
+  cols text[] := array['snapshot_title','snapshot_star','snapshot_timezone','snapshot_time_precision','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags'];
+  vals text[] := array['''RV服務端''','''RV''','''Asia/Tokyo''','''exact''','''2030-01-01 00:00:00+00''::timestamptz','''RV''','''RV''','''RV''','''RV''','''https://example.invalid/rv''','array[''RV'']'];
   i int; blocked int := 0; r record; orig record;
 begin
   perform set_config('app.role', 'service_role', false);
+  -- 先決條件：ive-aaa-1205 列的 snapshot_timezone 舊值為 NULL（B05-01
+  -- 客戶端寫入時未帶 timezone），service_role 首次填寫會放行、無法驗證
+  -- 阻擋；故先以首次填補寫入 timezone=Asia/Seoul，使其成為「已有值」，
+  -- 再驗證覆寫被拒。precision 舊值為 client_supplied（B05-01 force
+  -- 所設），本身即為已有值，無須預填。
+  update public.user_favorites set snapshot_timezone = 'Asia/Seoul'
+  where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
   select * into orig from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
   for i in 1..array_length(cols, 1) loop
@@ -649,8 +798,10 @@ begin
   end;
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
-  if blocked = 9
+  if blocked = 11
     and r.snapshot_title = orig.snapshot_title and r.snapshot_star = orig.snapshot_star
+    and r.snapshot_timezone = orig.snapshot_timezone
+    and r.snapshot_time_precision = orig.snapshot_time_precision
     and r.snapshot_starts_at = orig.snapshot_starts_at
     and r.snapshot_date_text = orig.snapshot_date_text
     and r.snapshot_location = orig.snapshot_location and r.snapshot_city = orig.snapshot_city
@@ -659,9 +810,9 @@ begin
     and r.snapshot_tags = orig.snapshot_tags
     and r.snapshot_taken_at = orig.snapshot_taken_at
     and r.snapshot_status = 'active' then
-    insert into public.test_results values ('B05-16','PASS','service_role 改已有快照的 9 個內容欄位全部被拒（RV-02 重現，首次為準仍成立）；snapshot_status 可改（changed→active 還原）；snapshot_taken_at 由 service_role 可寫（設計決定，見 fix-b05-results.md §2.2，已還原原值）');
+    insert into public.test_results values ('B05-16','PASS','service_role 改已有快照的 11 個內容欄位全部被拒（RV-02 重現，首次為準仍成立，含 timezone／precision）；snapshot_status 可改（changed→active 還原）；snapshot_taken_at 由 service_role 可寫（設計決定，見 fix-b05-results.md §2.2，已還原原值）');
   else
-    insert into public.test_results values ('B05-16','FAIL','被拒 '||blocked||'/9；列內容：'||to_jsonb(r)::text);
+    insert into public.test_results values ('B05-16','FAIL','被拒 '||blocked||'/11；列內容：'||to_jsonb(r)::text);
   end if;
 exception when others then
   insert into public.test_results values ('B05-16','FAIL','意外錯誤：'||sqlerrm);
@@ -679,7 +830,7 @@ begin
   -- （B05-07 的兩列 removed 列）會被重計，與 B05-08 相同。
   select count(*) into v_exp_removed from public.user_favorites
   where snapshot_title is null and event_id not in ('rv-nosnap');
-  select public.backfill_favorite_snapshots('[{"id":"rv-nosnap","title":"應補的標題","star":"IVE","date":"2026-12-25","time":"19:00","location":"補場館","city":"首爾","tags":["x"]}]'::jsonb) into v_got;
+  select public.backfill_favorite_snapshots_v2('[{"id":"rv-nosnap","title":"應補的標題","star":"IVE","date":"2026-12-25","time":"19:00","location":"補場館","city":"首爾","tags":["x"]}]'::jsonb) into v_got;
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'rv-nosnap';
   if (v_got ->> 'filled')::int <> 0 or (v_got ->> 'removed')::int <> v_exp_removed or (v_got ->> 'errors')::int <> 0
@@ -714,8 +865,13 @@ begin
     insert into public.test_results values ('B05-17','FAIL','混合寫入被拒後 star／title 仍被改動：star='||coalesce(v_star,'NULL')||'／title='||coalesce(v_title,'NULL'));
     return;
   end if;
-  -- (d) 分句補完其餘 8 個內容欄位＋taken_at，全部須成功（舊版守衛下全被拒）。
+  -- (d) 分句補完其餘 10 個內容欄位＋taken_at，全部須成功（舊版守衛下全被拒）。
+  -- timezone／precision 須排在 starts_at 之前寫入，否則中間狀態觸發 CHECK 約束。
   update public.user_favorites set snapshot_star = 'IVE'
+  where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
+  update public.user_favorites set snapshot_timezone = 'Asia/Seoul'
+  where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
+  update public.user_favorites set snapshot_time_precision = 'exact'
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
   update public.user_favorites set snapshot_starts_at = '2026-12-25 10:00:00+00'::timestamptz
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
@@ -736,6 +892,7 @@ begin
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
   if not (r.snapshot_title = 'B05 部分快照標題' and r.snapshot_star = 'IVE'
+    and r.snapshot_timezone = 'Asia/Seoul' and r.snapshot_time_precision = 'exact'
     and r.snapshot_starts_at = '2026-12-25 10:00:00+00'::timestamptz
     and r.snapshot_date_text = '2026-12-25 19:00'
     and r.snapshot_location = 'B05 場館' and r.snapshot_city = '首爾'
@@ -758,7 +915,7 @@ begin
   select snapshot_title into v_title from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'b05-partial';
   if v_title = 'B05 部分快照標題' then
-    insert into public.test_results values ('B05-17','PASS','部分快照列可補完：wedge 列回填不動它（filled=0，標題／場館維持分句寫入值）；模擬卡住列（僅 title）可由 service_role 分句補完其餘 8 欄＋taken_at；混合寫入整句被拒且原值不變；補完後覆蓋仍被拒');
+    insert into public.test_results values ('B05-17','PASS','部分快照列可補完：wedge 列回填不動它（filled=0，標題／場館維持分句寫入值）；模擬卡住列（僅 title）可由 service_role 分句補完其餘 10 欄＋taken_at（含 timezone／precision，寫在 starts_at 之前）；混合寫入整句被拒且原值不變；補完後覆蓋仍被拒');
   else
     insert into public.test_results values ('B05-17','FAIL','補完後標題被改為 '||coalesce(v_title, 'NULL'));
   end if;
@@ -786,7 +943,7 @@ end $$;
 do $$
 declare
   v_got jsonb; v_got2 jsonb; v_exp_removed int; r record;
-  v_events jsonb := '[{"id":"rv-mal-tags","title":"T1","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":"not-an-array"},{"id":"rv-mal-date","title":"T2","star":"IVE","date":"2026-13-45","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-no-title","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-time24","title":"T4","star":"IVE","date":"2026-12-20","time":"24:00","location":"L","city":"C","tags":["x"]},{"id":"rv-empty-title","title":"","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-ok","title":"RV正常活動","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":["x"]}]'::jsonb;
+  v_events jsonb := '[{"id":"rv-mal-tags","title":"T1","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":"not-an-array"},{"id":"rv-mal-date","title":"T2","star":"IVE","date":"2026-13-45","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-no-title","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-time24","title":"T4","star":"IVE","date":"2026-12-20","time":"24:00","location":"L","city":"首爾","tags":["x"]},{"id":"rv-empty-title","title":"","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"C","tags":["x"]},{"id":"rv-ok","title":"RV正常活動","star":"IVE","date":"2026-12-20","time":"10:00","location":"L","city":"首爾","tags":["x"]}]'::jsonb;
   ok boolean := true;
   why text := '';
 begin
@@ -796,15 +953,27 @@ begin
   select count(*) into v_exp_removed from public.user_favorites
   where snapshot_title is null
     and event_id not in ('rv-mal-tags','rv-mal-date','rv-no-title','rv-time24','rv-empty-title','rv-ok');
-  select public.backfill_favorite_snapshots(v_events) into v_got;
-  if (v_got ->> 'filled')::int <> 2 then ok := false; why := why || 'filled='||(v_got ->> 'filled')||' 預期 2（rv-time24＋rv-ok）；'; end if;
+  select public.backfill_favorite_snapshots_v2(v_events) into v_got;
+  -- D-CORR-03：新解析器為全函數（非法日期回傳 unparseable，不拋錯），故
+  -- rv-mal-date 改為 filled（unparseable），計數為 filled=3／errors=3
+  -- （原 2／4）；rv-time24 與 rv-ok 的 city 已改為「首爾」，使兩者為 exact。
+  if (v_got ->> 'filled')::int <> 3 then ok := false; why := why || 'filled='||(v_got ->> 'filled')||' 預期 3（rv-mal-date＋rv-time24＋rv-ok）；'; end if;
   if (v_got ->> 'removed')::int <> v_exp_removed then ok := false; why := why || 'removed='||(v_got ->> 'removed')||' 預期 '||v_exp_removed||'；'; end if;
-  if (v_got ->> 'errors')::int <> 4 then ok := false; why := why || 'errors='||(v_got ->> 'errors')||' 預期 4；'; end if;
+  if (v_got ->> 'errors')::int <> 3 then ok := false; why := why || 'errors='||(v_got ->> 'errors')||' 預期 3；'; end if;
   if not ((v_got -> 'error_event_ids') @> '"rv-mal-tags"'::jsonb
-    and (v_got -> 'error_event_ids') @> '"rv-mal-date"'::jsonb
     and (v_got -> 'error_event_ids') @> '"rv-no-title"'::jsonb
     and (v_got -> 'error_event_ids') @> '"rv-empty-title"'::jsonb) then
     ok := false; why := why || 'error_event_ids 缺失：'||(v_got ->> 'error_event_ids')||'；';
+  end if;
+  if (v_got -> 'error_event_ids') @> '"rv-mal-date"'::jsonb then
+    ok := false; why := why || 'error_event_ids 不應含 rv-mal-date（已改為 unparseable filled）：'||(v_got ->> 'error_event_ids')||'；';
+  end if;
+  -- 非法日期列：已填入（title 有效），starts_at 為 NULL、precision 為 unparseable。
+  select * into r from public.user_favorites
+  where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'rv-mal-date';
+  if not (r.snapshot_title = 'T2' and r.snapshot_starts_at is null
+    and r.snapshot_timezone is null and r.snapshot_time_precision = 'unparseable') then
+    ok := false; why := why || 'rv-mal-date 不符：'||to_jsonb(r)::text||'；';
   end if;
   -- 無 title 列：未寫入（star／location 仍 NULL）、title 仍 NULL、狀態未改。
   select * into r from public.user_favorites
@@ -818,25 +987,28 @@ begin
   if not (r.snapshot_title is null and r.snapshot_star is null) then
     ok := false; why := why || 'rv-empty-title 被寫入：'||to_jsonb(r)::text||'；';
   end if;
-  -- 正常列填入。
+  -- 正常列填入（首爾純時間 → exact）。
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'rv-ok';
-  if r.snapshot_title <> 'RV正常活動' then
-    ok := false; why := why || 'rv-ok 未填入：'||to_jsonb(r)::text||'；';
+  if not (r.snapshot_title = 'RV正常活動'
+    and r.snapshot_timezone = 'Asia/Seoul' and r.snapshot_time_precision = 'exact'
+    and r.snapshot_starts_at = '2026-12-20 01:00:00+00'::timestamptz) then
+    ok := false; why := why || 'rv-ok 未填入或時區不符：'||to_jsonb(r)::text||'；';
   end if;
-  -- time 24:00：存為次日 00:00 KST（2026-12-20 15:00 UTC）。
+  -- time 24:00：存為次日 00:00 KST（2026-12-20 15:00 UTC），exact。
   select * into r from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'rv-time24';
-  if not (r.snapshot_title = 'T4' and r.snapshot_starts_at = '2026-12-20 15:00:00+00'::timestamptz) then
+  if not (r.snapshot_title = 'T4' and r.snapshot_starts_at = '2026-12-20 15:00:00+00'::timestamptz
+    and r.snapshot_timezone = 'Asia/Seoul' and r.snapshot_time_precision = 'exact') then
     ok := false; why := why || 'rv-time24 不符：'||to_jsonb(r)::text||'；';
   end if;
-  -- 重跑：filled 歸零（無 title 列不再被重計為 filled），errors 仍為 4。
-  select public.backfill_favorite_snapshots(v_events) into v_got2;
-  if (v_got2 ->> 'filled')::int <> 0 or (v_got2 ->> 'errors')::int <> 4 then
-    ok := false; why := why || '重跑回傳 '||v_got2::text||'（預期 filled=0／errors=4）；';
+  -- 重跑：filled 歸零（無 title 列不再被重計為 filled），errors 仍為 3。
+  select public.backfill_favorite_snapshots_v2(v_events) into v_got2;
+  if (v_got2 ->> 'filled')::int <> 0 or (v_got2 ->> 'errors')::int <> 3 then
+    ok := false; why := why || '重跑回傳 '||v_got2::text||'（預期 filled=0／errors=3）；';
   end if;
   if ok then
-    insert into public.test_results values ('B05-18','PASS','回填 filled 只計 title 成功寫入者（RV-07b 重現）：filled=2（rv-time24＋rv-ok）／removed='||v_exp_removed||'／errors=4（異常 tags／非法日期／無 title／空 title 皆計入 error_event_ids）；無 title／空 title 列未寫入（title 仍 NULL、star／location 仍 NULL、狀態未改）；重跑 filled=0、errors=4');
+    insert into public.test_results values ('B05-18','PASS','回填 filled 只計 title 成功寫入者（RV-07b 重現）：filled=3（rv-mal-date unparseable＋rv-time24＋rv-ok）／removed='||v_exp_removed||'／errors=3（異常 tags／無 title／空 title 皆計入 error_event_ids）；無 title／空 title 列未寫入（title 仍 NULL、star／location 仍 NULL、狀態未改）；重跑 filled=0、errors=3');
   else
     insert into public.test_results values ('B05-18','FAIL',left(why, 400));
   end if;
@@ -848,8 +1020,8 @@ end $$;
 \c - tester
 do $$
 declare
-  cols text[] := array['snapshot_title','snapshot_star','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags','snapshot_taken_at','snapshot_status'];
-  vals text[] := array['''RV偽造''','''RV''','''2030-01-01 00:00:00+00''::timestamptz','''RV''','''RV''','''RV''','''RV''','''https://example.invalid/rv''','array[''RV'']','''2030-01-01 00:00:00+00''::timestamptz','''cancelled'''];
+  cols text[] := array['snapshot_title','snapshot_star','snapshot_starts_at','snapshot_date_text','snapshot_location','snapshot_city','snapshot_address','snapshot_source_url','snapshot_tags','snapshot_taken_at','snapshot_status','snapshot_timezone','snapshot_time_precision'];
+  vals text[] := array['''RV偽造''','''RV''','''2030-01-01 00:00:00+00''::timestamptz','''RV''','''RV''','''RV''','''RV''','''https://example.invalid/rv''','array[''RV'']','''2030-01-01 00:00:00+00''::timestamptz','''cancelled''','''Asia/Tokyo''','''exact'''];
   i int; blocked int := 0; leaked text := ''; m text; v_title text; v_status text;
 begin
   perform set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);
@@ -868,10 +1040,10 @@ begin
   end loop;
   select snapshot_title, snapshot_status into v_title, v_status from public.user_favorites
   where user_id = '11111111-1111-1111-1111-111111111111' and event_id = 'ive-aaa-1205';
-  if blocked = 11 and leaked = '' and v_title = 'AAA 2026 高雄' and v_status = 'active' then
-    insert into public.test_results values ('B05-19','PASS','使用者逐欄改 11 個快照欄位全部被拒（RV-01 重現），錯誤訊息無結構資訊，值不變');
+  if blocked = 13 and leaked = '' and v_title = 'AAA 2026 高雄' and v_status = 'active' then
+    insert into public.test_results values ('B05-19','PASS','使用者逐欄改 13 個快照欄位全部被拒（RV-01 重現，含 timezone／precision），錯誤訊息無結構資訊，值不變');
   else
-    insert into public.test_results values ('B05-19','FAIL','被拒 '||blocked||'/11；訊息洩漏欄位：'||leaked||'；標題='||coalesce(v_title,'NULL')||'／狀態='||coalesce(v_status,'NULL'));
+    insert into public.test_results values ('B05-19','FAIL','被拒 '||blocked||'/13；訊息洩漏欄位：'||leaked||'；標題='||coalesce(v_title,'NULL')||'／狀態='||coalesce(v_status,'NULL'));
   end if;
 exception when others then
   insert into public.test_results values ('B05-19','FAIL','意外錯誤：'||sqlerrm);

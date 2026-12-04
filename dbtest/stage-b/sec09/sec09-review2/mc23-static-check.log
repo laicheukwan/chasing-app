@@ -1,0 +1,12 @@
+SEC-09 第 0 輪靜態檢查（MC-23 D06／D11 閘門＋MC-18 檔案層）：2026-12-03T23:15:52+00:00
+對象：/home/hatch/workspace/dev/chasing/v0.2/dbtest/../supabase/migrations/20261202000014_sec09_service_role_context_snapshot_timezone.sql
+PASS：無活動註冊表
+PASS：posts.event_id 無 FK
+PASS：無結構化情境欄位
+PASS：情境鍵前綴僅 evt:／standalone:
+PASS：無廣義 GRANT
+PASS：posts.event_id 改寫僅在 relink_post_event 內（1 處）
+PASS：無 Artist UUID 異動
+PASS：無 DROP 凍結物件／schema_migrations 操作
+PASS：無 A03／正式採集內容
+靜態閘門結果：PASS

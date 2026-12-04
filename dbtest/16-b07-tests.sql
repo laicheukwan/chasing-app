@@ -18,6 +18,8 @@
 -- conversations 15；B07 修復 D2 以對照庫親手量測：基線最大值 posts 22／
 -- reports 4／conversations 10，公式「最大值 × 1.5、取整至 5 的倍數」——
 -- 22×1.5=33→35、4×1.5=6→10、10×1.5=15；最終數字仍待產品確認）。
+-- SEC-09：17 號檔（B07-14u～14ad＋PAR-06～08）不用 U6／U7——U6 在 14 系列
+-- 已用 14／15 條對話額度，撞 15 條總上限；17 號檔一律用新對 U20／U21／U22。
 
 \c chasing_test_b07 service_role
 
@@ -684,7 +686,8 @@ end $$;
 -- 14a6 例外由 U6 撰寫（14h 反向申請須向 U6 的帖子提出，F-02 要求
 -- owner_id 為帖子作者）；14b6～14c5 由 U9 撰寫（14t 的 U8→U9 用對）。
 -- U6 今日成功建立數預算：14f 1＋14g 2＋14h 1＋14i 1＋14k 1＋14l 2＋
--- 14o 2＋14p 1＋14q 1＋14r 2＝14，未超 15 條總上限；14t 用 U8／U9 另起。
+-- 14o 1（翻轉後舊對話移為昨日，僅新申請計入今日）＋14p 1＋14q 1＋14r 2＝13，
+-- 未超 15 條總上限；14t 用 U8／U9 另起。
 -- ============================================================
 \c chasing_test_b07 service_role
 insert into auth.users (id, email) values
@@ -1013,10 +1016,15 @@ exception when others then
   insert into public.test_results values ('B07-14n','FAIL','意外錯誤：'||sqlerrm);
 end $$;
 
--- ---------- B07-14o：情境鍵凍結——直接改 context_key → [F14_CTX_TAMPER]；管理員改 event_id 不溯及 ----------
--- 三段式（tester／service_role／tester；後段先檢查前段是否已記 FAIL，避免
--- test_results 主鍵衝突）：先建對話（情境鍵 evt:test-ctx-14o），直接改鍵被拒；
--- 管理員改帖子 event_id 後舊對話鍵不變；新申請以新鍵派生、放行。
+-- ---------- B07-14o：版本化重新關聯——直接改 event_id → [F14_CTX_RELINK]；唯一入口 relink_post_event() ----------
+-- 三段式（tester／service_role／tester＋service_role／tester；後段先檢查前段是否已記 FAIL，避免
+-- test_results 主鍵衝突）。SEC-09 翻轉（修復的定義本身；待 PM 批准，見 D-PEND-02）：
+-- 第 1 段 tester 建對話（情境鍵 evt:test-ctx-14o），直接改鍵被 [F14_CTX_TAMPER] 拒絕（不變）；
+-- 第 2 段 service_role 直接 UPDATE posts.event_id → [F14_CTX_RELINK] 拒絕、值不變、無稽核列，
+--   再走 relink_post_event(A→B) 成功：別名列＋兩列稽核列（alias／post link）皆有，舊對話鍵不變；
+-- 第 3 段 tester 關閉舊對話後同日新申請 → [F14_CTX_DAILY] 拒絕（別名歸併：舊鍵屬新 canonical
+--   的等價鍵集合，當日已計 1 條）；再由 service_role 把舊對話 created_at 移為昨日，
+--   重申請放行、鍵為 canonical evt:test-ctx-14o-changed。
 \c chasing_test_b07 tester
 do $$
 declare k text;
@@ -1050,14 +1058,63 @@ exception when others then
 end $$;
 \c chasing_test_b07 service_role
 do $$
-declare k text; n int;
+declare k text; n int; v_ret text; v_ev text; v_alias int; v_audit_alias int; v_audit_link int;
 begin
   select count(*) into n from public.test_results where test_id = 'B07-14o' and status = 'FAIL';
   if n > 0 then return; end if;
-  update public.posts set event_id = 'test-ctx-14o-changed' where id = 'aaaaaaaa-14ae-4000-8000-0000000000ae';
+  -- (a) 直接改寫 event_id → [F14_CTX_RELINK]，值不變、無稽核列。
+  begin
+    update public.posts set event_id = 'test-ctx-14o-changed' where id = 'aaaaaaaa-14ae-4000-8000-0000000000ae';
+    insert into public.test_results values ('B07-14o','FAIL','service_role 直接改 event_id 竟成功（應走版本化程序）');
+    return;
+  exception when others then
+    if sqlerrm not like '%[F14_CTX_RELINK]%' then
+      insert into public.test_results values ('B07-14o','FAIL','直接改 event_id 被拒但不是版本化禁令：'||left(sqlerrm, 80));
+      return;
+    end if;
+  end;
+  select event_id into v_ev from public.posts where id = 'aaaaaaaa-14ae-4000-8000-0000000000ae';
+  if v_ev <> 'test-ctx-14o' then
+    insert into public.test_results values ('B07-14o','FAIL','拒絕後 event_id 變為 '||coalesce(v_ev, 'NULL'));
+    return;
+  end if;
+  select count(*) into v_audit_link from public.audit_log
+  where target_type = 'posts' and target_id = 'aaaaaaaa-14ae-4000-8000-0000000000ae'
+    and action like 'post.event_link.changed%';
+  if v_audit_link <> 0 then
+    insert into public.test_results values ('B07-14o','FAIL','被拒的直接改寫竟留下稽核列 '||v_audit_link||' 筆');
+    return;
+  end if;
+  -- (b) 唯一入口 relink_post_event(A→B) 成功，回傳新身份。
+  select public.relink_post_event('aaaaaaaa-14ae-4000-8000-0000000000ae', 'test-ctx-14o-changed', 'B07-14o 測試：活動改名') into v_ret;
+  if v_ret <> 'test-ctx-14o-changed' then
+    insert into public.test_results values ('B07-14o','FAIL','relink 回傳 '||coalesce(v_ret, 'NULL')||'，預期 test-ctx-14o-changed');
+    return;
+  end if;
+  select event_id into v_ev from public.posts where id = 'aaaaaaaa-14ae-4000-8000-0000000000ae';
+  if v_ev <> 'test-ctx-14o-changed' then
+    insert into public.test_results values ('B07-14o','FAIL','relink 後 event_id 為 '||coalesce(v_ev, 'NULL'));
+    return;
+  end if;
+  select count(*) into v_alias from public.event_context_aliases
+  where alias_event_id = 'test-ctx-14o' and canonical_event_id = 'test-ctx-14o-changed';
+  if v_alias <> 1 then
+    insert into public.test_results values ('B07-14o','FAIL','別名列缺失（test-ctx-14o → test-ctx-14o-changed）：'||v_alias||' 筆');
+    return;
+  end if;
+  select count(*) into v_audit_alias from public.audit_log
+  where action like 'event.alias.created: test-ctx-14o -> test-ctx-14o-changed%';
+  select count(*) into v_audit_link from public.audit_log
+  where target_type = 'posts' and target_id = 'aaaaaaaa-14ae-4000-8000-0000000000ae'
+    and action like 'post.event_link.changed: test-ctx-14o -> test-ctx-14o-changed%';
+  if v_audit_alias < 1 or v_audit_link <> 1 then
+    insert into public.test_results values ('B07-14o','FAIL','稽核列不符：alias='||v_audit_alias||'／link='||v_audit_link||'（預期 ≥1／1）');
+    return;
+  end if;
+  -- (c) 舊對話鍵不變（不溯及）。
   select context_key into k from public.conversations where id = 'bbbbbbbb-14dc-4000-8000-0000000000dc';
   if k <> 'evt:test-ctx-14o' then
-    insert into public.test_results values ('B07-14o','FAIL','管理員改 event_id 後舊對話情境鍵變為 '||coalesce(k, 'NULL')||'（應不溯及）');
+    insert into public.test_results values ('B07-14o','FAIL','版本化重連後舊對話情境鍵變為 '||coalesce(k, 'NULL')||'（應不溯及）');
     return;
   end if;
 exception when others then
@@ -1065,7 +1122,7 @@ exception when others then
 end $$;
 \c chasing_test_b07 tester
 do $$
-declare n int; k text;
+declare n int;
 begin
   select count(*) into n from public.test_results where test_id = 'B07-14o' and status = 'FAIL';
   if n > 0 then return; end if;
@@ -1074,11 +1131,48 @@ begin
   -- 0003：同帖同對僅一條未結束）會擋下同帖同對的第二條未結束對話，
   -- 與情境鍵無關；關閉後新申請只受情境守衛約束。
   update public.conversations set status = 'closed' where id = 'bbbbbbbb-14dc-4000-8000-0000000000dc';
+  -- 同日重申請 → [F14_CTX_DAILY]（別名歸併：舊鍵 evt:test-ctx-14o 屬新
+  -- canonical 的等價鍵集合，當日已計 1 條；關閉不退額度）。
+  begin
+    insert into public.conversations (id, post_id, initiator_id, owner_id)
+    values ('bbbbbbbb-14dd-4000-8000-0000000000dd', 'aaaaaaaa-14ae-4000-8000-0000000000ae',
+            '60606060-6060-6060-6060-606060606060', '70707070-7070-7070-7070-707070707070');
+    insert into public.test_results values ('B07-14o','FAIL','關閉舊對話後同日新申請竟寫入成功（應為情境日上限）');
+    return;
+  exception when others then
+    if sqlerrm not like '%[F14_CTX_DAILY]%' then
+      insert into public.test_results values ('B07-14o','FAIL','同日重申請被拒但不是情境日上限：'||left(sqlerrm, 80));
+      return;
+    end if;
+  end;
+exception when others then
+  insert into public.test_results values ('B07-14o','FAIL','意外錯誤：'||sqlerrm);
+end $$;
+\c chasing_test_b07 service_role
+do $$
+declare n int;
+begin
+  select count(*) into n from public.test_results where test_id = 'B07-14o' and status = 'FAIL';
+  if n > 0 then return; end if;
+  -- 舊對話 created_at 移為昨日（service_role 豁免 protect_created_at），
+  -- 使當日計數歸零；次日重申請應放行。
+  update public.conversations set created_at = now() - interval '1 day'
+  where id = 'bbbbbbbb-14dc-4000-8000-0000000000dc';
+exception when others then
+  insert into public.test_results values ('B07-14o','FAIL','移動舊對話 created_at 失敗：'||sqlerrm);
+end $$;
+\c chasing_test_b07 tester
+do $$
+declare n int; k text;
+begin
+  select count(*) into n from public.test_results where test_id = 'B07-14o' and status = 'FAIL';
+  if n > 0 then return; end if;
+  perform set_config('app.current_user', '60606060-6060-6060-6060-606060606060', false);
   insert into public.conversations (id, post_id, initiator_id, owner_id)
   values ('bbbbbbbb-14dd-4000-8000-0000000000dd', 'aaaaaaaa-14ae-4000-8000-0000000000ae',
           '60606060-6060-6060-6060-606060606060', '70707070-7070-7070-7070-707070707070');
   select context_key into k from public.conversations where id = 'bbbbbbbb-14dd-4000-8000-0000000000dd';
-  if k = 'evt:test-ctx-14o-changed' then insert into public.test_results values ('B07-14o','PASS','直接改情境鍵被 [F14_CTX_TAMPER] 拒絕；管理員改 event_id 後舊對話鍵不變（不溯及），新申請以新鍵派生放行');
+  if k = 'evt:test-ctx-14o-changed' then insert into public.test_results values ('B07-14o','PASS','直接改情境鍵被 [F14_CTX_TAMPER] 拒絕；service_role 直接改 event_id 被 [F14_CTX_RELINK] 拒絕（值不變、無稽核列）；relink_post_event 成功（別名列＋兩列稽核列皆有，舊對話鍵不變）；關閉舊對話後同日新申請被 [F14_CTX_DAILY] 拒絕（別名歸併）；舊對話移為昨日後重申請放行、鍵為 canonical evt:test-ctx-14o-changed');
   else insert into public.test_results values ('B07-14o','FAIL','新申請情境鍵為 '||coalesce(k, 'NULL')||'，預期 evt:test-ctx-14o-changed'); end if;
 exception when others then
   insert into public.test_results values ('B07-14o','FAIL','意外錯誤：'||sqlerrm);
@@ -1207,10 +1301,10 @@ begin
   select count(*) into n from public.conversations
   where initiator_id = '60606060-6060-6060-6060-606060606060'
     and created_at >= date_trunc('day', now());
-  if n = 14 then
-    insert into public.test_results values ('B07-14r','PASS','service_role 同情境同日 2 條皆放行（豁免＋稽核列 2 筆、情境鍵已派生），第 3 條被唯一索引 23505 擋下；U6 今日共 14 條（未超 15 條總上限）');
+  if n = 13 then
+    insert into public.test_results values ('B07-14r','PASS','service_role 同情境同日 2 條皆放行（豁免＋稽核列 2 筆、情境鍵已派生），第 3 條被唯一索引 23505 擋下；U6 今日共 13 條（未超 15 條總上限；14o 翻轉後舊對話移為昨日，故 14o 僅計 1 條）');
   else
-    insert into public.test_results values ('B07-14r','FAIL','U6 今日對話計數為 '||n||'，預期 14');
+    insert into public.test_results values ('B07-14r','FAIL','U6 今日對話計數為 '||n||'，預期 13');
   end if;
 exception when others then
   insert into public.test_results values ('B07-14r','FAIL','意外錯誤：'||sqlerrm);

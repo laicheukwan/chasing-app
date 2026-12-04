@@ -1,0 +1,579 @@
+===== 場景 B 庫：chasing_sec09_scenb
+DROP DATABASE
+CREATE DATABASE
+ALTER DATABASE
+== 資料庫 chasing_sec09_scenb 已重建（owner：service_role）
+===== 建 schema：chasing_sec09_scenb（migrations：/tmp/sec09/mig-ctrl）
+DO
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+ALTER TABLE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+GRANT
+GRANT
+== [chasing_sec09_scenb] 套用 20261202000001_init_profiles_preferences.sql
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:/tmp/sec09/mig-ctrl/20261202000001_init_profiles_preferences.sql:259: NOTICE:  trigger "on_auth_user_created" for relation "auth.users" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000002_user_collections.sql
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000003_posts_conversations.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+psql:/tmp/sec09/mig-ctrl/20261202000003_posts_conversations.sql:366: NOTICE:  policy "conversations 只能以自己為申請人新增" for relation "public.conversations" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000004_claims_reviews_reports.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000005_notifications_audit.sql
+CREATE TABLE
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000006_storage_avatars.sql
+INSERT 0 1
+psql:/tmp/sec09/mig-ctrl/20261202000006_storage_avatars.sql:18: NOTICE:  policy "avatars 公開可讀" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec09/mig-ctrl/20261202000006_storage_avatars.sql:25: NOTICE:  policy "avatars 只能上傳自己的資料夾" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec09/mig-ctrl/20261202000006_storage_avatars.sql:35: NOTICE:  policy "avatars 只能更新自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+psql:/tmp/sec09/mig-ctrl/20261202000006_storage_avatars.sql:49: NOTICE:  policy "avatars 只能刪除自己的檔案" for relation "storage.objects" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000007_api_grants.sql
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+ALTER DEFAULT PRIVILEGES
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000008_account_deletion.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000009_audit_pseudonym.sql
+CREATE SCHEMA
+CREATE EXTENSION
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+DROP FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000010_account_deletion_jobs.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TRIGGER
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000011_log_retention.sql
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000012_favorite_snapshots.sql
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+INSERT 0 1
+== [chasing_sec09_scenb] 套用 20261202000013_pair_limit_reviews_pause.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+REVOKE
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+REVOKE
+INSERT 0 3
+  check_name   | profiles_rows | prefs_rows 
+---------------+---------------+------------
+ trigger-check |             3 |          3
+(1 row)
+
+psql:/home/hatch/workspace/dev/chasing/v0.2/dbtest/02a-users.sql:19: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+You are now connected to database "chasing_sec09_scenb" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+ set_config 
+------------
+ false
+(1 row)
+
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+UPDATE 5
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+You are now connected to database "chasing_sec09_scenb" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_sec09_scenb" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 2
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+UPDATE 2
+You are now connected to database "chasing_sec09_scenb" as user "tester".
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+UPDATE 1
+You are now connected to database "chasing_sec09_scenb" as user "tester".
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+UPDATE 4
+UPDATE 1
+UPDATE 2
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 22222222-2222-2222-2222-222222222222
+(1 row)
+
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 11111111-1111-1111-1111-111111111111
+(1 row)
+
+DO
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  stage   | posts | convs | msgs | reports 
+----------+-------+-------+------+---------
+ fixtures |     6 |     5 |   21 |       1
+(1 row)
+
+== [chasing_sec09_scenb] 套用 F-14-PAIR 情境夾具 02c-pair-context.sql
+DO
+INSERT 0 1
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+CREATE TABLE
+DELETE 0
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+   table_name   | row_count |             row_hash             
+----------------+-----------+----------------------------------
+ audit_log      |         2 | 71284bb8972051892c924c6ca8b03a0d
+ conversations  |         6 | 57144a2d15f1909df8836cb2f3bc97b9
+ posts          |         8 | a2fb7ff351a0358f71c14f6c020875d4
+ reviews        |         0 | d41d8cd98f00b204e9800998ecf8427e
+ user_favorites |         2 | 8361910c734c8903498d05bb63e2bf5c
+(5 rows)
+
+== [chasing_sec09_scenb] 單檔套用 20261202000014_sec09_service_role_context_snapshot_timezone.sql
+CREATE FUNCTION
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE INDEX
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+REVOKE
+GRANT
+CREATE TABLE
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+INSERT 0 31
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+ALTER FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+ mark_legacy_snapshot_times 
+----------------------------
+                          0
+(1 row)
+
+INSERT 0 1
+You are now connected to database "chasing_sec09_scenb" as user "service_role".
+DO
+DO
+DO
+             suite              | pass | fail | total 
+--------------------------------+------+------+-------
+ MC-07／08／11（場景 B 庫）統計 |    3 |    0 |     3
+(1 row)
+
+== 場景 B 庫 MC-07／08／11：
+MC-07 | PASS | 既有資料庫單檔套用 0014 成功：schema_migrations 含 14 條版本記錄（每版恰一條，0001–0013 未被重跑）；0014 關鍵物件齊全（新表 2／新函數 8／視圖 1）
+MC-08 | PASS | 既有列不受損：conversations／posts／user_favorites／reviews／audit_log 五表套用 0014 前後欄位級雜湊一致（排除 0014 新增欄位）；context_key 全為非 NULL（雜湊含鍵值，一致即無 NULL 化）
+MC-11 | PASS | N1 策略正確：created_by_role 為 NOT NULL＋DEFAULT 'authenticated'；0014 之前既有列（標記對話）皆得預設值，無 NULL 殘留；新寫入由守衛覆寫（tester→authenticated、service_role→service_role），預設值僅對既有列生效

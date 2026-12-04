@@ -1,0 +1,60 @@
+===== MC-16／MC-28 雙庫比對：chasing_sec09 vs chasing_sec09_ctrl
+== 基線差異（對照→主庫）：
+97,98c97,98
+< B05-07	FAIL
+< B05-08	FAIL
+---
+> B05-07	PASS
+> B05-08	PASS
+100c100
+< B05-10	FAIL
+---
+> B05-10	PASS
+103c103
+< B05-12-v2	FAIL
+---
+> B05-12-v2	PASS
+106,110c106,110
+< B05-15	FAIL
+< B05-16	FAIL
+< B05-17	FAIL
+< B05-18	FAIL
+< B05-19	FAIL
+---
+> B05-15	PASS
+> B05-16	PASS
+> B05-17	PASS
+> B05-18	PASS
+> B05-19	PASS
+147c147
+< B07-14o	FAIL
+---
+> B07-14o	PASS
+202c202
+< G-01	PASS
+---
+> G-01	FAIL
+249c249
+< R-27	PASS
+---
+> R-27	FAIL
+257c257
+< R-35	PASS
+---
+> R-35	FAIL
+271c271
+< R-48	PASS
+---
+> R-48	FAIL
+311c311
+< R-85	FAIL
+---
+> R-85	PASS
+== TZ 差異（對照→主庫）：
+7c7
+< TZ-07	FAIL
+---
+> TZ-07	PASS
+INSERT 0 1
+INSERT 0 1
+== MC-16／MC-28 PASS（TZ-03：無法區分（皆 PASS，15:00–24:00 UTC 時段，對照庫亦不計入種子））

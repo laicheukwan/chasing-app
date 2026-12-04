@@ -1,0 +1,4 @@
+4c4
+< TZ-04	PASS
+---
+> TZ-04	FAIL

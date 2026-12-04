@@ -669,18 +669,20 @@ end $$;
 -- ---------- R-85（F-08）：RPC／視圖入口核查——沒有暴露原始資料的視圖或 RPC ----------
 \c chasing_test service_role
 do $$
-declare v_views int; v_defs text; v_bad text := '';
+declare v_views int; v_named int; v_defs text; v_bad text := '';
 begin
-  -- public schema 應無任何視圖（0001–0012 未建視圖）
+  -- public schema 應恰有 1 個視圖：0014 的唯讀稽核視圖 v_context_key_audit
+  --（0001–0013 未建視圖；0014 新增此一視圖，見 sec09/02 §4(f)）。
   select count(*) into v_views from pg_views where schemaname = 'public';
-  if v_views <> 0 then v_bad := v_bad || 'public 有視圖 ' || v_views || ' 個；'; end if;
-  -- SECURITY DEFINER 函數應恰好是核准的 17 個（0013 新增
-  -- guard_conversation_context_daily_limit；2026-12-02 階段 B 合併更新：
-  -- 以最終 0001–0012 全量重建實測為準；舊版 4 個只適用於 0001–0008 範圍）
+  select count(*) into v_named from pg_views where schemaname = 'public' and viewname = 'v_context_key_audit';
+  if v_views <> 1 or v_named <> 1 then v_bad := v_bad || 'public 視圖應恰為 v_context_key_audit 1 個，實為 ' || v_views || ' 個；'; end if;
+  -- SECURITY DEFINER 函數應恰好是核准的 20 個（0014 新增
+  -- backfill_favorite_snapshots_v2／mark_legacy_snapshot_times／
+  -- relink_post_event；2026-12-04 SEC-09 以 0001–0014 全量重建實測為準）
   select string_agg(p.proname, ',' order by p.proname) into v_defs
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosecdef;
-  if v_defs <> 'advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanup_audit_logs,guard_conversation_context_daily_limit,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mask_contact_on_write,start_deletion_job' then
+  if v_defs <> 'advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,backfill_favorite_snapshots_v2,cleanup_audit_logs,guard_conversation_context_daily_limit,guard_conversation_daily_limit,guard_message_limit,guard_post_daily_limit,guard_report_daily_limit,handle_new_user,is_user_deletion_in_progress,list_orphan_avatar_prefixes,log_retention_exception_change,mark_avatar_manual_cleaned,mark_legacy_snapshot_times,mask_contact_on_write,relink_post_event,start_deletion_job' then
     v_bad := v_bad || 'SECURITY DEFINER 函數清單不符：' || coalesce(v_defs, 'NULL') || '；';
   end if;
   -- 守衛觸發器函數不得為 SECURITY DEFINER（避免越權寫入）
@@ -691,6 +693,9 @@ begin
   -- guard_conversation_context_daily_limit（0013）同樣依設計為 SECURITY DEFINER
   --（須以定義者身分讀全部對話做計數），亦不在此清單；其配對函數
   -- guard_post_event_link（0013，純函數、依 current_user 判斷）必須在清單內。
+  -- 0014 新增：guard_event_context_aliases（別名表守衛，純函數）必須在清單內；
+  -- is_service_role() 必須在清單內——其 (a) 分支讀呼叫者的 current_role，
+  -- 若為 DEFINER 會讀到函數擁有者而非呼叫者，分支 (a) 即失效。
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
              where n.nspname = 'public' and p.prosecdef
                and p.proname in ('guard_post_status','guard_conversation_status','guard_post_event_link','guard_report_fields',
@@ -698,11 +703,12 @@ begin
                                  'guard_avatar_path','protect_favorite_snapshot','force_favorite_snapshot_defaults',
                                  'maintain_retention_exception_updated','guard_retention_exception_renewal',
                                  'warn_incomplete_retention_exception','has_valid_retention_exception',
-                                 'check_audit_hmac_key','guard_audit_log_no_contact','guard_deletion_in_progress')) then
+                                 'check_audit_hmac_key','guard_audit_log_no_contact','guard_deletion_in_progress',
+                                 'guard_event_context_aliases','is_service_role')) then
     v_bad := v_bad || '守衛函數不應為 SECURITY DEFINER；';
   end if;
   if v_bad = '' then
-    insert into public.test_results values ('R-85','PASS','無 public 視圖；SECURITY DEFINER 函數恰為核准的 17 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／cleanup_audit_logs／guard_conversation_context_daily_limit／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mask_contact_on_write／start_deletion_job），守衛函數皆非 SECURITY DEFINER');
+    insert into public.test_results values ('R-85','PASS','public 視圖恰為 1 個（v_context_key_audit）；SECURITY DEFINER 函數恰為核准的 20 個（advance_deletion_job／anonymize_user／avatar_paths_for_user／backfill_favorite_snapshots／backfill_favorite_snapshots_v2／cleanup_audit_logs／guard_conversation_context_daily_limit／guard_conversation_daily_limit／guard_message_limit／guard_post_daily_limit／guard_report_daily_limit／handle_new_user／is_user_deletion_in_progress／list_orphan_avatar_prefixes／log_retention_exception_change／mark_avatar_manual_cleaned／mark_legacy_snapshot_times／mask_contact_on_write／relink_post_event／start_deletion_job），守衛函數皆非 SECURITY DEFINER');
   else
     insert into public.test_results values ('R-85','FAIL',v_bad);
   end if;

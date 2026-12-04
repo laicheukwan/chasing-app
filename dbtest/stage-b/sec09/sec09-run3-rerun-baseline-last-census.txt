@@ -1,0 +1,86 @@
+===== 普查：baseline-last（主庫 chasing_sec09／對照庫 chasing_sec09_ctrl，2026-12-03T22:51:39+00:00）
+--- 主庫總計：
+TOTAL=409 PASS=402 FAIL=4 SKIP=1 NOTRUN=2
+--- 對照庫總計：
+TOTAL=346 PASS=329 FAIL=17 SKIP=0 NOTRUN=0
+--- 主庫 FAIL 明細：
+G-01 | 匿名讀到已發布帖子 260 篇，預期 6
+R-27 | 管理員看到舉報 22 筆，預期 1
+R-35 | 管理員看到 audit_log 63 筆，預期 1
+R-48 | 匿名看到已發布帖子 259 篇，預期 5
+--- 主庫 SKIP／NOT RUN：
+MC-12 | SKIP | 不適用：0014 未新增任何須 N2 分步回填的欄位（唯一 NOT NULL 新欄 created_by_role 採 N1，見 MC-11；其餘新欄皆可空）
+S09SNAP-18 | NOT RUN | 修正機制未執行：correct_legacy_snapshot_times 須協調員批准（D-PEND-13），本輪未獲批准、0014 未建此函數
+S09SNAP-20 | NOT RUN | 兩路徑一致未執行：待 A03 Edge Function sync-favorite-snapshots 完成後再驗（本輪不建 A03）
+--- 對照庫 FAIL 明細：
+B05-07 | 回填呼叫失敗：function public.backfill_favorite_snapshots_v2(jsonb) does not exist
+B05-08 | 意外錯誤：function public.backfill_favorite_snapshots_v2(jsonb) does not exist
+B05-10 | 意外錯誤：record "r" has no field "snapshot_time_precision"
+B05-12-v2 | anon 呼叫 v2 被拒但錯誤不符：function public.backfill_favorite_snapshots_v2(jsonb) does not exist
+B05-15 | 分句寫入 snapshot_timezone 被拒：column "snapshot_timezone" of relation "user_favorites" does not exist
+B05-16 | 意外錯誤：column "snapshot_timezone" of relation "user_favorites" does not exist
+B05-17 | 意外錯誤：function public.backfill_favorite_snapshots_v2(jsonb) does not exist
+B05-18 | 意外錯誤：function public.backfill_favorite_snapshots_v2(jsonb) does not exist
+B05-19 | 被拒 13/13；訊息洩漏欄位：snapshot_timezone snapshot_time_precision ；標題=AAA 2026 高雄／狀態=active
+B07-14o | service_role 直接改 event_id 竟成功（應走版本化程序）
+MC-21 | 並行寫入異常：(a) OK=1 計數=1；(b) OK=0 filled=
+PAR-06 | standalone 上限並行競態異常：計數=3，會話1 exit=0，會話2 exit=0
+PAR-07 | 別名等價並行競態異常：計數=2，會話1 exit=0，會話2 exit=0
+PAR-08 | 改寫與建立並行異常：對話數=1 鍵=evt:test-ctx-par08-old 視圖異常=，會話1 exit=1，會話2 exit=0
+PAR-09 | SR-LOCAL-10 真並行版異常：對話數= 稽核列=0，會話1 exit=0，會話2 exit=0
+R-85 | public 視圖應恰為 v_context_key_audit 1 個，實為 0 個；SECURITY DEFINER 函數清單不符：advance_deletion_job,anonymize_user,avatar_paths_for_user,backfill_favorite_snapshots,cleanu
+TZ-07 | B07-14a～14t／PAR-01～05 有 1 項 FAIL：B07-14o
+--- 主庫：不在 stats() 顯示組內的列（PAR-06~09／B05-12-v2／MC-16／28／27 之外）：
+--- 主庫物件計數：
+表=20 政策=35 觸發器distinct=63 觸發器event列=92 函數=50 索引=56 外鍵=29 DEFINER=20 視圖=1
+--- 對照庫物件計數：
+表=18 政策=34 觸發器distinct=62 觸發器event列=89 函數=42 索引=51 外鍵=29 DEFINER=17 視圖=0
+--- 主庫 SECURITY DEFINER 函數清單（字母序）：
+advance_deletion_job
+anonymize_user
+avatar_paths_for_user
+backfill_favorite_snapshots
+backfill_favorite_snapshots_v2
+cleanup_audit_logs
+guard_conversation_context_daily_limit
+guard_conversation_daily_limit
+guard_message_limit
+guard_post_daily_limit
+guard_report_daily_limit
+handle_new_user
+is_user_deletion_in_progress
+list_orphan_avatar_prefixes
+log_retention_exception_change
+mark_avatar_manual_cleaned
+mark_legacy_snapshot_times
+mask_contact_on_write
+relink_post_event
+start_deletion_job
+--- 對照庫 SECURITY DEFINER 函數清單（字母序）：
+advance_deletion_job
+anonymize_user
+avatar_paths_for_user
+backfill_favorite_snapshots
+cleanup_audit_logs
+guard_conversation_context_daily_limit
+guard_conversation_daily_limit
+guard_message_limit
+guard_post_daily_limit
+guard_report_daily_limit
+handle_new_user
+is_user_deletion_in_progress
+list_orphan_avatar_prefixes
+log_retention_exception_change
+mark_avatar_manual_cleaned
+mask_contact_on_write
+start_deletion_job
+--- 主庫 schema_migrations：
+14 條：20261202000001_init_profiles_preferences,20261202000002_user_collections,20261202000003_posts_conversations,20261202000004_claims_reviews_reports,20261202000005_notifications_audit,20261202000006_storage_avatars,20261202000007_api_grants,20261202000008_account_deletion,20261202000009_audit_pseudonym,20261202000010_account_deletion_jobs,20261202000011_log_retention,20261202000012_favorite_snapshots,20261202000013_pair_limit_reviews_pause,20261202000014_sec09_service_role_context_snapshot_timezone
+--- 對照庫 schema_migrations：
+13 條：20261202000001_init_profiles_preferences,20261202000002_user_collections,20261202000003_posts_conversations,20261202000004_claims_reviews_reports,20261202000005_notifications_audit,20261202000006_storage_avatars,20261202000007_api_grants,20261202000008_account_deletion,20261202000009_audit_pseudonym,20261202000010_account_deletion_jobs,20261202000011_log_retention,20261202000012_favorite_snapshots,20261202000013_pair_limit_reviews_pause
+--- 主庫 MC-16／MC-27／MC-28 列：
+MC-16 | PASS | 既有守衛行為對照：G／R／B07／F09 探針兩庫完全一致，差異僅為設計聲明項（R-85、R-35、 B07-14o、11 項 B05）；TZ-03：無法區分（皆 PASS，15:00–24:00 UTC 時段，對照庫亦不計入種子）
+MC-27 | PASS | R-85 與物件計數文件同步更新：TEST_PLAN.md（T-REV-22 SEC-09 補充，20 DEFINER＋1 視圖）與 ROLLBACK.md（主庫實測計數）已更新；HANDOFF.md 由協調員更新
+MC-28 | PASS | 差異聲明清單完整：主庫 vs 對照庫全部行為差異皆已列入設計聲明（R-85、R-35、 B07-14o、11 項 B05）；TZ-03：無法區分（皆 PASS，15:00–24:00 UTC 時段，對照庫亦不計入種子）；無未聲明差異
+--- 主庫 test_id 全集（供輪間差集）：
+--- 主庫 test_id 全集計數：409

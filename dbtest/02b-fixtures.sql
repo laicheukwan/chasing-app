@@ -40,14 +40,34 @@ values ('11111111-1111-1111-1111-111111111111', 'test-action', 'posts', 'aaaaaaa
 
 -- B 對 A 的帖子發起對話 C1..C5（initiator=B，owner=A＝帖子作者，狀態 pending）
 -- （F-02：owner 須等於帖子作者；舊夾具 initiator=A／owner=B／帖子作者=A 已不合法）
+-- SEC-09（0014）：五則皆為未連結帖（standalone 鍵），同對同日上限 K=2，故分三批
+-- 寫入，每批後由 service_role 將 created_at 移為昨日（protect_created_at 豁免
+-- service_role；F-25 強制 tester 建對話 created_at=now()，無法在 INSERT 時自帶
+-- 過去日期），使當日 standalone 計數歸零。全部五則最終皆為昨日，不佔用今日額度。
 \c chasing_test tester
 select set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
 insert into public.conversations (id, post_id, initiator_id, owner_id, status) values
   ('bbbbbbbb-0001-4000-8000-000000000001', 'aaaaaaaa-0001-4000-8000-000000000001', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending'),
-  ('bbbbbbbb-0002-4000-8000-000000000002', 'aaaaaaaa-0002-4000-8000-000000000002', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending'),
+  ('bbbbbbbb-0002-4000-8000-000000000002', 'aaaaaaaa-0002-4000-8000-000000000002', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
+\c chasing_test service_role
+update public.conversations set created_at = now() - interval '1 day' where id in
+  ('bbbbbbbb-0001-4000-8000-000000000001','bbbbbbbb-0002-4000-8000-000000000002');
+\c chasing_test tester
+select set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+insert into public.conversations (id, post_id, initiator_id, owner_id, status) values
   ('bbbbbbbb-0003-4000-8000-000000000003', 'aaaaaaaa-0003-4000-8000-000000000003', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending'),
-  ('bbbbbbbb-0004-4000-8000-000000000004', 'aaaaaaaa-0004-4000-8000-000000000004', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending'),
+  ('bbbbbbbb-0004-4000-8000-000000000004', 'aaaaaaaa-0004-4000-8000-000000000004', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
+\c chasing_test service_role
+update public.conversations set created_at = now() - interval '1 day' where id in
+  ('bbbbbbbb-0003-4000-8000-000000000003','bbbbbbbb-0004-4000-8000-000000000004');
+\c chasing_test tester
+select set_config('app.current_user', '22222222-2222-2222-2222-222222222222', false);
+insert into public.conversations (id, post_id, initiator_id, owner_id, status) values
   ('bbbbbbbb-0005-4000-8000-000000000005', 'aaaaaaaa-0005-4000-8000-000000000005', '22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'pending');
+\c chasing_test service_role
+update public.conversations set created_at = now() - interval '1 day' where id =
+  'bbbbbbbb-0005-4000-8000-000000000005';
+\c chasing_test tester
 
 -- A（帖主）接受 C1..C4、拒絕 C5；再把 C4、C5 關閉
 select set_config('app.current_user', '11111111-1111-1111-1111-111111111111', false);

@@ -1,0 +1,4 @@
+===== Deno check＋deno test
+== deno --version：deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+== deno check PASS（見 /home/hatch/workspace/dev/chasing/v0.2/dbtest/stage-b/sec09/sec09-fix/deno-check.log）
+== deno test PASS（見 /home/hatch/workspace/dev/chasing/v0.2/dbtest/stage-b/sec09/sec09-fix/deno-test.log）
