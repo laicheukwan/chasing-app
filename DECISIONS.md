@@ -658,3 +658,16 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 - HQ-PM-D76：批准採集來源資料契約及監測方案設計，Coding 另審。
 
 禁止合併 main、遠端部署、遠端 migration、付費、未批准正式採集變更及寄出授權信。D11 正式契約仍凍結。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+
+
+## HQ-PM-D77 至 D83（2026-12-04，APPROVED）
+
+- HQ-PM-D77：InstaBox 保留研究及合規職責，資料工程移交 Codex。
+- HQ-PM-D78：R02 有條件接受，凍結交接基線 f72dc5841e92e2eb52d24a33d41355ce95b138f5。
+- HQ-PM-D79：Codex 在已授權環境認證唯讀核查 Actions 歷史日誌，不觸發運行。
+- HQ-PM-D80：授權信暫緩寄出，待事實核實後修訂。
+- HQ-PM-D81：維持 D26，不擴大 Berriz 實際存取量。
+- HQ-PM-D82：Codex 首輪唯讀工程審查及設計補正，Coding 另審。
+- HQ-PM-D83：建立獨立資料工程工作台及持久化交接規則。
+
+Muse SEC-10 不受影響。禁止合併 main、部署、遠端 migration、付費、正式採集變更及聯繫 Berriz；D11 正式契約凍結。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
