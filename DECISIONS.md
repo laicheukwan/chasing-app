@@ -374,3 +374,14 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 
 來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
 僅同步政策，不擴大執行中的 SEC-10 或 Berriz 專項；其他未批准參數及 D11 正式契約實作仍凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
+
+
+## HQ-PM-D46 至 D49（2026-12-04，APPROVED）
+
+- HQ-PM-D46（D-PEND-11）：暫緩第二階段權限硬化；部署前核查現有10處權限判斷，缺陷另審，不授權本輪修碼。
+- HQ-PM-D47（D-PEND-12）：保留 conversations.created_by_role，由可信任伺服器端判定並防止偽造。
+- HQ-PM-D48（D-PEND-16）：跨系統對帳列為 V0.3 必要驗收項，目前不立項。
+- HQ-PM-D49（D-PEND-17）：過渡活動身份文件暫不立項，併入 V0.3 身份契約審核。
+
+來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+僅同步政策，不擴大 SEC-10 或 Berriz 專項；D11 正式契約實作及其他未批准事項仍凍結。禁止合併 main、部署、遠端 migration、付費及未批准採集變更。Supabase 部署仍未批准。
