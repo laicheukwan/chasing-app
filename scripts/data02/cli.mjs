@@ -7,5 +7,5 @@ export async function main(args) {
   const { options }=await import(pathToFileURL(args[1]).href);
   await collect({ ...options,store:new Store(options.storePath) });
 }
-const codes=new Set(['OFFLINE_ONLY','CURATED_INVALID','CURATED_DUPLICATE_ID','CURATED_UNREADABLE','CURATED_CHANGED','STORE_BUSY','STORE_CORRUPT','INPUT_INVALID','SOURCE_INVALID','IDENTITY_CONFLICT','CLOCK_INVALID','CLOCK_ROLLBACK','LEDGER_INVALID']);
+const codes=new Set(['OFFLINE_ONLY','CURATED_INVALID','CURATED_DUPLICATE_ID','CURATED_UNREADABLE','CURATED_CHANGED','STORE_BUSY','STORE_CORRUPT','INPUT_INVALID','SOURCE_INVALID','IDENTITY_CONFLICT','CLOCK_INVALID','CLOCK_ROLLBACK','LEDGER_INVALID','LEDGER_WRITE_FAILED','SLOT_CURATED_CHANGED','SLOT_REPLAY_REQUIRES_REVIEW']);
 main(process.argv.slice(2)).catch(e=>{ console.error(JSON.stringify({ error:e instanceof PipelineError && codes.has(e.code) ? e.code : 'FATAL' })); process.exitCode=1; });

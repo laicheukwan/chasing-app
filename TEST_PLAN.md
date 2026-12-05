@@ -281,3 +281,8 @@
 T01–T18對照 docs/research/2026-12-05/DATA-02-test-matrix.md；可測項使用 scripts/data02/pipeline.test.mjs，內建網路API封鎖。外部API、正式推送、Healthchecks實測及14日實際觀察均NOT RUN；不得把Mock結果當正式上線驗收。
 
 DATA-02 最終實作者53/53 PASS；獨立審查者53/53 PASS（8192ms），證據與限制見 docs/research/2026-12-05/DATA-02-independent-review.md。
+
+
+## DATA-02-R01 與 DATA-03 研究交接
+
+DATA-02-R01 測試保留原 53 項，新增 C01–C05 回歸與故障注入。執行 node --require ./scripts/data02/no-network.cjs --test --test-reporter=tap scripts/data02/*.test.mjs。DATA-03 的 D03-01–06 屬設計與待驗證矩陣。

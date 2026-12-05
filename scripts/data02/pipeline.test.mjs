@@ -14,7 +14,7 @@ async function fixture(t) {
  const dir=await mkdtemp(path.join(os.tmpdir(),'chasing-data02-'));t.after(()=>rm(dir,{recursive:true,force:true}));
  const curatedPath=path.join(dir,'curated.json');await writeFile(curatedPath,JSON.stringify({events:[event('manual')]}));
  const calls=[];const published=new Map();
- const options={store:new Store(path.join(dir,'store')),curatedPath,now:'2026-12-05T00:00:00Z',slot:'slot-1',sources:[source()],
+ const options={platformPolicy:{perRun:100,perDay:100},store:new Store(path.join(dir,'store')),curatedPath,now:'2026-12-05T00:00:00Z',slot:'slot-1',sources:[source()],
  transport:offline(async(id,d)=>{calls.push({id,d});return {status:200,body:{events:[]}};}),
  publisher:offline(async(d,s)=>{published.set(d,s);})};
  return {dir,options,calls,published};
@@ -94,7 +94,8 @@ test('T14 secret canary in nested exception never reaches telemetry or stderr',a
 });
 test('T15 failed Berriz requests consume budget; no retry; cross-day resets; same-day persists',async t=>{
  const f=await fixture(t);f.options.sources=[source('berriz-notices')];f.options.policies={'berriz-notices':{perRun:1,perDay:1}};
- let calls=0;f.options.transport=offline(async()=>{calls++;return {status:429};});
+ // 額度日界案例改用500；403/429平台停止由R01獨立案例覆蓋，不能用隔日重試假設。
+ let calls=0;f.options.transport=offline(async()=>{calls++;return {status:500};});
  await collect(f.options);f.options.slot='slot-2';const s=(await collect(f.options)).snapshot;assert.equal(s.telemetry[0].status,'skipped-limit');assert.equal(calls,1);
  f.options.now='2026-12-06T00:00:00Z';f.options.slot='slot-3';await collect(f.options);assert.equal(calls,2);
  f.options.now='2026-12-05T23:59:00Z';f.options.slot='slot-4';await rejectCode(collect(f.options),'CLOCK_ROLLBACK');

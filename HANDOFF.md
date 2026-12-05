@@ -101,3 +101,8 @@
 ## DATA-02 隔離資料工程交接（2026-12-05）
 
 研究工作區 chasing-app-data-sources，基線 d36d0d1441baf99aa53b544a4b5446e718a5d960。新增 scripts/data02/ 離線管線、故障測試及 docs/research/2026-12-05/ 設計、授權信R03、測試矩陣。正式採集器/排程/data未接入；D11不變。待獨立審查與PM驗收、推送另批；不得依舊HANDOFF主線敘述擴大本輪權限。
+
+
+## DATA-02-R01 與 DATA-03 研究交接
+
+D93 原始交付已推送並核對遠端 14 個 blob，提交 97d68881ceaa7b59cdb868940f3ab773c7b6ddc9。R01 補正與 DATA-03 方案留在研究工作區，交 PM 驗收。詳見 docs/research/2026-12-05/DATA-02-R01-scope.md 與 DATA-03-integration-plan.md。

@@ -171,3 +171,8 @@
 ## DATA-02 隔離原型（2026-12-05，未提交／未發布）
 
 新增 scripts/data02/ 及離線驗證；正式 fetch-events、workflow、UI及data未改。來源狀態、請求預算、generation交易與保守合併sidecar僅供隔離驗收。保留舊研究及授權信，新增R03待審稿。
+
+
+## DATA-02-R01 與 DATA-03 研究交接
+
+DATA-02-R01 研究工作區補上 Berriz 平台預算與停止、同 slot 人工變更檢查、歷史狀態與監控時間驗證。DATA-03 新增正式接入候選方案。原始 D93 交付保留。

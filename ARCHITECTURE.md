@@ -181,3 +181,8 @@
 ## DATA-02 隔離候選設計（2026-12-05，未接入）
 
 scripts/data02/採不可變完整generation+CURRENT指標、持久化預算ledger、PENDING冪等Mock發布及provenance sidecar；只在離線暫存store驗證，不取代正式平面events/state。設計及接入前關卡見 docs/research/2026-12-05/DATA-02-design.md。D11與既有UI資料契約不變。
+
+
+## DATA-02-R01 與 DATA-03 研究交接
+
+DATA-03 設計候選與接入依賴見 docs/research/2026-12-05/DATA-03-integration-plan.md。多 runner 發布需由接收端或持唯一寫入憑證的受控 publisher 檢查代次，單靠 Git 父 SHA 無法驗證租約。D11 仍凍結。

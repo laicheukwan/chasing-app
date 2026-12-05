@@ -40,7 +40,7 @@ export function validateCurated(x) {
 }
 // 採白名單輸出：不記錄 Error.message、URL、headers、body 或使用者輸入。
 export function publicError(e) {
-  const allowed = new Set(['HTTP_403','HTTP_429','HTTP_ERROR','TIMEOUT','TRANSPORT_ERROR','SCHEMA_INVALID','REQUEST_LIMIT','SOURCE_INVALID','RETRY_FORBIDDEN','BUDGET_INVALID','CLOCK_ROLLBACK']);
+  const allowed = new Set(['HTTP_403','HTTP_429','HTTP_ERROR','TIMEOUT','TRANSPORT_ERROR','SCHEMA_INVALID','REQUEST_LIMIT','SOURCE_INVALID','RETRY_FORBIDDEN','BUDGET_INVALID','CLOCK_ROLLBACK','PLATFORM_STOPPED','CONCURRENT_REQUEST','LEDGER_INVALID']);
   return allowed.has(e?.code) ? e.code : 'SOURCE_ERROR';
 }
 export function safeTelemetry(r) {
@@ -50,6 +50,7 @@ export function safeTelemetry(r) {
     candidate_count: r.candidate_count, errors: [...new Set(r.errors.map(publicError))],
   };
 }
+function validRecordStatuses(marks) {return Array.isArray(marks)&&marks.every(x=>x&&typeof x.id==='string'&&['active','withdrawn','cancelled'].includes(x.status))&&new Set(marks.map(x=>x.id)).size===marks.length;}
 function validatePolicy(p) {
   if (!p || !Number.isSafeInteger(p.perRun) || !Number.isSafeInteger(p.perDay) || p.perRun < 0 || p.perDay < 0) fail('BUDGET_INVALID');
 }
@@ -57,6 +58,7 @@ function validatePolicy(p) {
 export class Budget {
   constructor(ledger, policies, now) {
     if(!ledger || typeof ledger!=='object' || !ledger.days || Array.isArray(ledger.days) || typeof ledger.days!=='object') fail('LEDGER_INVALID');
+    if(ledger.lastRequestAt!==undefined&&!iso(ledger.lastRequestAt)) fail('LEDGER_INVALID');
     this.ledger = ledger; this.policies = policies; this.now = now; this.run = {};
     if (!iso(now)) fail('CLOCK_INVALID');
     const day = new Date(now).toISOString().slice(0,10);
@@ -64,17 +66,38 @@ export class Budget {
     ledger.lastDay = day; ledger.days ??= {}; ledger.days[day] ??= {};
     this.day = day;
   }
-  reserve(source, instant = this.now) {
+  reserve(source, instant = this.now) { return this.reserveMany([source],instant); }
+  // 模組與平台先共同預檢，再一次計額；任何一層不足均不呼叫 transport。
+  reserveMany(sources, instant = this.now) {
     if(!iso(instant)) fail('CLOCK_INVALID');
     const day=new Date(instant).toISOString().slice(0,10);
-    if(this.ledger.lastDay > day) fail('CLOCK_ROLLBACK');
-    this.day=day;this.ledger.lastDay=day;this.ledger.days[day]??={};
-    const p = this.policies[source]; validatePolicy(p);
-    const daily = this.ledger.days[this.day][source] ?? 0;
-    const run = this.run[source] ?? 0;
-    if (!Number.isSafeInteger(daily) || daily < 0) fail('LEDGER_INVALID');
-    if (run >= p.perRun || daily >= p.perDay) fail('REQUEST_LIMIT');
-    this.run[source] = run + 1; this.ledger.days[this.day][source] = daily + 1;
+    if(this.ledger.lastDay > day || this.ledger.lastRequestAt && Date.parse(instant)<Date.parse(this.ledger.lastRequestAt)) fail('CLOCK_ROLLBACK');
+    const bucket=this.ledger.days[day]??{};
+    if(!bucket || typeof bucket!=='object' || Array.isArray(bucket)) fail('LEDGER_INVALID');
+    // 舊版只有模組計數。平台首次扣額時沿用其總和，避免版本切換重發額度。
+    let platformDaily;
+    if(sources.includes('berriz-platform')) {
+      const counts = [bucket['berriz-notices'] ?? 0, bucket['berriz-calendar'] ?? 0];
+      if(counts.some(count => !Number.isSafeInteger(count) || count < 0)) fail('LEDGER_INVALID');
+      const moduleTotal = counts[0] + counts[1];
+      platformDaily = bucket['berriz-platform'] ?? moduleTotal;
+      if(!Number.isSafeInteger(moduleTotal) || !Number.isSafeInteger(platformDaily) || platformDaily < moduleTotal) fail('LEDGER_INVALID');
+    }
+    const dailyCount = source => source === 'berriz-platform' && platformDaily !== undefined
+      ? platformDaily : bucket[source] ?? 0;
+    for(const source of sources) {
+      const p=this.policies[source];validatePolicy(p);
+      const daily=dailyCount(source);const run=this.run[source]??0;
+      if(!Number.isSafeInteger(daily)||daily<0) fail('LEDGER_INVALID');
+      if(run>=p.perRun || daily>=p.perDay) fail('REQUEST_LIMIT');
+    }
+    this.day=day;this.ledger.lastDay=day;this.ledger.lastRequestAt=new Date(instant).toISOString();this.ledger.days[day]??={};
+    // 預存下一份計數，避免共享 bucket 更新順序影響本次額度。
+    const updatedCounts=sources.map(source=>[source,dailyCount(source)+1]);
+    for(const [source,count] of updatedCounts) {
+      this.run[source]=(this.run[source]??0)+1;
+      this.ledger.days[day][source]=count;
+    }
   }
 }
 
@@ -145,7 +168,7 @@ export class Store {
   }
 }
 
-export async function collect({ store, curatedPath, sources, policies = {}, now, slot, transport, publisher, secrets = [], clock = () => now }) {
+export async function collect({ store, curatedPath, sources, policies = {}, platformPolicy, now, slot, transport, publisher, secrets = [], clock = () => now }) {
   if (transport?.offline !== true || publisher?.offline !== true) fail('OFFLINE_ONLY');
   if (!iso(now) || !ids.test(slot)) fail('INPUT_INVALID');
   return store.lock(async () => {
@@ -163,26 +186,33 @@ export async function collect({ store, curatedPath, sources, policies = {}, now,
       await store.finish(publisher); return { recovered: true, snapshot: await store.current() };
     }
     const previous = await store.current();
-    if(previous?.completedSlots?.includes(slot)) return { duplicate: true, snapshot: previous };
+    if(previous?.completedSlots?.includes(slot)) {
+      const original=previous.slotDigests?.[slot]??(previous.slot===slot?previous.curatedDigest:null);
+      if(!original) fail('SLOT_REPLAY_REQUIRES_REVIEW');
+      if(original!==curatedDigest) fail('SLOT_CURATED_CHANGED');
+      return { duplicate: true, snapshot: previous };
+    }
     if(!Array.isArray(sources) || new Set(sources.map(s=>s.id)).size!==sources.length || sources.some(s=>!SOURCE_IDS.has(s.id))) fail('SOURCE_INVALID');
     const ledger = await store.json('BUDGET', { days: {} });
-    const budget = new Budget(ledger,policies,now);
+    const budget = new Budget(ledger,{...policies,'berriz-platform':platformPolicy},now);
+    let platformStopped=Boolean(ledger.platformHalt||ledger.platformPending);let ledgerFatal=false;
+    const persistLedger=async()=>{try{await store.atomic('BUDGET',JSON.stringify(ledger));}catch{ledgerFatal=true;fail('LEDGER_WRITE_FAILED');}};
     const cache = clone(previous?.cache ?? {}); const cursors = clone(previous?.cursors ?? {}); const telemetry = [];
     for(const s of sources) {
       const r = { source_id:s.id, status:'ok', attempted:0,succeeded:0,failed:0,raw_count:0,candidate_count:0,errors:[] };
       if(s.enabled === false) { r.status='disabled'; telemetry.push(safeTelemetry(r)); continue; }
       if(s.configured === false) { r.status='not-configured'; telemetry.push(safeTelemetry(r)); continue; }
-      const additions = []; const requested=new Set(); let stopped=false; let nextCursor = clone(cursors[s.id]);
-      const request = async descriptor => {
+      const additions = []; let recordStatuses=[];let requestInFlight=false;let outstanding=null; const requested=new Set(); let stopped=false; let nextCursor = clone(cursors[s.id]);
+      const executeRequest = async descriptor => {
         if(stopped) fail('REQUEST_LIMIT');
         const requestKey=JSON.stringify(descriptor);
         if(requested.has(requestKey)) { const e=new PipelineError('RETRY_FORBIDDEN'); r.errors.push(e); throw e; }
         requested.add(requestKey);
         // Berriz 預算未明訂即 fail closed；測試數值不是正式限額。
         if(s.id.startsWith('berriz-')) {
-          try { budget.reserve(s.id,clock()); }
+          try { if(platformStopped) fail('PLATFORM_STOPPED'); budget.reserveMany([s.id,'berriz-platform'],clock());ledger.platformPending={source_id:s.id,at:ledger.lastRequestAt}; }
           catch(e) { stopped=true; r.errors.push(e); throw e; }
-          await store.atomic('BUDGET',JSON.stringify(ledger));
+          await persistLedger();
         }
         r.attempted++;
         try {
@@ -190,18 +220,40 @@ export async function collect({ store, curatedPath, sources, policies = {}, now,
           if(response.status === 403) fail('HTTP_403');
           if(response.status === 429) fail('HTTP_429');
           if(!Number.isInteger(response.status) || response.status < 200 || response.status >= 300) fail('HTTP_ERROR');
-          if(!response.body || response.body.error || !Array.isArray(response.body.events) || !response.body.events.every(validEvent)) fail('SCHEMA_INVALID');
+          if(!response.body || response.body.error || !Array.isArray(response.body.events) || !response.body.events.every(validEvent)||!validRecordStatuses(response.body.recordStatuses??[])) fail('SCHEMA_INVALID');
           assertSafe(response.body,secrets);
+          if(s.id.startsWith('berriz-')) {delete ledger.platformPending;await persistLedger();}
           r.succeeded++; r.raw_count += response.body.events.length;
           return clone(response.body);
-        } catch(e) { if(e.code==='HTTP_403'||e.code==='HTTP_429') stopped=true; r.failed++; r.errors.push(e); throw e; }
+        } catch(e) {
+          if(e.code==='LEDGER_WRITE_FAILED') throw e;
+          if(e.code==='HTTP_403'||e.code==='HTTP_429') {
+            stopped=true;
+            if(s.id.startsWith('berriz-')) {
+              platformStopped=true;ledger.platformHalt={code:e.code,at:ledger.lastRequestAt};
+              delete ledger.platformPending;await persistLedger();
+            }
+          }
+          if(s.id.startsWith('berriz-')&&!platformStopped) {delete ledger.platformPending;await persistLedger();}
+          r.failed++; r.errors.push(e); throw e;
+        }
+      };
+      // 避免adapter內並行reserve/write導致舊ledger覆蓋新值；原型不排隊重試。
+      const request=async descriptor=>{
+        if(requestInFlight) { const e=new PipelineError('CONCURRENT_REQUEST');r.errors.push(e);throw e; }
+        requestInFlight=true;try{outstanding=executeRequest(descriptor);return await outstanding;}finally{requestInFlight=false;}
       };
       try {
         const result = await s.read({ request, cursor:clone(cursors[s.id]) });
         if(!result || !Array.isArray(result.events) || !result.events.every(validEvent)) fail('SOURCE_INVALID');
         assertSafe(result,secrets);
+        const marks=result.recordStatuses??[];
+        if(!validRecordStatuses(marks)) fail('SOURCE_INVALID');
+        recordStatuses=marks;
         additions.push(...result.events); nextCursor = result.cursor ?? nextCursor;
-      } catch(e) { if(!r.errors.includes(e)) r.errors.push(e); }
+      } catch(e) { if(e.code==='LEDGER_WRITE_FAILED') throw e; if(!r.errors.includes(e)) r.errors.push(e); }
+      if(requestInFlight) {await outstanding.catch(()=>{});r.errors.push(new PipelineError('SOURCE_INVALID'));}
+      if(ledgerFatal) fail('LEDGER_WRITE_FAILED');
       const limited = r.errors.some(e=>e.code==='REQUEST_LIMIT');
       // adapter 捕捉部分失敗仍可交回有效候選；游標只在全部成功時前進。
       if(r.errors.length) r.status = r.succeeded ? 'degraded' : limited && !r.attempted ? 'skipped-limit' : 'failed';
@@ -212,14 +264,29 @@ export async function collect({ store, curatedPath, sources, policies = {}, now,
       for(const e of additions) {
         const old=Object.hasOwn(cache[s.id],e.id)?cache[s.id][e.id].event:undefined;
         if(old && (old.star!==e.star || old.date!==e.date || ['time','location','platform'].some(k=>old[k]!==e[k]))) fail('IDENTITY_CONFLICT');
-        Object.defineProperty(cache[s.id],e.id,{value:{event:clone(e),source_id:s.id,observed_at:now},enumerable:true,writable:true,configurable:true});
+        const entry=Object.hasOwn(cache[s.id],e.id)?cache[s.id][e.id]:null;
+        const status=entry?.lifecycle??'observed';
+        const history=clone(entry?.history??(entry?[{event:entry.event,status,observed_at:entry.observed_at}]:[]));
+        if(!entry||JSON.stringify(entry.event)!==JSON.stringify(e)) history.push({event:clone(e),status,observed_at:now});
+        Object.defineProperty(cache[s.id],e.id,{value:{event:clone(e),source_id:s.id,observed_at:now,lifecycle:status,history},enumerable:true,writable:true,configurable:true});
+      }
+      // 撤回／取消只記sidecar，不刪歷史、不決定公開展示或TTL。
+      for(const mark of recordStatuses) {
+        if(!Object.hasOwn(cache[s.id],mark.id)) fail('SOURCE_INVALID');
+        const entry=cache[s.id][mark.id];
+        entry.lifecycle??='observed';entry.history??=[{event:clone(entry.event),status:entry.lifecycle,observed_at:entry.observed_at}];
+        if(entry.lifecycle!==mark.status) {
+          entry.lifecycle=mark.status;
+          entry.history.push({event:clone(entry.event),status:mark.status,observed_at:now});
+        }
       }
       if(!r.errors.length && nextCursor!==undefined) cursors[s.id]=clone(nextCursor);
       telemetry.push(safeTelemetry(r));
     }
     const candidates = Object.values(cache).flatMap(x=>Object.values(x));
     const merged=mergeEvents(curated,candidates);
-    const snapshot={ schema_version:1,slot,curatedDigest,completedSlots:[...(previous?.completedSlots??[]),slot],observed_at:now,
+    const slotDigests={...(previous?.slotDigests??{}),...(previous?.slot?{[previous.slot]:previous.curatedDigest}:{}),[slot]:curatedDigest};
+    const snapshot={ schema_version:1,slot,curatedDigest,slotDigests,completedSlots:[...(previous?.completedSlots??[]),slot],observed_at:now,
       ui:{ updatedAt:now,source:'CHASING isolated DATA-02 offline prototype',stars:[...new Set(merged.events.map(e=>e.star))],events:merged.events },
       cursors,cache,provenance:merged.provenance,telemetry };
     await store.prepare(snapshot); await store.finish(publisher);
