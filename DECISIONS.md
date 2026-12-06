@@ -671,3 +671,43 @@ D11 及其他未批准參數凍結，D12 維持。禁止合併 main、部署、�
 - HQ-PM-D83：建立獨立資料工程工作台及持久化交接規則。
 
 Muse SEC-10 不受影響。禁止合併 main、部署、遠端 migration、付費、正式採集變更及聯繫 Berriz；D11 正式契約凍結。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+
+
+## HQ-PM-D84 至 D103（2026-12-05，APPROVED）
+
+- HQ-PM-D84：批准 Codex 專用 Worktree /Users/kamenlai/Desktop/chasing-app-data-sources，原基線 d36d0d1441baf99aa53b544a4b5446e718a5d960；先核對遠端與工作區，基線異常停止。
+- HQ-PM-D85：DATA-01 唯讀歷史採集核查及工程方案設計，證據基線 f72dc5841e92e2eb52d24a33d41355ce95b138f5；不 Coding、不觸發 Actions 或新探測。
+- HQ-PM-D86：有條件接受 DATA-01，保留獨立核查缺口。
+- HQ-PM-D87：維持 D26，設計來源級硬性請求限制；正式限額另審。
+- HQ-PM-D88：批准 DATA-02 隔離 Coding 及離線測試。
+- HQ-PM-D89：獨立告警方案設計，不配置服務。
+- HQ-PM-D90：修訂 Berriz 授權信，不寄送。
+- HQ-PM-D91：設計14日監控驗收，不啟動觀察。
+- HQ-PM-D92：有條件接受 DATA-02，保留 PM 獨立重跑要求。
+- HQ-PM-D93：批准原始14檔按 manifest 固定交付研究分支，歷史基線 d36d0d1441baf99aa53b544a4b5446e718a5d960。
+- HQ-PM-D94：Berriz 平台總額度及403/429聯合停止；正式數值另審。
+- HQ-PM-D95：保留歷史與狀態標記方向，公開展示另審。
+- HQ-PM-D96：批准 C01–C05 隔離補正與離線測試；未批准語義停止。
+- HQ-PM-D97：批准 DATA-03 adapter、Git publisher、回滾與監控方案設計。
+- HQ-PM-D98：有條件接受 R01，保留 C07 及 PM 獨立重跑要求。
+- HQ-PM-D99：批准原始12檔按 manifest 固定交付研究分支，歷史基線 97d68881ceaa7b59cdb868940f3ab773c7b6ddc9。
+- HQ-PM-D100：批准 C07 未知請求結果持續封鎖的隔離補正。
+- HQ-PM-D101：批准七來源 adapter、單一 Git publisher 合成 fixture、本機 bare remote 隔離 Coding 及測試。
+- HQ-PM-D102：同 slot 人工更正須明確批准；保留歷史與撤回／取消標記，公開展示另審。
+- HQ-PM-D103：單一發布者、免費優先；共享 ledger、正式限額、告警及14日 T0 另審。
+
+以上為歷史批准補登，保留當時基線及限制，不重啟已完成任務。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
+
+## HQ-PM-D104 至 D112｜Foundation Sprint 01（2026-12-06，APPROVED）
+
+- HQ-PM-D104：接受 DATA-03 隔離驗收，PM 已獨立實測135/135 PASS；正式接入仍 NO-GO。
+- HQ-PM-D105：批准已核驗最終16檔按固定 manifest 交付 research/data-sources；不得混入後續實作，不接入正式採集。
+- HQ-PM-D106：關閉 C07、C08、C09 隔離缺陷，保留原始 FAIL 與修復證據。
+- HQ-PM-D107：歷史資料匯入、備份及回滾，僅離線實作與測試。
+- HQ-PM-D108：持久化儲存及可信時鐘，僅技術評估。
+- HQ-PM-D109：告警及14日可靠性觀察，僅方案設計，不啟動監控。
+- HQ-PM-D110：解除 Muse 待命，更新部署／回滾文件及預檢計畫；不執行遠端 migration。
+- HQ-PM-D111：修復 R-TEE-03、測試隔離及反序缺失斷言；不修改業務規則，不改寫既有 migration，不刪減斷言或歷史失敗證據。
+- HQ-PM-D112：獨立 QA 核查新交付、重跑及故障注入測試。
+
+工程基線 Muse 2f65b824a62c47aa6f6450710607ced2b4b97d35；Codex 40d0be51fd7bd6c33971a694a2962c0207c0472d。本次決策同步僅 DECISIONS.md；以同步後 HEAD 為交付基線，核對相對工程基線僅決策文件變更。D50 分批策略為 0001–0012、0013–0015；D54 正式 migration 版本批准及遠端套用仍另審。部署文件須統一15檔，未確認遠端寫入語義不得執行 dry-run。Codex 先完成 D105 固定16檔交付，後續新實作推送另批；Muse 新修復推送另批。QA 待候選證據後獨立驗收；保持原有安全限制：禁止修改或合併 main、force push、正式部署、遠端 migration、付費、真實來源請求／正式採集變更、觸發 Actions、寄信及擴大範圍。D11 正式契約凍結，D26 不擴大 Berriz 存取。來源：https://chatgpt.com/space/page_3dd58f353bb481918ddbddee28e85e6c
