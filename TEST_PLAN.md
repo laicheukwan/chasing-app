@@ -286,3 +286,8 @@ DATA-02 最終實作者53/53 PASS；獨立審查者53/53 PASS（8192ms），證�
 ## DATA-02-R01 與 DATA-03 研究交接
 
 DATA-02-R01 測試保留原 53 項，新增 C01–C05 回歸與故障注入。執行 node --require ./scripts/data02/no-network.cjs --test --test-reporter=tap scripts/data02/*.test.mjs。DATA-03 的 D03-01–06 屬設計與待驗證矩陣。
+
+
+## D99 與 DATA-02-R02／DATA-03 驗收
+
+D103 離線驗收矩陣位於 docs/research/2026-12-05/DATA-02-R02-DATA-03-offline.md。測試：node --require ./scripts/data02/no-network.cjs --test --test-reporter=tap scripts/data02/*.test.mjs scripts/data03/*.test.mjs。正式外部驗收 NOT RUN。

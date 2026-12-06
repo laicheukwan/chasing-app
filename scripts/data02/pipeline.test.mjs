@@ -102,7 +102,8 @@ test('T15 failed Berriz requests consume budget; no retry; cross-day resets; sam
 });
 test('T15 crash after reservation does not refund daily budget',async t=>{
  const f=await fixture(t);f.options.sources=[source('berriz-calendar')];f.options.policies={'berriz-calendar':{perRun:1,perDay:1}};
- f.options.transport=offline(async()=>{throw Error('crash simulation');});f.options.store.fault=p=>{if(p==='after-generation')throw Error('write failed');};await assert.rejects(collect(f.options));
+ // 確定的 HTTP 500 結算後注入寫入故障。未知傳輸結果另由 C07 測試。
+ f.options.transport=offline(async()=>({status:500}));f.options.store.fault=p=>{if(p==='after-generation')throw Error('write failed');};await assert.rejects(collect(f.options));
  f.options.store.fault=()=>{};let calls=0;f.options.transport=offline(async()=>{calls++;return {status:200,body:{events:[]}};});
  const s=(await collect(f.options)).snapshot;assert.equal(calls,0);assert.equal(s.telemetry[0].status,'skipped-limit');
 });

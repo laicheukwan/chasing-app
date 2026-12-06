@@ -162,7 +162,8 @@ export class Store {
     const bytes = await readFile(path.join(this.dir,`${pending.digest}.json`),'utf8');
     if(sha(bytes)!==pending.digest) fail('STORE_CORRUPT');
     // publisher 必須以 digest 冪等發布整個 bundle；正式 Git adapter 尚未批准接入。
-    await publisher(pending.digest,JSON.parse(bytes)); await this.fault('after-publish');
+    // 將已確認的本機 generation 傳給發布器核對上一筆 Git 回執，不盲目採用遠端 tip。
+    await publisher(pending.digest,JSON.parse(bytes),await this.current()); await this.fault('after-publish');
     await this.atomic('CURRENT',pending.digest); await this.fault('after-current');
     await unlink(path.join(this.dir,'PENDING'));
   }
@@ -215,26 +216,40 @@ export async function collect({ store, curatedPath, sources, policies = {}, plat
           await persistLedger();
         }
         r.attempted++;
+        let receivedHttpStatus=false;
         try {
           const response = await transport(s.id,descriptor);
-          if(response.status === 403) fail('HTTP_403');
-          if(response.status === 429) fail('HTTP_429');
-          if(!Number.isInteger(response.status) || response.status < 200 || response.status >= 300) fail('HTTP_ERROR');
+          const status=response?.status;
+          // 沒有確定的最終 HTTP 回應時，不可結算或清除平台 pending。
+          if(!Number.isInteger(status)||status<200||status>599) fail('TRANSPORT_ERROR');
+          receivedHttpStatus=true;
+          if(status === 403) fail('HTTP_403');
+          if(status === 429) fail('HTTP_429');
+          if(status >= 300) fail('HTTP_ERROR');
           if(!response.body || response.body.error || !Array.isArray(response.body.events) || !response.body.events.every(validEvent)||!validRecordStatuses(response.body.recordStatuses??[])) fail('SCHEMA_INVALID');
           assertSafe(response.body,secrets);
           if(s.id.startsWith('berriz-')) {delete ledger.platformPending;await persistLedger();}
           r.succeeded++; r.raw_count += response.body.events.length;
           return clone(response.body);
         } catch(e) {
-          if(e.code==='LEDGER_WRITE_FAILED') throw e;
-          if(e.code==='HTTP_403'||e.code==='HTTP_429') {
+          if(e?.code==='LEDGER_WRITE_FAILED') throw e;
+          if(receivedHttpStatus&&(e?.code==='HTTP_403'||e?.code==='HTTP_429')) {
             stopped=true;
             if(s.id.startsWith('berriz-')) {
               platformStopped=true;ledger.platformHalt={code:e.code,at:ledger.lastRequestAt};
               delete ledger.platformPending;await persistLedger();
             }
           }
-          if(s.id.startsWith('berriz-')&&!platformStopped) {delete ledger.platformPending;await persistLedger();}
+          if(s.id.startsWith('berriz-')&&!platformStopped) {
+            const unknown=!receivedHttpStatus||e?.code==='TIMEOUT'||e?.code==='TRANSPORT_ERROR';
+            if(unknown) {
+              platformStopped=true;
+              stopped=true;
+            } else {
+              delete ledger.platformPending;
+              await persistLedger();
+            }
+          }
           r.failed++; r.errors.push(e); throw e;
         }
       };
@@ -251,10 +266,10 @@ export async function collect({ store, curatedPath, sources, policies = {}, plat
         if(!validRecordStatuses(marks)) fail('SOURCE_INVALID');
         recordStatuses=marks;
         additions.push(...result.events); nextCursor = result.cursor ?? nextCursor;
-      } catch(e) { if(e.code==='LEDGER_WRITE_FAILED') throw e; if(!r.errors.includes(e)) r.errors.push(e); }
+      } catch(e) { if(e?.code==='LEDGER_WRITE_FAILED') throw e; if(!r.errors.includes(e)) r.errors.push(e); }
       if(requestInFlight) {await outstanding.catch(()=>{});r.errors.push(new PipelineError('SOURCE_INVALID'));}
       if(ledgerFatal) fail('LEDGER_WRITE_FAILED');
-      const limited = r.errors.some(e=>e.code==='REQUEST_LIMIT');
+      const limited = r.errors.some(e=>e?.code==='REQUEST_LIMIT');
       // adapter 捕捉部分失敗仍可交回有效候選；游標只在全部成功時前進。
       if(r.errors.length) r.status = r.succeeded ? 'degraded' : limited && !r.attempted ? 'skipped-limit' : 'failed';
       else r.status = additions.length ? 'ok' : 'no-new';

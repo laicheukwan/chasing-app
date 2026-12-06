@@ -106,3 +106,8 @@
 ## DATA-02-R01 與 DATA-03 研究交接
 
 D93 原始交付已推送並核對遠端 14 個 blob，提交 97d68881ceaa7b59cdb868940f3ab773c7b6ddc9。R01 補正與 DATA-03 方案留在研究工作區，交 PM 驗收。詳見 docs/research/2026-12-05/DATA-02-R01-scope.md 與 DATA-03-integration-plan.md。
+
+
+## D99 與 DATA-02-R02／DATA-03 驗收
+
+D99 固定交付已推送，遠端提交 40d0be51fd7bd6c33971a694a2962c0207c0472d。DATA-02-R02 C07 與 DATA-03 D03-01–03 的離線原型交 PM 驗收，D03-04–06 僅設計。正式參考固定 6934ec1a4b3333c73459b3842002e2a322d5017a。詳見 docs/research/2026-12-05/DATA-02-R02-DATA-03-offline.md。

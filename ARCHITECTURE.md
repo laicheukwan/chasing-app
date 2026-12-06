@@ -186,3 +186,8 @@ scripts/data02/採不可變完整generation+CURRENT指標、持久化預算ledge
 ## DATA-02-R01 與 DATA-03 研究交接
 
 DATA-03 設計候選與接入依賴見 docs/research/2026-12-05/DATA-03-integration-plan.md。多 runner 發布需由接收端或持唯一寫入憑證的受控 publisher 檢查代次，單靠 Git 父 SHA 無法驗證租約。D11 仍凍結。
+
+
+## D99 與 DATA-02-R02／DATA-03 驗收
+
+DATA-03 隔離 publisher 以 Git 原子提交作為可見發布點，受控端序列化租約輪替與發布。私有歷史仍由本機 generation 保存。正式保護依賴與驗證見 docs/research/2026-12-05/DATA-02-R02-DATA-03-offline.md。

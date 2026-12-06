@@ -162,3 +162,52 @@ test('C01 inconsistent persisted total cannot grant new budget', async t => {
  assert.equal(f.calls.length,0);
  assert.ok(snapshot.telemetry.every(item=>item.errors.includes('LEDGER_INVALID')));
 });
+
+for (const [label, simulate] of [
+ ['timeout', ()=>{throw Object.assign(Error(),{code:'TIMEOUT'});}],
+ ['transport error', ()=>{throw Object.assign(Error(),{code:'TRANSPORT_ERROR'});}],
+ ['unknown exception', ()=>{throw Error();}],
+ ['null rejection', ()=>{throw null;}],
+ ['undefined rejection', ()=>{throw undefined;}],
+ ['missing response', ()=>undefined],
+ ['invalid HTTP status', ()=>({status:0})],
+]) test('C07 '+label+' retains charged pending across modules, runs and UTC day',async t=>{
+ const f=await setup(t);
+ f.options.transport=offline(async id=>{f.calls.push(id);return simulate();});
+ const first=(await collect(f.options)).snapshot;
+ assert.deepEqual(f.calls,['berriz-notices']);
+ assert.deepEqual(first.telemetry[1].errors,['PLATFORM_STOPPED']);
+ for (const [slot,now] of [['slot-b','2026-12-05T13:00:00Z'],['slot-c','2026-12-06T00:00:00Z']]) {
+  f.options={...f.options,slot,now,store:new Store(f.options.store.dir)};
+  const {snapshot}=await collect(f.options);
+  assert.ok(snapshot.telemetry.every(source=>source.errors.includes('PLATFORM_STOPPED')));
+ }
+ const ledger=await f.options.store.json('BUDGET');
+ assert.equal(ledger.platformPending.source_id,'berriz-notices');
+ assert.equal(ledger.days['2026-12-05']['berriz-platform'],1);
+ assert.equal(ledger.days['2026-12-05']['berriz-notices'],1);
+ assert.equal(f.calls.length,1);
+});
+
+test('C07 hard exit after reservation keeps pending after operator clears orphan lock',async t=>{
+ const {spawnSync}=await import('node:child_process');
+ const f=await setup(t);
+ const moduleUrl=new URL('./pipeline.mjs',import.meta.url).href;
+ const child=`import {collect,Store} from ${JSON.stringify(moduleUrl)};
+ const offline=f=>Object.assign(f,{offline:true});
+ await collect({store:new Store(${JSON.stringify(f.options.store.dir)}),
+ curatedPath:${JSON.stringify(f.options.curatedPath)},now:'2026-12-05T12:00:00Z',slot:'slot-a',
+ policies:{'berriz-notices':{perRun:2,perDay:2}},platformPolicy:{perRun:2,perDay:2},
+ sources:[{id:'berriz-notices',read:({request})=>request({kind:'list'})}],
+ transport:offline(async()=>process.kill(process.pid,'SIGKILL')),publisher:offline(async()=>{})});`;
+ const result=spawnSync(process.execPath,['--require','./scripts/data02/no-network.cjs','--input-type=module','-e',child],{timeout:5000});
+ assert.equal(result.signal,'SIGKILL');
+ assert.ok((await f.options.store.json('BUDGET')).platformPending);
+ await rejects(collect(f.options),'STORE_BUSY');
+ // 子程序已退出。此處只在測試暫存區模擬人工處理殘鎖。
+ await rm(path.join(f.options.store.dir,'LOCK'));
+ f.options.slot='slot-b';f.options.now='2026-12-06T00:00:00Z';
+ await collect(f.options);
+ assert.deepEqual(f.calls,[]);
+ assert.ok((await f.options.store.json('BUDGET')).platformPending);
+});
