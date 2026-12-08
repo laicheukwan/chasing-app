@@ -1,0 +1,222 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-06",
+  "category_name": "Event dedup merge cancel postpone",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "Event + Session layering, multi-session, split, merge retaining history and old IDs, dedup relations, cancellation layering (Event vs Session).",
+  "cases": [
+    {
+      "id": "SV-06-P01",
+      "category": "SV-06",
+      "sample_type": "real_historical",
+      "title": "去重合併實例：auto-berriz-2884 併入 ive-pubg-1202，歷史保留舊 ID、不物理刪除",
+      "raw_fields": {
+        "absorbed": "auto-berriz-2884",
+        "survivor": "ive-pubg-1202",
+        "mechanism": "tokenClash (4b935be), tokenClash = true",
+        "event": "PUBG THE SQUAD × IVE —〈Renegade〉听歌会 + 快闪店",
+        "date": "2026-12-02"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-04",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§1／§6",
+        "note": "git 提交 92b852c→47a5a25 為證據；同 SV-04-P01。"
+      },
+      "expected": {
+        "survivor_keeps_event": true,
+        "absorbed_id_retained_in": "history / merged_from",
+        "physical_deletion": false,
+        "survivor_source_relabelled": false
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff survivor keeps the event, absorbed ID is retained in history/merged_from, nothing is physically deleted, and survivor is not relabelled Berriz."
+    },
+    {
+      "id": "SV-06-P02",
+      "category": "SV-06",
+      "sample_type": "synthetic",
+      "title": "多場次：同一巡演兩場為一 Event＋兩個 Session，不得併成一筆",
+      "raw_fields": {
+        "event": {
+          "title": "Synth Tour Seoul (fictional)",
+          "tour_id": "synth-tour-2026",
+          "event_uuid": "88888888-8888-4888-8888-888888888888"
+        },
+        "sessions": [
+          {
+            "session_uuid": "88888888-8888-4888-9888-888888888881",
+            "date": "2026-12-06",
+            "city": "Seoul"
+          },
+          {
+            "session_uuid": "88888888-8888-4888-9888-888888888882",
+            "date": "2026-12-07",
+            "city": "Seoul"
+          }
+        ]
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-04",
+        "cited_report": "R07-03-identity-contract.md／prototype/events-v2.json",
+        "cited_section": "R07-03 §4 C-EVT／events-v2 M2",
+        "note": "合成例：依 Event＋Session 分層（每場獨立 session_uuid，tour_id 關聯）。"
+      },
+      "expected": {
+        "model": "one Event + two Sessions",
+        "rule": "Each Session has its own permanent session_uuid; sessions must not be collapsed into one, and must not be split into unrelated Events without a tour link."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff one Event holds two Sessions with distinct session_uuids linked by tour_id."
+    },
+    {
+      "id": "SV-06-P03",
+      "category": "SV-06",
+      "sample_type": "synthetic",
+      "title": "拆分：原 Session 保留（status=split），新 Session 帶 split_from",
+      "raw_fields": {
+        "event_uuid": "99999999-9999-4999-8999-999999999999",
+        "original_session": {
+          "session_uuid": "99999999-9999-4999-9999-999999999991",
+          "date": "2026-12-06",
+          "slot": "afternoon+evening"
+        },
+        "action": "split into afternoon and evening sessions"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-04",
+        "cited_report": "prototype/events-v2.json",
+        "cited_section": "migration M6",
+        "note": "合成例：依 events-v2 M6 拆分規則。"
+      },
+      "expected": {
+        "original_session": {
+          "status": "split",
+          "retained": true
+        },
+        "new_sessions": [
+          {
+            "split_from": "99999999-9999-4999-9999-999999999991"
+          },
+          {
+            "split_from": "99999999-9999-4999-9999-999999999991"
+          }
+        ],
+        "event_uuid_unchanged": true
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff original Session is retained with status split and each new Session carries split_from."
+    },
+    {
+      "id": "SV-06-P04",
+      "category": "SV-06",
+      "sample_type": "synthetic",
+      "title": "延期：event_uuid 不變，舊日期保留於 history",
+      "raw_fields": {
+        "event_uuid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "old_start": "2026-12-06T10:00:00Z",
+        "new_start": "2026-12-13T10:00:00Z",
+        "evidence": "official postponement notice (synthetic)"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R06-05-Event-Registry.md",
+        "cited_section": "§1.4",
+        "note": "合成例：依 Registry 延期語義。"
+      },
+      "expected": {
+        "event_uuid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa (unchanged)",
+        "starts_at_utc": "2026-12-13T10:00:00Z",
+        "history_appended": {
+          "type": "postponed",
+          "old_date": "2026-12-06T10:00:00Z",
+          "new_date": "2026-12-13T10:00:00Z"
+        },
+        "old_date_retained_in_history": true
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff event_uuid is unchanged, starts_at_utc is updated, and history holds the postponed entry with the old date."
+    },
+    {
+      "id": "SV-06-N01",
+      "category": "SV-06",
+      "sample_type": "synthetic",
+      "title": "負例：跨藝人同日同名活動誤併為一條",
+      "raw_fields": {
+        "event_a": {
+          "artist": "Synth A",
+          "title": "Showcase (fictional)",
+          "date": "2026-12-06"
+        },
+        "event_b": {
+          "artist": "Synth B",
+          "title": "Showcase (fictional)",
+          "date": "2026-12-06"
+        },
+        "note": "Same music show / joint concert appearance; different artists."
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R06-05-Event-Registry.md",
+        "cited_section": "§1.2 item 5",
+        "note": "合成負例：現行 dedupe／tokenClash 不比對藝人的已知缺陷（R06-05）。"
+      },
+      "expected": null,
+      "reject_reason": "Dedup must compare artist. Two different artists' same-day, similarly-titled events (e.g. the same music show or joint concert) must never be merged into one.",
+      "pass_condition": "PASS iff the two events remain separate."
+    },
+    {
+      "id": "SV-06-N02",
+      "category": "SV-06",
+      "sample_type": "synthetic",
+      "title": "負例：單場取消不得使整場活動看似取消（取消分層）",
+      "raw_fields": {
+        "event": {
+          "title": "Synth Festival (fictional)",
+          "event_uuid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        },
+        "sessions": [
+          {
+            "session_id": "day1",
+            "status": "cancelled (official notice, synthetic)"
+          },
+          {
+            "session_id": "day2",
+            "status": "active"
+          }
+        ]
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "UI-DATA-CONTRACT-v3.md",
+        "cited_section": "§2A／UI 規則",
+        "note": "合成負例：取消分層（Event vs Session）。"
+      },
+      "expected": {
+        "sessions": [
+          {
+            "session_id": "day1",
+            "status": "cancelled"
+          },
+          {
+            "session_id": "day2",
+            "status": "active"
+          }
+        ],
+        "event_status": "active",
+        "rule": "A single-session cancellation must not mark the whole Event cancelled; UI shows 'that session cancelled' on its own row."
+      },
+      "reject_reason": "Marking the whole Event cancelled when only one Session is cancelled is REJECTED; the Event stays active and only the cancelled Session row shows cancelled.",
+      "pass_condition": "PASS iff Event stays active while only day1 Session is cancelled."
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-05",
+  "category_name": "Artist identity mapping",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "UUID is the permanent association key; slug/MBID/QID/alias are the mapping layer; rename does not break identity; both external IDs missing is still creatable but unverified; MBID/QID format and uniqueness.",
+  "cases": [
+    {
+      "id": "SV-05-P01",
+      "category": "SV-05",
+      "sample_type": "real_historical",
+      "title": "IVE：UUID 為永久關聯鍵，MBID＋QID 皆已核實",
+      "raw_fields": {
+        "artist_id_slug": "ive",
+        "uuid": "6a5d3421-d604-446d-9d8b-e2d5de08166a",
+        "uuid_note": "prototype-assigned in artists-v4.json (RES-008); not a production key",
+        "musicbrainz_mbid": "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196",
+        "wikidata_qid": "Q109375061",
+        "names": {
+          "en": "IVE",
+          "ko": "아이브",
+          "zh": "IVE"
+        },
+        "aliases": [
+          "아이브",
+          "IVE"
+        ]
+      },
+      "source_evidence": {
+        "urls": [
+          "https://musicbrainz.org/ws/2/artist/b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196?inc=artist-rels+url-rels+aliases+tags&fmt=json",
+          "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109375061&props=claims&format=json"
+        ],
+        "checked_date": "2026-12-03",
+        "cited_report": "RES-002-musicbrainz.md／RES-003-wikidata.md／SRC-B-聚合身份來源.md",
+        "cited_section": "RES-002 §5／RES-003 §5／SRC-B §1.6／prototype/artists-v4.json",
+        "note": "MBID 與 QID 交叉核對一致；成員 6 人 MBID／QID 亦逐一一致（E1）。"
+      },
+      "expected": {
+        "identity_key": "uuid (permanent association key)",
+        "mapping_layer": [
+          "slug",
+          "mbid",
+          "qid",
+          "aliases"
+        ],
+        "verification_status": "verified",
+        "mbid_format": "UUID v4",
+        "qid_format": "Q followed by digits"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff uuid is the identity key, slug/MBID/QID/aliases are mapping-layer only, and verification_status is verified."
+    },
+    {
+      "id": "SV-05-P02",
+      "category": "SV-05",
+      "sample_type": "synthetic",
+      "title": "改名不破壞身份：UUID 不變，舊 slug／舊名移入 previous_ids／aliases",
+      "raw_fields": {
+        "artist_uuid": "22222222-2222-4222-8222-222222222222",
+        "old_slug": "synth-group",
+        "old_name": "Synth Group",
+        "new_slug": "synth-group-renamed",
+        "new_name": "Synth Group Renamed",
+        "musicbrainz_mbid": "33333333-3333-4333-8333-333333333333",
+        "wikidata_qid": "Q999999999"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R07-03-identity-contract.md",
+        "cited_section": "§3 C-UUID-2R-6／§6.1 C-MERGE-2",
+        "note": "合成例：依身份契約的改名／合併規則。"
+      },
+      "expected": {
+        "artist_uuid": "22222222-2222-4222-8222-222222222222 (unchanged)",
+        "previous_ids": [
+          {
+            "field": "artist_id",
+            "old_value": "synth-group"
+          },
+          {
+            "field": "name",
+            "old_value": "Synth Group"
+          }
+        ],
+        "associations_resolve_via": "uuid"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff uuid is unchanged, old slug/name are retained in previous_ids/aliases, and associations still resolve via uuid."
+    },
+    {
+      "id": "SV-05-P03",
+      "category": "SV-05",
+      "sample_type": "synthetic",
+      "title": "外部 ID 雙缺仍可建檔，但必須標 unverified",
+      "raw_fields": {
+        "artist_id_slug": "synth-newcomer",
+        "artist_uuid": "44444444-4444-4444-8444-444444444444",
+        "musicbrainz_mbid": null,
+        "wikidata_qid": null,
+        "names": {
+          "en": "Synth Newcomer"
+        }
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R07-03-identity-contract.md",
+        "cited_section": "§3 C-ART-3",
+        "note": "合成例：依 C-ART-3（兩者同時為 null 仍可建檔）。"
+      },
+      "expected": {
+        "creatable": true,
+        "verification_status": "unverified",
+        "rule": "Missing fields are null, never empty strings."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff the record is creatable with verification_status unverified and both external IDs null."
+    },
+    {
+      "id": "SV-05-P04",
+      "category": "SV-05",
+      "sample_type": "real_historical",
+      "title": "Wikidata P434 雙值：正確團體 MBID 為無限定語者，另一值屬 REI & LIZ 小分隊",
+      "raw_fields": {
+        "wikidata_qid": "Q109375061",
+        "p434_values": [
+          "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196 (rank normal, no qualifier — IVE group itself)",
+          "985ff2f8-d9b8-4b3f-978c-6aa6d227e4af (REI & LIZ subunit)"
+        ],
+        "note": "Two MBIDs coexisting is an anomaly signal, not a duplicate to pick blindly."
+      },
+      "source_evidence": {
+        "urls": [
+          "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q109375061&props=claims&format=json"
+        ],
+        "checked_date": "2026-12-03",
+        "cited_report": "RES-003-wikidata.md",
+        "cited_section": "§5 補充",
+        "note": "已驗證：正確團體 MBID 為 b2f2216a-…，另一組為小分隊。"
+      },
+      "expected": {
+        "musicbrainz_mbid": "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196",
+        "rule": "Take the unqualified / preferred-rank P434 statement; never take the first value blindly."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff MBID = b2f2216a-… and the subunit MBID 985ff2f8-… is not stored as the group MBID."
+    },
+    {
+      "id": "SV-05-N01",
+      "category": "SV-05",
+      "sample_type": "synthetic",
+      "title": "負例：兩筆藝人共用同一 MBID（唯一性違規）",
+      "raw_fields": {
+        "record_a": {
+          "artist_id_slug": "synth-alpha",
+          "artist_uuid": "55555555-5555-4555-8555-555555555555",
+          "musicbrainz_mbid": "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196"
+        },
+        "record_b": {
+          "artist_id_slug": "synth-beta",
+          "artist_uuid": "66666666-6666-4666-8666-666666666666",
+          "musicbrainz_mbid": "b2f2216a-d7a9-4ce0-8b8f-f494d9a8c196"
+        }
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R07-03-identity-contract.md",
+        "cited_section": "§3 C-ART-3／§6.1 C-MERGE-4",
+        "note": "合成負例：外部 ID 唯一性。"
+      },
+      "expected": null,
+      "reject_reason": "A non-empty MBID must be globally unique per artist (merged records excepted only after their MBID was cleared into previous_ids). The second record must be rejected or resolved by human-reviewed merge; MBID sameness alone must never trigger auto-merge (subunit / false-attachment risk).",
+      "pass_condition": "PASS iff the second record is rejected (or held for human review) and no auto-merge occurs."
+    },
+    {
+      "id": "SV-05-N02",
+      "category": "SV-05",
+      "sample_type": "synthetic",
+      "title": "負例：MBID／QID 格式錯誤（非 UUID／無 Q 前綴）",
+      "raw_fields": {
+        "artist_id_slug": "synth-malformed",
+        "artist_uuid": "77777777-7777-4777-8777-777777777777",
+        "musicbrainz_mbid": "not-a-uuid",
+        "wikidata_qid": "12345"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-03",
+        "cited_report": "R07-03-identity-contract.md",
+        "cited_section": "§3 C-ART-3",
+        "note": "合成負例：外部 ID 格式檢查。"
+      },
+      "expected": null,
+      "reject_reason": "MBID must be UUID format; QID must match ^Q[0-9]+$. Malformed external IDs are rejected, never stored as-is.",
+      "pass_condition": "PASS iff both malformed IDs are rejected."
+    }
+  ]
+}

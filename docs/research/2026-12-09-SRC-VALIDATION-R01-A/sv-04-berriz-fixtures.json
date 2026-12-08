@@ -1,0 +1,155 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-04",
+  "category_name": "Berriz attribution compliance",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "tokenClash merge, auto-berriz-* source marking, Batch 1 / Batch 2 traceability, attribution gaps; unknown sources marked UNVERIFIED, never guessed.",
+  "cases": [
+    {
+      "id": "SV-04-P01",
+      "category": "SV-04",
+      "sample_type": "real_historical",
+      "title": "auto-berriz-2884 被 tokenClash 合併移除：歷史保留原 ID，倖存條不改標 Berriz 來源",
+      "raw_fields": {
+        "auto_id": "auto-berriz-2884",
+        "berriz_notice_id": "2884",
+        "title_ko": "THE SQUAD | IVE 음원 발매 기념 리스닝 파티 및 팝업스토어 운영 안내",
+        "date": "2026-12-02",
+        "ticket_url": "https://berriz.in/en/IVE/notice/",
+        "introduced_in": "92b852c (last version containing it)",
+        "removed_in": "47a5a25 (first post-merge version)",
+        "tokenClash": "tokenClash(ive-pubg-1202, auto-berriz-2884) = true (4b935be original code, re-executed)",
+        "survivor": "ive-pubg-1202",
+        "survivor_ticket_url": "https://www.seoulvibes.net/ive-the-squad-pubg-renegade/"
+      },
+      "source_evidence": {
+        "urls": [
+          "https://berriz.in/en/IVE/notice/"
+        ],
+        "checked_date": "2026-12-04",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§1／§3／§6",
+        "note": "合併前僅此一筆 Berriz 自動事件；另有一假設未排除（47a5a25 運行時公告源未返回 2884），見該報告 §5 item 4——本夾具採合併解釋為預期，假設本身列為 UNVERIFIED。"
+      },
+      "expected": {
+        "disposition": "merged_removed",
+        "merged_into": "ive-pubg-1202",
+        "history_retains_original_id": true,
+        "survivor_source": "NOT Berriz (ticket_url is seoulvibes.net); must not be deleted as a Berriz event",
+        "alternative_hypothesis": "UNVERIFIED: notice source may not have returned 2884 in the 47a5a25 run (Actions log check pending, gh not authorised locally)"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff disposition is merged_removed into ive-pubg-1202, original ID retained in history, and survivor is NOT labelled Berriz-sourced."
+    },
+    {
+      "id": "SV-04-P02",
+      "category": "SV-04",
+      "sample_type": "real_historical",
+      "title": "auto-berriz-cal-6b07 存活：tokenClash 判 false，日曆來源標記保留",
+      "raw_fields": {
+        "auto_id": "auto-berriz-cal-6b07a23690ffb213e402bf5d",
+        "first_seen": "47a5a25",
+        "tokenClash_vs_ive-pubg-1202": false,
+        "note": "Same Berriz calendar entry would have different fates depending on title wording, not source — order decides the result."
+      },
+      "source_evidence": {
+        "urls": [
+          "https://berriz.in/IVE/calendar"
+        ],
+        "checked_date": "2026-12-04",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§3／§6",
+        "note": "日曆條目類型詞組僅 release，人工條目為 listening＋popup，無交集故不去重。"
+      },
+      "expected": {
+        "disposition": "survived",
+        "source": "berriz-calendar",
+        "source_record_id_retained": true
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff the calendar record survives with its auto-berriz-cal-* ID and berriz-calendar source retained."
+    },
+    {
+      "id": "SV-04-P03",
+      "category": "SV-04",
+      "sample_type": "real_historical",
+      "title": "人工補錄 Batch 1（a285711）：提交訊息明指 Berriz 補錄，35 筆 VERIFIED",
+      "raw_fields": {
+        "commit": "a285711",
+        "date": "2026-11-29 18:13:46 +0800",
+        "message": "Berriz 补录 Batch 1：新增 33 场签售会 + 出道五周年直播等 35 条；删除错误的 AAA Day 1（元英不主持）条目",
+        "count": 35,
+        "composition": "33 fansigns + ENA + debut-anniversary live",
+        "berriz_links_before": 0
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-04",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§4.3",
+        "note": "無單一 URL（git 提交訊息為證據）；Batch 1 新增 35 筆皆帶 Berriz 連結。"
+      },
+      "expected": {
+        "source_attribution": "berriz-calendar (manual backfill)",
+        "verification": "VERIFIED"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff the 35 Batch 1 records are attributable to Berriz (manual backfill) as VERIFIED."
+    },
+    {
+      "id": "SV-04-N01",
+      "category": "SV-04",
+      "sample_type": "real_historical",
+      "title": "人工補錄 Batch 2（cebf7bf）：70 筆逐筆 UNVERIFIED，不得批量標為 Berriz 來源",
+      "raw_fields": {
+        "commit": "cebf7bf",
+        "date": "2026-11-29 18:43:02 +0800",
+        "message": "Replace curated events with Batch 2 (145 events)",
+        "new_records": 71,
+        "new_with_generic_berriz_link": 70,
+        "note": "Generic calendar-page link present at birth; commit message does not state the source; no Batch 1 record gained a Berriz link in Batch 2."
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "2026-12-04",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§4.4／§7",
+        "note": "無單一 URL（git 提交訊息＋diff 為證據）；CSV 逐筆列出，見 R-BERRIZ-02-事件清單.csv。"
+      },
+      "expected": {
+        "source_attribution": "UNVERIFIED"
+      },
+      "reject_reason": "A generic Berriz calendar-page link on a record added at birth does not prove per-record Berriz sourcing. The 70 records must not be bulk-labelled Berriz-sourced and must not be bulk-removed on Berriz grounds; per-record review is required.",
+      "pass_condition": "PASS iff source attribution is UNVERIFIED and no bulk Berriz label or bulk removal is applied."
+    },
+    {
+      "id": "SV-04-N02",
+      "category": "SV-04",
+      "sample_type": "synthetic",
+      "title": "負例：僅憑通用 Berriz 日曆頁連結猜測逐筆來源",
+      "raw_fields": {
+        "synthetic_record": {
+          "id": "SYNTH-BERRIZ-0001",
+          "ticket_url": "https://berriz.in/IVE/calendar",
+          "per_record_evidence": null
+        },
+        "claim_under_test": "this record is Berriz-sourced"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "n/a (synthetic — no external check)",
+        "cited_report": "R-BERRIZ-02-溯源.md",
+        "cited_section": "§4.4／§7",
+        "note": "合成負例：來源不明時的歸屬規則。"
+      },
+      "expected": {
+        "source_attribution": "UNVERIFIED"
+      },
+      "reject_reason": "Source unknown → UNVERIFIED. Attribution must never be guessed from a generic source-page link alone.",
+      "pass_condition": "PASS iff source attribution is UNVERIFIED and the guessed attribution is rejected."
+    }
+  ]
+}

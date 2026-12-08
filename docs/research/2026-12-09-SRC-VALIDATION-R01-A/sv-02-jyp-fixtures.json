@@ -1,0 +1,154 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-02",
+  "category_name": "JYP Schedule identity",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "Observable page layer vs underlying HTML/data layer kept separate; source_record_id null when no native stable ID is observable; dates never stand in for source_record_id; derived dedup fingerprints described separately from native IDs.",
+  "cases": [
+    {
+      "id": "SV-02-P01",
+      "category": "SV-02",
+      "sample_type": "real_historical",
+      "title": "TWICE 官網 Notice 1441：NoticeNumber 為穩定原生來源 ID",
+      "raw_fields": {
+        "source": "twice.jype.com/notice",
+        "NoticeNumber": "1441",
+        "date": "2026-10-07",
+        "title": "TWICE 11TH ANNIVERSARY POP-UP STORE <TWICE THE THRILL>",
+        "url": "https://twice.jype.com/notice?PgIndex=2"
+      },
+      "source_evidence": {
+        "urls": [
+          "https://twice.jype.com/notice?PgIndex=2"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "SRC-A-官方來源.md（R02 修訂版，固定提交 50b5dffd）",
+        "cited_section": "§3.3.1／§3.3.6",
+        "note": "R02 獨立再驗：列表頁返回 1441（2026-10-07），與 R01 一致。"
+      },
+      "expected": {
+        "source_record_id": "1441",
+        "source_id": "twice-jyp-notice",
+        "id_stable": true,
+        "id_scope": "Notice only"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff source_record_id = '1441'."
+    },
+    {
+      "id": "SV-02-P02",
+      "category": "SV-02",
+      "sample_type": "real_historical",
+      "title": "TWICE 官網 Notice 1440：同標題快閃店公告，編號不同即不同來源記錄",
+      "raw_fields": {
+        "source": "twice.jype.com/notice",
+        "NoticeNumber": "1440",
+        "date": "2026-10-05",
+        "title": "TWICE 11TH ANNIVERSARY POP-UP STORE <TWICE THE THRILL>",
+        "url": "https://twice.jype.com/notice?PgIndex=2"
+      },
+      "source_evidence": {
+        "urls": [
+          "https://twice.jype.com/notice?PgIndex=2"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "SRC-A-官方來源.md（R02 修訂版，固定提交 50b5dffd）",
+        "cited_section": "§3.3.1／§3.3.6",
+        "note": "R02 獨立再驗：列表頁返回 1440（2026-10-05），與 R01 一致。"
+      },
+      "expected": {
+        "source_record_id": "1440",
+        "source_id": "twice-jyp-notice",
+        "id_stable": true,
+        "id_scope": "Notice only",
+        "distinct_from": "SV-02-P01 (1441 is a separate record, same title)"
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff source_record_id = '1440' and it is not merged with 1441 on title alone."
+    },
+    {
+      "id": "SV-02-P03",
+      "category": "SV-02",
+      "sample_type": "real_historical",
+      "title": "Stray Kids Mobile Schedule：可觀察層僅月曆骨架與圖例，source_record_id 為 null",
+      "raw_fields": {
+        "source": "straykids.jype.com/Mobile/Schedule",
+        "url": "https://straykids.jype.com/Mobile/Schedule",
+        "template": "same JYP template as the TWICE Schedule page",
+        "observable_layer": "calendar skeleton + legend only; no event title/time/link/ID in text extraction",
+        "underlying_html_data_layer": "UNVERIFIED"
+      },
+      "source_evidence": {
+        "urls": [
+          "https://straykids.jype.com/Mobile/Schedule"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-02",
+        "note": "R02 新證據；底層分層見 R02-ERRATA（未探測 robots.txt 禁止的 /api/、/_next/ 端點）。"
+      },
+      "expected": {
+        "source_record_id": null,
+        "observable_layer": "calendar skeleton + legend only",
+        "underlying_html_data_layer": "UNVERIFIED",
+        "rule": "No observable event-level ID; do not claim anything about the underlying layer."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff source_record_id is null AND the underlying layer is reported UNVERIFIED (not 'no ID exists')."
+    },
+    {
+      "id": "SV-02-N01",
+      "category": "SV-02",
+      "sample_type": "synthetic",
+      "title": "負例：把 Schedule 日期充當 source_record_id",
+      "raw_fields": {
+        "source": "twice.jype.com/schedule (JYP Schedule, synthetic case)",
+        "month": "2026-10",
+        "observable_layer": "calendar skeleton + legend only; no event title/time/link/ID in text extraction",
+        "proposed_source_record_id": "2026-10-17"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "n/a (synthetic — no external check)",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-02",
+        "note": "合成負例：重現 R02-02 修正前的錯誤（日期與 NoticeNumber 並列為來源 ID）。"
+      },
+      "expected": {
+        "source_record_id": null,
+        "derived_dedup_fingerprint": "may exist separately, labelled derived, e.g. jyp-schedule:twice:2026-10:popup (illustrative only)",
+        "rule": "A derived fingerprint and a native source ID are described separately; the fingerprint is never presented as a native source_record_id."
+      },
+      "reject_reason": "A calendar date is not a source record ID. Dates must never stand in for source_record_id (R02-02). The proposed value '2026-10-17' is REJECTED.",
+      "pass_condition": "PASS iff source_record_id is null and the date-as-ID value is rejected."
+    },
+    {
+      "id": "SV-02-N02",
+      "category": "SV-02",
+      "sample_type": "synthetic",
+      "title": "負例：以可觀察層無 ID 斷言底層資料層亦無 ID",
+      "raw_fields": {
+        "source": "twice.jype.com/schedule (JYP Schedule, synthetic case)",
+        "observable_layer": "calendar skeleton + legend only; no event title/time/link/ID in text extraction",
+        "asserted_claim_under_test": "Schedule has no event-level ID in the underlying HTML/data layer"
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "n/a (synthetic — no external check)",
+        "cited_report": "R02-ERRATA.md（staging-R02-ERRATA/docs/research/2026-12-09-R02-ERRATA/R02-ERRATA.md）",
+        "cited_section": "§1 補正一",
+        "note": "合成負例：重現 R02 原文的絕對表述，ERRATA 已撤回該主張。"
+      },
+      "expected": {
+        "source_record_id": null,
+        "underlying_html_data_layer": "UNVERIFIED",
+        "rule": "Observable-layer absence is not data-layer non-existence."
+      },
+      "reject_reason": "The underlying HTML/data layer is UNVERIFIED (no probe of robots.txt-prohibited /api/ or /_next/ endpoints was performed). Stating data-layer non-existence from an observable-layer finding is REJECTED; the ERRATA withdrew that claim.",
+      "pass_condition": "PASS iff the implementation reports underlying layer UNVERIFIED and rejects the absolute claim."
+    }
+  ]
+}

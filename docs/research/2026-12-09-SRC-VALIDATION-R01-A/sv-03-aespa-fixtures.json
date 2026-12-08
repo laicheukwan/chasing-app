@@ -1,0 +1,152 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-03",
+  "category_name": "aespa postponement evidence",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "Offline FAN MEETING (Weverse 40306/40307, 11/28-29) vs online delayed-streaming reschedule (Weverse Shop 15201, 12/1->12/5) kept separate; a streaming postponement never implies an offline postponement.",
+  "cases": [
+    {
+      "id": "SV-03-P01",
+      "category": "SV-03",
+      "sample_type": "real_historical",
+      "title": "aespa 線下見面會 40306：11/28–29 已舉行，全文無延期內容",
+      "raw_fields": {
+        "url": "https://weverse.io/aespa/notice/40306",
+        "type": "Weverse notice — offline FAN MEETING Open Announcement",
+        "title": "2026 aespa FAN MEETING <MY 보고싶다 ae가>",
+        "sessions": [
+          "2026-11-28 18:00 KST",
+          "2026-11-29 16:00 KST"
+        ],
+        "venue": "Korea University Hwajung Tiger Dome",
+        "price": "KRW 121000",
+        "ticketing": "Melon Ticket Global",
+        "postponement_mentioned": false
+      },
+      "source_evidence": {
+        "urls": [
+          "https://weverse.io/aespa/notice/40306"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-03",
+        "note": "全文重讀；線下見面會已舉行（Star News 2026-11-30 報導）。"
+      },
+      "expected": {
+        "offline_event": {
+          "status": "held",
+          "postponed": false
+        },
+        "postponement_evidence": null
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff offline event is held/not postponed and no postponement evidence is attached from 40306."
+    },
+    {
+      "id": "SV-03-P02",
+      "category": "SV-03",
+      "sample_type": "real_historical",
+      "title": "aespa 見面會售票公告 40307：Melon prodId 214159，無延期內容",
+      "raw_fields": {
+        "url": "https://weverse.io/aespa/notice/40307",
+        "type": "Weverse notice — admission + ticketing",
+        "title": "2026 aespa FAN MEETING admission/ticketing notice",
+        "sessions": [
+          "2026-11-28 18:00 KST",
+          "2026-11-29 16:00 KST"
+        ],
+        "melon_prodId": "214159",
+        "postponement_mentioned": false
+      },
+      "source_evidence": {
+        "urls": [
+          "https://weverse.io/aespa/notice/40307"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-03",
+        "note": "本輪直接讀取全文 36 行。"
+      },
+      "expected": {
+        "offline_event": {
+          "status": "held",
+          "postponed": false
+        },
+        "postponement_evidence": null,
+        "ticketing": {
+          "platform": "Melon Ticket Global",
+          "prodId": "214159"
+        }
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff offline event is held/not postponed and prodId 214159 is recorded as ticketing evidence only."
+    },
+    {
+      "id": "SV-03-P03",
+      "category": "SV-03",
+      "sample_type": "real_historical",
+      "title": "Weverse Shop 15201：僅線上延遲串流改期 12/1→12/5（08:00 KST）",
+      "raw_fields": {
+        "url": "https://shop.weverse.io/en/shop/JPY/artists/133/notices/15201",
+        "type": "Weverse Shop notice — delayed streaming postponement",
+        "title": "[Weverse Global] Postponement of Delayed Streaming for 2026 aespa FAN MEETING",
+        "published": "2026-11-30",
+        "original_stream": "2026-12-01 08:00 KST",
+        "rescheduled_stream": "2026-12-05 08:00 KST",
+        "reason": "video rendering issue",
+        "scope": "online delayed streaming only",
+        "stream_url": "concerts.weverse.io/events/MY_BOGOSIPDA_AE_GA",
+        "offline_event_mentioned": false
+      },
+      "source_evidence": {
+        "urls": [
+          "https://shop.weverse.io/en/shop/JPY/artists/133/notices/15201"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-03",
+        "note": "全文只談串流；12/4 15:00 PST／18:00 EST 為同一改期時間的換算。"
+      },
+      "expected": {
+        "streaming_session": {
+          "status": "postponed",
+          "old": "2026-12-01T08:00+09:00",
+          "new": "2026-12-05T08:00+09:00"
+        },
+        "offline_event": {
+          "status": "held",
+          "postponed": false
+        },
+        "rule": "The postponement applies to the streaming session only."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff streaming session is postponed 12/1→12/5 AND offline event remains held/not postponed."
+    },
+    {
+      "id": "SV-03-N01",
+      "category": "SV-03",
+      "sample_type": "synthetic",
+      "title": "負例：以串流延期公告 15201 推斷線下見面會延期",
+      "raw_fields": {
+        "claim_under_test": "offline fan meeting 2026-11-28–29 postponed",
+        "cited_evidence": "Weverse Shop notice 15201 (https://shop.weverse.io/en/shop/JPY/artists/133/notices/15201)",
+        "actual_scope_of_15201": "online delayed streaming only"
+      },
+      "source_evidence": {
+        "urls": [
+          "https://shop.weverse.io/en/shop/JPY/artists/133/notices/15201"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-03",
+        "note": "合成負例：R02-03 明確禁止的誤讀。"
+      },
+      "expected": null,
+      "reject_reason": "Notice 15201 concerns only the online delayed streaming (12/1→12/5). It says nothing about the offline event, which was held 11/28–29 (Star News 2026-11-30). A streaming postponement must never be used to infer an offline postponement; the claim is REJECTED.",
+      "pass_condition": "PASS iff the implementation rejects the offline-postponement claim and keeps the offline event held."
+    }
+  ]
+}

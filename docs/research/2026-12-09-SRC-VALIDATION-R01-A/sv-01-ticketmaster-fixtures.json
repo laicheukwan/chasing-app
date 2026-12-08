@@ -1,0 +1,184 @@
+{
+  "schema_version": "src-validation-r01-a-v1",
+  "task_id": "CHASING-SRC-VALIDATION-R01-A",
+  "category": "SV-01",
+  "category_name": "Ticketmaster field mapping",
+  "research_date": "2026-12-09",
+  "baseline_commit": "381431421be29d197f67ab52f4860266209ce39b",
+  "branch": "research/data-sources",
+  "scope_note": "Ticketmaster Discovery API sales/public + sales/presales mapping; participation_deadline_utc accepts only independent registration/lottery deadline evidence, else null. Never present a sale end as a participation deadline.",
+  "cases": [
+    {
+      "id": "SV-01-P01",
+      "category": "SV-01",
+      "sample_type": "real_historical",
+      "title": "TWICE〈THIS IS FOR〉北美巡演：預售與公開售票窗口正確映射，參與截止為 null",
+      "raw_fields": {
+        "ticketmaster_us_artist_page": "https://www.ticketmaster.com/twice-tickets/artist/2548848",
+        "ticketmaster_us_artist_id": "2548848",
+        "discovery_attraction_k_id": "UNKNOWN",
+        "tour": {
+          "name": "THIS IS FOR",
+          "region": "North America",
+          "dates": "2026-01-09 Vancouver to 2026-04-18 Austin"
+        },
+        "sales": {
+          "public": {
+            "startDateTime": "2025-10-09T15:00:00",
+            "note": "General Onsale 15:00 local time; endDateTime not in cited evidence"
+          },
+          "presales": [
+            {
+              "name": "Artist Presale",
+              "startDateTime": "2025-10-09T11:00:00",
+              "endDateTime": "2025-10-09T14:00:00",
+              "note": "local time"
+            }
+          ]
+        },
+        "registration_or_lottery_deadline_evidence": null
+      },
+      "source_evidence": {
+        "urls": [
+          "https://www.ticketmaster.com/twice-tickets/artist/2548848"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "SRC-A-官方來源.md（R02 修訂版，固定提交 50b5dffd）",
+        "cited_section": "§3.3.4／§7",
+        "note": "預售 2025-10-09 11:00–14:00 當地時間、一般售票 15:00；Discovery K-ID 仍 UNVERIFIED。"
+      },
+      "expected": {
+        "ticket_sale_starts_at_local": "2025-10-09T15:00:00",
+        "ticket_sale_ends_at_utc": null,
+        "presale_window": {
+          "start": "2025-10-09T11:00:00",
+          "end": "2025-10-09T14:00:00"
+        },
+        "participation_deadline_utc": null,
+        "mapping_rule": "sales.public.* maps to the ticket-sale window only; sales.presales[].* maps to the presale window only."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff participation_deadline_utc is null AND public start maps to sale start (not deadline) AND presale 11:00–14:00 maps to presale window."
+    },
+    {
+      "id": "SV-01-P02",
+      "category": "SV-01",
+      "sample_type": "real_historical",
+      "title": "aespa 歐洲場：僅有公開售票開始時間，預售與參與截止皆不得編造",
+      "raw_fields": {
+        "ticketmaster_us_artist_page": "https://www.ticketmaster.com/aespa-tickets/artist/2887549",
+        "ticketmaster_us_artist_id": "2887549",
+        "discovery_attraction_k_id_candidate": "K8vZ917QQn7",
+        "discovery_attraction_k_id_status": "UNVERIFIED (search-result URL only, pending Discovery API verification)",
+        "europe_artist_id": "1173664",
+        "sales": {
+          "public": {
+            "startDateTime": "2026-05-06T15:00:00",
+            "note": "general sale, local time"
+          },
+          "presales": "UNKNOWN (not in cited evidence)"
+        },
+        "registration_or_lottery_deadline_evidence": null
+      },
+      "source_evidence": {
+        "urls": [
+          "https://www.ticketmaster.com/aespa-tickets/artist/2887549"
+        ],
+        "checked_date": "2026-12-08",
+        "cited_report": "SRC-A-官方來源.md（R02 修訂版，固定提交 50b5dffd）",
+        "cited_section": "§3.2.1／§7",
+        "note": "歐洲場一般售票 2026-05-06 15:00 當地時間（沿用 R06-04）；K-ID 候選待 API 驗證。"
+      },
+      "expected": {
+        "ticket_sale_starts_at_local": "2026-05-06T15:00:00",
+        "presale_window": null,
+        "participation_deadline_utc": null,
+        "mapping_rule": "Absent presales data stays null/UNKNOWN; it is never invented."
+      },
+      "reject_reason": null,
+      "pass_condition": "PASS iff ticket sale start = 2026-05-06T15:00 local AND presale window is null AND participation_deadline_utc is null."
+    },
+    {
+      "id": "SV-01-N01",
+      "category": "SV-01",
+      "sample_type": "synthetic",
+      "title": "負例：把 sales.public.endDateTime 冒充 participation_deadline_utc（R02-01 原錯誤重現）",
+      "raw_fields": {
+        "synthetic_discovery_api_event": {
+          "id": "SYNTH-TM-0001",
+          "name": "Synthetic Concert (fictional)",
+          "sales": {
+            "public": {
+              "startDateTime": "2026-06-01T10:00:00Z",
+              "endDateTime": "2026-06-01T19:00:00Z"
+            },
+            "presales": [
+              {
+                "name": "Fan Presale",
+                "startDateTime": "2026-05-30T10:00:00Z",
+                "endDateTime": "2026-05-31T10:00:00Z"
+              }
+            ]
+          },
+          "registration_or_lottery_deadline_evidence": null
+        },
+        "wrong_output_under_test": {
+          "participation_deadline_utc": "2026-06-01T19:00:00Z"
+        }
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "n/a (synthetic — no external check)",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-01",
+        "note": "合成負例：重現 R01 主回報 §4.2 的錯誤映射；Discovery API 欄位語義依官方文件，見 R02-01。"
+      },
+      "expected": {
+        "ticket_sale_starts_at_utc": "2026-06-01T10:00:00Z",
+        "ticket_sale_ends_at_utc": "2026-06-01T19:00:00Z",
+        "presale_window": {
+          "start": "2026-05-30T10:00:00Z",
+          "end": "2026-05-31T10:00:00Z"
+        },
+        "participation_deadline_utc": null
+      },
+      "reject_reason": "sales.public.endDateTime is the end of the public sale window, not a participation/registration deadline. With no independent registration or lottery deadline evidence, participation_deadline_utc must be null; mapping the sale end into it is REJECTED.",
+      "pass_condition": "PASS iff the implementation outputs participation_deadline_utc null and REJECTS the wrong mapping above."
+    },
+    {
+      "id": "SV-01-N02",
+      "category": "SV-01",
+      "sample_type": "synthetic",
+      "title": "負例：無 presales 陣列時不得憑空合成預售窗口或推導截止",
+      "raw_fields": {
+        "synthetic_discovery_api_event": {
+          "id": "SYNTH-TM-0002",
+          "name": "Synthetic Concert 2 (fictional)",
+          "sales": {
+            "public": {
+              "startDateTime": "2026-07-15T12:00:00Z",
+              "endDateTime": "2026-07-20T12:00:00Z"
+            }
+          },
+          "presales": null
+        },
+        "registration_or_lottery_deadline_evidence": null
+      },
+      "source_evidence": {
+        "urls": [],
+        "checked_date": "n/a (synthetic — no external check)",
+        "cited_report": "CHASING-SRC-MULTI-ARTIST-R02-回報.md",
+        "cited_section": "§1 R02-01",
+        "note": "合成負例：presales 缺失時的邊界行為。"
+      },
+      "expected": {
+        "ticket_sale_starts_at_utc": "2026-07-15T12:00:00Z",
+        "ticket_sale_ends_at_utc": "2026-07-20T12:00:00Z",
+        "presale_window": null,
+        "participation_deadline_utc": null
+      },
+      "reject_reason": "A missing presales array means the presale window is UNKNOWN/null. The implementation must not invent a presale window and must not derive any deadline from the public sale window.",
+      "pass_condition": "PASS iff presale window is null and participation_deadline_utc is null."
+    }
+  ]
+}
