@@ -2230,10 +2230,12 @@ function claimFreebie(id){
   const f = (ChasingDatabase.freebies||[]).find(x=>x.id===id);
   if(!f){ toast('帖子不存在'); return; }
   if(f.claim && f.claim.status !== 'used'){ toast(`你已经领过这张：${f.claim.code}`); switchUgcTab('claim'); return; }
+  const prevClaim = f.claim, prevJoiners = f.joiners;
   const code = genClaimCode();
   f.claim = { code: 'KR-' + code, status:'pending', at:new Date().toISOString() };
   f.joiners = (f.joiners||0) + 1;
-  saveDatabase(); renderFreebies(); renderClaims();
+  if(!saveDatabase()){ f.claim = prevClaim; f.joiners = prevJoiners; return false; }
+  renderFreebies(); renderClaims();
   switchPage('ugc'); switchUgcTab('claim');
   toast(`领取码已生成：${f.claim.code} · 现场出示即可`);
 }
@@ -2268,9 +2270,10 @@ function submitContactForm(e){
     msg, reply:'', createdAt:new Date().toISOString()
   };
   ChasingDatabase.threads = ChasingDatabase.threads || [];
+  const prevReq = t.post.requests;
   ChasingDatabase.threads.unshift(thread);
   t.post.requests = (t.post.requests||0) + 1;
-  saveDatabase();
+  if(!saveDatabase()){ ChasingDatabase.threads.shift(); t.post.requests = prevReq; return false; }
   closeModal('contactModal');
   renderThreads(); renderClaims();
   toast(`已向「${t.post.author}」发送申请，对方同意后才会交换联系方式`);
@@ -2327,15 +2330,24 @@ function decideThread(id, ok){
   const t = (ChasingDatabase.threads||[]).find(x=>x.id===id);
   if(!t) return;
   if(ok){
+    const prevStatus = t.status, prevReply = t.reply;
     t.status = 'accepted';
     t.reply = `好呀，那我们按你说的来！我在${t.postKind==='goods'?'现场':'场馆附近'}等你，见面再确认细节。`;
+    if(!saveDatabase()){ t.status = prevStatus; t.reply = prevReply; return false; }
     toast('对方已同意，可在现场面交');
+    renderThreads(); openThread(id);
+    return true;
   } else {
+    const prevThreads = ChasingDatabase.threads.slice();
     ChasingDatabase.threads = ChasingDatabase.threads.filter(x=>x.id!==id);
+    if(!saveDatabase()){ ChasingDatabase.threads = prevThreads; return false; }
     toast('已撤回该申请');
     closeModal('threadModal');
+    renderThreads();
+    return true;
   }
-  saveDatabase(); renderThreads(); openThread(id);
+  if(!saveDatabase()){ return false; }
+  renderThreads(); openThread(id);
 }
 
 function openContactInfo(id){
@@ -2508,11 +2520,11 @@ function submitPostForm(e){
 }
 
 function handleAdminReview(approved){
-  closeModal('adminReviewModal');
   const item = state.pendingUGCItem;
   if(!item) return;
 
   if(!approved){
+    closeModal('adminReviewModal');
     toast('已驳回该条内容');
     state.pendingUGCItem = null;
     return;
@@ -2523,21 +2535,33 @@ function handleAdminReview(approved){
     item.approved = true;
     ChasingDatabase.freebies = ChasingDatabase.freebies || [];
     ChasingDatabase.freebies.unshift(item);
-    saveDatabase(); renderFreebies();
+    if(!saveDatabase()){ ChasingDatabase.freebies.shift(); item.approved = false; return false; }
+    closeModal('adminReviewModal');
+    renderFreebies();
     switchPage('ugc'); switchUgcTab('free');
     toast('无料帖已通过，已发布到「无料交换」');
   } else if(item.kind === 'goods'){
     ChasingDatabase.goods = ChasingDatabase.goods || [];
     ChasingDatabase.goods.unshift(item);
-    saveDatabase(); renderGoods();
+    if(!saveDatabase()){ ChasingDatabase.goods.shift(); item.approved = false; return false; }
+    closeModal('adminReviewModal');
+    renderGoods();
     switchPage('ugc'); switchUgcTab('goods');
     toast('周边帖已通过，已发布到「周边转出 / 收买」');
   } else {
+    const prevVenue = item.venue, prevX = item.x, prevY = item.y, prevVerified = item.verified, prevFresh = freshUgcId;
     const spot = guessVenueSpot(item.venue);
     item.venue = spot.venue; item.x = spot.x; item.y = spot.y; item.verified = spot.verified;
     ChasingDatabase.ugc.unshift(item);
     freshUgcId = item.id;
-    saveDatabase(); renderUGC();
+    if(!saveDatabase()){
+      ChasingDatabase.ugc.shift(); item.approved = false;
+      item.venue = prevVenue; item.x = prevX; item.y = prevY; item.verified = prevVerified;
+      freshUgcId = prevFresh;
+      return false;
+    }
+    closeModal('adminReviewModal');
+    renderUGC();
     switchPage('ugc'); switchUgcTab('info');
     toast(spot.verified ? `情报已通过 · 已上图 ${item.venue}` : `情报已通过（場館待核實，暫不上圖）`);
     setTimeout(()=>{ const card = findByDataId('.ugc-item', item.id); if(card) card.classList.remove('fresh'); }, 4000);
@@ -2585,7 +2609,11 @@ function submitReviewForm(e){
   });
 
   // 更新对方信用分（加权平均）
+  const usersMap = ChasingDatabase.users || (ChasingDatabase.users = {});
+  const hadToUser = Object.prototype.hasOwnProperty.call(usersMap, t.to);
+  const hadMeUser = Object.prototype.hasOwnProperty.call(usersMap, '我吧');
   const u = getUser(t.to);
+  const prevCredit = u.credit, prevIsNew = u.isNew;
   const prevDeals = u.deals || 0;
   const prevTotal = (u.credit || 0) * prevDeals;
   u.deals = prevDeals + 1;
@@ -2594,17 +2622,29 @@ function submitReviewForm(e){
 
   // 更新我自己
   const me = getUser('我吧');
+  const prevMeDeals = me.deals, prevMeCredit = me.credit;
   me.deals = (me.deals || 0) + 1;
   me.credit = Math.round((((me.credit||4.5)*(me.deals-1) + 5) / me.deals) * 10) / 10;
 
   // 关联帖子：标记已完成
   const post = t.to && (ChasingDatabase.goods||[]).concat(ChasingDatabase.freebies||[]).find(x=>x.title === t.postTitle);
+  const prevPostStatus = post ? post.status : undefined;
   if(post) post.status = 'done';
 
   const thread = (ChasingDatabase.threads||[]).find(x=>x.id===t.threadId);
+  const prevThreadStatus = thread ? thread.status : undefined, prevThreadReviewed = thread ? thread.reviewed : undefined;
   if(thread){ thread.status = 'done'; thread.reviewed = true; }
 
-  saveDatabase();
+  if(!saveDatabase()){
+    if(!hadToUser && ChasingDatabase.users) delete ChasingDatabase.users[t.to];
+    else { u.deals = prevDeals; u.credit = prevCredit; u.isNew = prevIsNew; }
+    if(!hadMeUser && ChasingDatabase.users) delete ChasingDatabase.users['我吧'];
+    else { me.deals = prevMeDeals; me.credit = prevMeCredit; }
+    if(Array.isArray(ChasingDatabase.reviews)) ChasingDatabase.reviews.shift();
+    if(post) post.status = prevPostStatus;
+    if(thread){ thread.status = prevThreadStatus; thread.reviewed = prevThreadReviewed; }
+    return false;
+  }
   closeModal('reviewModal');
   renderGoods(); renderFreebies(); renderThreads();
   toast(`已评价 ${stars} 星，${t.to} 当前信用 ${u.credit.toFixed(1)}`);
@@ -2825,9 +2865,14 @@ function useClaim(id){
   const f = (ChasingDatabase.freebies||[]).find(x=>x.id===id);
   if(!f || !f.claim || typeof f.claim.code !== 'string' || !f.claim.code.trim()){ toast('无效的领取码'); return false; }
   const now = new Date();
+  const prevStatus = f.claim.status, prevUsedAt = f.claim.usedAt;
   f.claim.status = 'used';
   f.claim.usedAt = `${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  saveDatabase(); renderClaims(); renderFreebies();
+  if(!saveDatabase()){
+    f.claim.status = prevStatus; f.claim.usedAt = prevUsedAt;
+    return false;
+  }
+  renderClaims(); renderFreebies();
   toast(`已核销 ${f.claim.code}（一码只能领一次）`);
 }
 
@@ -2937,6 +2982,7 @@ function resetDatabase(){
 const DB_KEY = 'chasing-db';
 const SYNC_KEY = 'chasing-sync';
 function saveDatabase(){
+  if(state.dbCorruptLocked){ toast('检测到本地损坏备份保护，暂不自动覆盖原件'); return false; }
   try{
     localStorage.setItem(DB_KEY, JSON.stringify({
       stars: ChasingDatabase.stars,
@@ -2962,37 +3008,64 @@ function saveDatabase(){
 }
 const DB_VERSION = '2026-12-02-launch-clean';
 function loadDatabase(){
+  const lockCorrupt = (rawStr) => {
+    state.dbCorruptLocked = true;
+    try{
+      if(rawStr && !localStorage.getItem(DB_KEY + '-corrupt-backup')){
+        localStorage.setItem(DB_KEY + '-corrupt-backup', rawStr);
+      }
+    }catch(__){}
+  };
+  let raw = null;
   try{
-    if(localStorage.getItem('chasing-db-ver') !== DB_VERSION){
-      localStorage.removeItem(DB_KEY);
-      localStorage.setItem('chasing-db-ver', DB_VERSION);
-      return false;
-    }
-    const raw = localStorage.getItem(DB_KEY);
+    raw = localStorage.getItem(DB_KEY);
     if(!raw) return false;
     const data = JSON.parse(raw);
-    if(!data || !Array.isArray(data.stars) || !data.stars.length) return false;
-    ChasingDatabase.stars = data.stars;
-    ChasingDatabase.events = data.events || ChasingDatabase.events;
-    ChasingDatabase.votes = data.votes || ChasingDatabase.votes;
-    if(Array.isArray(data.fanclubs)) ChasingDatabase.fanclubs = data.fanclubs;
-    if(Array.isArray(data.freebies)) ChasingDatabase.freebies = data.freebies;
-    if(Array.isArray(data.goods)) ChasingDatabase.goods = data.goods;
-    if(Array.isArray(data.joinedFanclubs)) state.joinedFanclubs = data.joinedFanclubs;
-    if(Array.isArray(data.threads)) ChasingDatabase.threads = data.threads;
+    if(!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.stars) || !data.stars.length){
+      lockCorrupt(raw);
+      return false;
+    }
+    const arrFields = ['events','votes','fanclubs','freebies','goods','threads','reviews','ugc','joinedFanclubs'];
+    for(const fk of arrFields){
+      if(data[fk] !== undefined && !Array.isArray(data[fk])){ lockCorrupt(raw); return false; }
+    }
+    if(data.users !== undefined && (!data.users || typeof data.users !== 'object' || Array.isArray(data.users))){ lockCorrupt(raw); return false; }
+    if(data.scrapeCount !== undefined && (typeof data.scrapeCount !== 'number' || !Number.isFinite(data.scrapeCount))){ lockCorrupt(raw); return false; }
+    const cleanUsers = Object.create(null);
     if(data.users && typeof data.users === 'object'){
-      const cleanUsers = Object.create(null);
       for(const k of Object.keys(data.users)){
         if(k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
         if(data.users[k] && typeof data.users[k] === 'object') cleanUsers[k] = data.users[k];
       }
-      ChasingDatabase.users = cleanUsers;
     }
-    if(Array.isArray(data.reviews)) ChasingDatabase.reviews = data.reviews;
-    ChasingDatabase.ugc = (data.ugc || []).map(normalizeUgcRecord);
-    state.scrapeCount = data.scrapeCount || 0;
+    const nextDb = {
+      stars: data.stars,
+      events: Array.isArray(data.events) ? data.events : ChasingDatabase.events,
+      votes: Array.isArray(data.votes) ? data.votes : ChasingDatabase.votes,
+      fanclubs: Array.isArray(data.fanclubs) ? data.fanclubs : ChasingDatabase.fanclubs,
+      freebies: Array.isArray(data.freebies) ? data.freebies : ChasingDatabase.freebies,
+      goods: Array.isArray(data.goods) ? data.goods : ChasingDatabase.goods,
+      threads: Array.isArray(data.threads) ? data.threads : ChasingDatabase.threads,
+      users: (data.users && typeof data.users === 'object') ? cleanUsers : ChasingDatabase.users,
+      reviews: Array.isArray(data.reviews) ? data.reviews : ChasingDatabase.reviews,
+      ugc: Array.isArray(data.ugc) ? data.ugc.map(normalizeUgcRecord) : ChasingDatabase.ugc
+    };
+    const nextJoined = Array.isArray(data.joinedFanclubs) ? data.joinedFanclubs : state.joinedFanclubs;
+    const nextScrape = typeof data.scrapeCount === 'number' ? data.scrapeCount : 0;
+    Object.assign(ChasingDatabase, nextDb);
+    state.joinedFanclubs = nextJoined;
+    state.scrapeCount = nextScrape;
+    state.dbCorruptLocked = false;
+    try{
+      if(localStorage.getItem('chasing-db-ver') !== DB_VERSION){
+        localStorage.setItem('chasing-db-ver', DB_VERSION);
+      }
+    }catch(_){}
     return true;
-  }catch(_){ return false; }
+  }catch(_){
+    lockCorrupt(raw);
+    return false;
+  }
 }
 
 /* ---------- 離線提示與快取時間（D015，2026-12-02） ---------- */
@@ -3065,22 +3138,34 @@ function loadSharedEvents(){
   return fetch(SHARED_EVENTS_URL, { cache: 'no-store' })
     .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
     .then(function(data){
-      if(!data || !Array.isArray(data.events) || !data.events.length) return false;
-      // 只接受字段齐全的事件，缺 id / date / title 的丢弃，不让坏数据进页面。
-      var clean = data.events.filter(function(ev){
-        return ev && typeof ev.id === 'string' && ev.id &&
-               typeof ev.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ev.date) &&
-               typeof ev.title === 'string' && ev.title;
-      });
-      if(!clean.length) return false;
-      ChasingDatabase.events = clean;
-      saveDatabase();
-      // 成功抓到共享行程：記錄快取時間（D015，橫條顯示用），並刷新離線提示狀態。
+      if(!data || typeof data !== 'object' || !Array.isArray(data.events)) return false;
+      var seenIds = new Set();
+      for(var i = 0; i < data.events.length; i++){
+        var ev = data.events[i];
+        if(!ev || typeof ev.id !== 'string' || !ev.id.trim() || seenIds.has(ev.id) ||
+           parseSafeDate(ev.date) === null || typeof ev.title !== 'string' || !ev.title.trim()){
+          return false;
+        }
+        seenIds.add(ev.id);
+      }
+      var prevEvents = ChasingDatabase.events;
+      ChasingDatabase.events = data.events;
+      try{
+        renderEvents();
+        renderCalendar();
+      }catch(renderErr){
+        ChasingDatabase.events = prevEvents;
+        try{ renderEvents(); renderCalendar(); }catch(_){}
+        return false;
+      }
+      if(!saveDatabase()){
+        ChasingDatabase.events = prevEvents;
+        try{ renderEvents(); renderCalendar(); }catch(_){}
+        return false;
+      }
       try{ localStorage.setItem(EVENTS_CACHE_AT_KEY, new Date().toISOString()); }catch(_){}
       updateOfflineBar();
-      renderEvents();
-      renderCalendar();
-      var c = document.getElementById('asideSyncCount'); if(c) c.textContent = clean.length;
+      var c = document.getElementById('asideSyncCount'); if(c) c.textContent = data.events.length;
       var t = document.getElementById('asideLastSync');
       if(t) t.textContent = '共享数据' + (data.updatedAt ? ' · ' + String(data.updatedAt).slice(0, 10) : '');
       var s = document.getElementById('asideSyncTime');
